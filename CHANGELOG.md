@@ -9,6 +9,152 @@ Conventional Commits generiert.
 
 <!-- version list -->
 
+## v1.6.0 (2026-12-14)
+
+### Bug Fixes
+
+- .venv ohne Schraegstrich ignorieren — sonst rutscht ein Symlink durch
+  ([#67](https://github.com/mabaumga/karteikarten/pull/67),
+  [`972262e`](https://github.com/mabaumga/karteikarten/commit/972262e1babe561f9e39bc1627df401709b25220))
+
+- STORAGES statt STATICFILES_STORAGE — die Einstellung war unter Django 6 tot
+  ([#66](https://github.com/mabaumga/karteikarten/pull/66),
+  [`a2d9104`](https://github.com/mabaumga/karteikarten/commit/a2d91047326750c03b9c69cfa28cc4dd335fecbc))
+
+- **ci**: Action-Bumps aus dem Auto-Merge nehmen, sie sind nicht mergebar (IN-7)
+  ([#54](https://github.com/mabaumga/karteikarten/pull/54),
+  [`076bbad`](https://github.com/mabaumga/karteikarten/commit/076bbade95c96db833ac8f10016561e59f4454f3))
+
+- **ci**: Auto-Merge ohne Luecke — eine Entscheidung, zwei Ausgaenge (IN-7)
+  ([#55](https://github.com/mabaumga/karteikarten/pull/55),
+  [`65146fc`](https://github.com/mabaumga/karteikarten/commit/65146fc1462411c26209e48c149593ab4d72a1ab))
+
+- **imports**: Doppelten Count-Import nach dem Merge aufloesen
+  ([#34](https://github.com/mabaumga/karteikarten/pull/34),
+  [`3e307bf`](https://github.com/mabaumga/karteikarten/commit/3e307bf52e44c0e7c4b445d5533b65705c6ce6c6))
+
+- **vokabeln**: Vokipedia-Artefakte aus A plus! Band 4 raeumen
+  ([#35](https://github.com/mabaumga/karteikarten/pull/35),
+  [`065dfe2`](https://github.com/mabaumga/karteikarten/commit/065dfe22824bef072c17377f8ad0d7890d17259d))
+
+### Build System
+
+- GitPython-Obergrenze entfaellt — von beiden Seiten behoben
+  ([#65](https://github.com/mabaumga/karteikarten/pull/65),
+  [`8059696`](https://github.com/mabaumga/karteikarten/commit/8059696e544d3b7e9d7c40ca69e467aae35623f2))
+
+- **release**: Lokaler Release-Weg fuer ship.sh, Deploy nach Unraid (KK-10)
+  ([#77](https://github.com/mabaumga/karteikarten/pull/77),
+  [`e241e1e`](https://github.com/mabaumga/karteikarten/commit/e241e1e647b3eced4c61e7a046d1123e9896a244))
+
+### Chores
+
+- Plattenplatz raus aus dem Health-Payload ([#60](https://github.com/mabaumga/karteikarten/pull/60),
+  [`0b06f8b`](https://github.com/mabaumga/karteikarten/commit/0b06f8b9d0f7ec96e0a4d532501d33fc2dc2ca4e))
+
+- Ruff auf 0.16.8 angleichen (INFRA-211) ([#68](https://github.com/mabaumga/karteikarten/pull/68),
+  [`27092f7`](https://github.com/mabaumga/karteikarten/commit/27092f7b61e2d2e44e82c07d08641ec7516dcee8))
+
+- **dependabot**: GitPython von Updates ausnehmen
+  ([#51](https://github.com/mabaumga/karteikarten/pull/51),
+  [`d5afa9b`](https://github.com/mabaumga/karteikarten/commit/d5afa9bbf6db154c8b129c2ac3466278528c8fca))
+
+- **deploy**: Karteikarten laeuft jetzt auf Unraid (INFRA-302)
+  ([#74](https://github.com/mabaumga/karteikarten/pull/74),
+  [`9abaaf9`](https://github.com/mabaumga/karteikarten/commit/9abaaf9d08bd89ce9dd7fb5cfb292df3a3a8ecd3))
+
+- **deps**: Bump dependabot/fetch-metadata from 2 to 3
+  ([#57](https://github.com/mabaumga/karteikarten/pull/57),
+  [`3e977b8`](https://github.com/mabaumga/karteikarten/commit/3e977b8d1d14008ed7d4c9efd0ba2ca6f3d11d7c))
+
+- **deps**: Bump django from 6.1.2 to 6.1.4
+  ([#78](https://github.com/mabaumga/karteikarten/pull/78),
+  [`9e44ec7`](https://github.com/mabaumga/karteikarten/commit/9e44ec7657a1087f28374c8a90375002fe2f0d22))
+
+- **deps**: Bump python from 3.14-slim to 3.15-slim
+  ([#72](https://github.com/mabaumga/karteikarten/pull/72),
+  [`83ab80a`](https://github.com/mabaumga/karteikarten/commit/83ab80abc3e308741fc96db263fa9049c255045c))
+
+- **deps**: Bump the python-deps-minor-patch group across 1 directory with 4 updates
+  ([#53](https://github.com/mabaumga/karteikarten/pull/53),
+  [`72a09b3`](https://github.com/mabaumga/karteikarten/commit/72a09b3f92ade164706ea9c6c588cb3ea99b7b7b))
+
+- **deps**: Bump the python-deps-minor-patch group with 2 updates
+  ([#69](https://github.com/mabaumga/karteikarten/pull/69),
+  [`f415a3e`](https://github.com/mabaumga/karteikarten/commit/f415a3ed35924b7f0d2313abd26a9f8cec757034))
+
+- **deps**: Bump the python-deps-minor-patch group with 5 updates
+  ([#73](https://github.com/mabaumga/karteikarten/pull/73),
+  [`6f900a5`](https://github.com/mabaumga/karteikarten/commit/6f900a50e6d9b8c2b4f9acef3027a56482555876))
+
+- **deps**: Dependabot-Versions-Updates monatlich statt woechentlich
+  ([#62](https://github.com/mabaumga/karteikarten/pull/62),
+  [`7493886`](https://github.com/mabaumga/karteikarten/commit/74938860bf11b0dd238b0978fbc0437ae7470ad2))
+
+- **deps-dev**: Bump ruff in the python-deps-minor-patch group
+  ([#58](https://github.com/mabaumga/karteikarten/pull/58),
+  [`d6aea70`](https://github.com/mabaumga/karteikarten/commit/d6aea7019217bfc461ffa4604714ac19ef983f18))
+
+- **docker**: Testcode aus dem Produktions-Image ausschliessen (INFRA-336)
+  ([#71](https://github.com/mabaumga/karteikarten/pull/71),
+  [`a5a03ac`](https://github.com/mabaumga/karteikarten/commit/a5a03accc715c088489a6bd1c7c86a932d476a41))
+
+- **typen**: Pyright im Modus standard ins Gate (SK-21)
+  ([#70](https://github.com/mabaumga/karteikarten/pull/70),
+  [`44fa7ba`](https://github.com/mabaumga/karteikarten/commit/44fa7babb4f32129122c304c8bee63f01823f403))
+
+- **vokabeln**: Camden Town 10 als Import-Datei
+  ([#33](https://github.com/mabaumga/karteikarten/pull/33),
+  [`6331ff7`](https://github.com/mabaumga/karteikarten/commit/6331ff7f80f2e7dfb89c1aa9479d63126c8e3f64))
+
+- **werkzeuge**: Ruff-Hook nimmt das venv statt eigener rev (INFRA-415)
+  ([#76](https://github.com/mabaumga/karteikarten/pull/76),
+  [`74e5548`](https://github.com/mabaumga/karteikarten/commit/74e5548d7c6b5e4cffcd0512d4903f09a9a00662))
+
+### Continuous Integration
+
+- Secret-Scan (gitleaks) einrichten ([#59](https://github.com/mabaumga/karteikarten/pull/59),
+  [`e4d5a7e`](https://github.com/mabaumga/karteikarten/commit/e4d5a7ee12e543eb0ef3abc96ff20e76191ccea7))
+
+### Documentation
+
+- Login-Modell in FACHLICHE_BESCHREIBUNG, Release-Weg in STACK/AGENTS (KK-10)
+  ([#77](https://github.com/mabaumga/karteikarten/pull/77),
+  [`e241e1e`](https://github.com/mabaumga/karteikarten/commit/e241e1e647b3eced4c61e7a046d1123e9896a244))
+
+- **agents**: AGENTS.md als einzige Regelquelle, CLAUDE.md nur @AGENTS.md (SK-23)
+  ([#75](https://github.com/mabaumga/karteikarten/pull/75),
+  [`36d2d00`](https://github.com/mabaumga/karteikarten/commit/36d2d00ff4997dee3173b0e52f82707058c117ee))
+
+- **deps**: "Kein Auto-Merge" stimmt nicht mehr
+  ([#56](https://github.com/mabaumga/karteikarten/pull/56),
+  [`dc7a5cb`](https://github.com/mabaumga/karteikarten/commit/dc7a5cbd4114554bc6ed8ae4fd3bc1a0e7c1c400))
+
+### Features
+
+- **ci**: Gitleaks-Regel fuer htpasswd-Eintraege
+  ([#63](https://github.com/mabaumga/karteikarten/pull/63),
+  [`8d4b185`](https://github.com/mabaumga/karteikarten/commit/8d4b1850b0a93e6bb0e5de1177cbd26f158b46eb))
+
+- **gate**: Format-check und migrations-check ins Gate aufnehmen
+  ([#52](https://github.com/mabaumga/karteikarten/pull/52),
+  [`b48f242`](https://github.com/mabaumga/karteikarten/commit/b48f242fa5bf80397b83248825cd551a2b0ad45a))
+
+- **offline**: Einzelne Lernbloecke aufs Geraet laden
+  ([#34](https://github.com/mabaumga/karteikarten/pull/34),
+  [`3e307bf`](https://github.com/mabaumga/karteikarten/commit/3e307bf52e44c0e7c4b445d5533b65705c6ce6c6))
+
+### Performance Improvements
+
+- **ci**: Gitleaks als Schritt statt als eigener Job
+  ([#61](https://github.com/mabaumga/karteikarten/pull/61),
+  [`acc2569`](https://github.com/mabaumga/karteikarten/commit/acc25699d7356bcfc84df3990af624ec9dffa3c8))
+
+- **ci**: Nur ein Lauf je Zweig (concurrency)
+  ([#64](https://github.com/mabaumga/karteikarten/pull/64),
+  [`cc2ca8f`](https://github.com/mabaumga/karteikarten/commit/cc2ca8f3ccf2b20dcd0645dab2c1903f073597cc))
+
+
 ## v1.5.0 (2026-08-28)
 
 ### Features
