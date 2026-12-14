@@ -38,6 +38,10 @@ DJANGO_SETTINGS_MODULE = "config.settings"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 
+[tool.ruff]
+# Python-Version des Images; ohne [project] kann ruff sie nicht selbst ableiten.
+target-version = "py315"
+
 [tool.ruff.lint]
 # Regelsatz explizit statt implizit: ruff 0.16 aktiviert deutlich mehr Default-Regeln
 # als 0.15 (RUF012, DTZ, BLE, EXE ... — 150 Treffer im Bestand). Fuer ein Bastelprojekt
