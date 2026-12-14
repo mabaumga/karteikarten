@@ -8,6 +8,8 @@ app:
   # Welche Bausteine daraus Soll werden: app-rahmen/reference/soll-matrix.md.
   typ: software
   lifecycle: bastel
+  # Beleg: eigene Domain, kein chassis[portal] (INFRA-257)
+  landschaft: eigenstaendig
   name: karteikarten
   stack: python-django
   version_source: requirements.txt
