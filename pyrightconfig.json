@@ -11,6 +11,6 @@
   "exclude": ["**/migrations", "**/__pycache__", ".venv"],
   "venvPath": ".",
   "venv": ".venv",
-  "pythonVersion": "3.12",
+  "pythonVersion": "3.15",
   "typeCheckingMode": "standard"
 }

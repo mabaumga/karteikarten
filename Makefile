@@ -1,4 +1,5 @@
 .PHONY: run migrate setup init check release deploy seed clean help
+.PHONY: python-check
 .PHONY: release-dry-run release-local release-dry-run-local
 .PHONY: docker-build docker-run docker-stop docker-logs docker-shell docker-migrate docker-push
 
@@ -6,6 +7,14 @@
 # So laeuft `make check` lokal (mit venv) und in CI (System-Python) gleichermassen.
 VENV := .venv
 PYTHON ?= $(shell test -x $(VENV)/bin/python && echo $(VENV)/bin/python || echo python3)
+
+# Python-Version des Images (Dockerfile) — Gate und venv laufen mit derselben.
+PYTHON_VERSION := 3.15
+# Interpreter, aus dem `make setup` das venv baut. Nicht `python3`: Das ist die
+# Fassung des Betriebssystems, nicht die des Images.
+SYS_PYTHON ?= python$(PYTHON_VERSION)
+# Erfolgreich nur unter einer finalen PYTHON_VERSION (keine Alpha, kein Release Candidate).
+PY_CHECK = import sys; v = sys.version_info; sys.exit(f"{v[0]}.{v[1]}" != "$(PYTHON_VERSION)" or v.releaselevel != "final")
 
 # Image-Name, wie ihn die Compose-Datei auf Unraid erwartet. Kein Registry-Weg mehr:
 # deploy-lokal.sh baut lokal und laedt das Image per ssh (docker load).
@@ -25,7 +34,9 @@ migrate: ## Create and run migrations
 	DJANGO_SETTINGS_MODULE=config.settings .venv/bin/python manage.py migrate
 
 setup: ## Create venv and install dependencies
-	python -m venv .venv
+	@command -v $(SYS_PYTHON) >/dev/null || { echo "$(SYS_PYTHON) fehlt (z.B. 'uv python install $(PYTHON_VERSION)')."; exit 1; }
+	@test ! -e $(VENV) || $(VENV)/bin/python -c '$(PY_CHECK)' || { echo "$(VENV) laeuft nicht mit Python $(PYTHON_VERSION) — Verzeichnis entfernen und 'make setup' wiederholen."; exit 1; }
+	$(SYS_PYTHON) -m venv .venv
 	.venv/bin/pip install -r requirements.txt
 	# **Auch die Entwicklungswerkzeuge.** Ohne sie legt `make setup` ein venv an,
 	# in dem `make dod` sofort mit „No module named ruff" abbricht — das Ziel
@@ -60,6 +71,10 @@ typecheck: ## Typpruefung (pyright, Modus standard)
 migrations-check: ## Fehlende Migrationen aufdecken
 	DJANGO_SETTINGS_MODULE=config.settings $(PYTHON) manage.py makemigrations --check --dry-run
 
+python-check:  ## Gate nur mit der Python-Version des Images
+	@$(PYTHON) -c '$(PY_CHECK)' || { echo "Das Gate braucht Python $(PYTHON_VERSION), $(PYTHON) ist $$($(PYTHON) -V 2>&1) — siehe 'make setup'."; exit 1; }
+	@$(PYTHON) -V
+
 # DAS Qualitaetsgate — einziger Einstiegspunkt fuer lokale Hooks UND die CI.
 #
 # CI und pre-push-Hook riefen hier schon dasselbe Ziel — das war bereits richtig.
@@ -71,7 +86,7 @@ migrations-check: ## Fehlende Migrationen aufdecken
 # STACK.md, Skills); `check` bleibt als Alias.
 #
 # Siehe software/L0-entwicklungsphilosophie, Abschnitt Qualitaets-Gate.
-dod: ## Definition of Done — DAS Gate (CI == lokal)
+dod: python-check ## Definition of Done — DAS Gate (CI == lokal)
 	DJANGO_SETTINGS_MODULE=config.settings $(PYTHON) manage.py check
 	$(MAKE) lint
 	$(MAKE) format-check
@@ -98,7 +113,7 @@ RELEASE_PY := $(RELEASE_VENV)/bin/python
 RELEASE_STAMP := $(RELEASE_VENV)/.installiert
 
 $(RELEASE_STAMP): requirements-release.txt
-	python3 -m venv $(RELEASE_VENV)
+	$(SYS_PYTHON) -m venv $(RELEASE_VENV)
 	$(RELEASE_PY) -m pip install -q -r requirements-release.txt
 	@touch $(RELEASE_STAMP)
 

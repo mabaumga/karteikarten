@@ -32,7 +32,7 @@ def _acquire_lock() -> bool:
         _lock_file.write(str(os.getpid()))
         _lock_file.flush()
         return True
-    except (IOError, OSError):
+    except IOError, OSError:
         # Another process has the lock
         if _lock_file:
             _lock_file.close()
@@ -48,7 +48,7 @@ def _release_lock():
         try:
             fcntl.flock(_lock_file.fileno(), fcntl.LOCK_UN)
             _lock_file.close()
-        except (IOError, OSError):
+        except IOError, OSError:
             pass
         _lock_file = None
 

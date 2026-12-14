@@ -28,12 +28,12 @@ BenutzerKarteStatus.
 
 | Befehl | Zweck |
 |---|---|
-| `make setup` | venv + Abhängigkeiten inkl. Dev-Werkzeuge |
+| `make setup` | venv mit `python3.15` + Abhängigkeiten inkl. Dev-Werkzeuge |
 | `make run` | Dev-Server, Port 8000 |
 | `make migrate` | Migrationen erstellen + ausführen |
 | `make init` | idempotent: `migrate --noinput` + `collectstatic` (auch im Docker-Entrypoint) |
 | `make seed` | Beispieldaten laden |
-| `make dod` (= `make check`) | Gate: Django-Check, ruff lint + format, pyright, Migrations-Check, pytest |
+| `make dod` (= `make check`) | Gate: Python-Version, Django-Check, ruff lint + format, pyright, Migrations-Check, pytest |
 | `make release-dry-run` | nächste Version ausgeben, ändert nichts |
 | `make release` | lokal: Version, CHANGELOG, Commit, Tag, Push — kein Image, kein Deploy |
 | `make deploy` | Hinweis auf den Weg live: `infrastruktur/scripts/ship.sh ~/git/karteikarten` |
@@ -44,6 +44,10 @@ Autofixes und gitleaks. Release und Deploy laufen lokal (Actions ist aus): `ship
 `make release-dry-run` und `make release` in einem frischen Klon von `origin/main` und rollt
 dann über `deploy-lokal.sh` nach Unraid aus (Image lokal gebaut, per ssh geladen).
 `release-local` / `release-dry-run-local` sind nur noch Aliase.
+
+`make python-check`: Das Gate läuft nur mit der Python-Version des Images (`PYTHON_VERSION` im
+Makefile). Fehlt `python3.15`: `uv python install 3.15`. Ein venv mit anderer Version vor
+`make setup` entfernen.
 
 ## Tests
 

@@ -38,12 +38,12 @@ Die Unterscheidung ist in `L1-architektur` beschrieben und steht in
 ## Entwickeln
 
 ```
-make setup     # venv, Abhängigkeiten, pre-commit-Hooks
+make setup     # venv mit python3.15 (wie das Image), Abhängigkeiten
 make run       # Entwicklungsserver
 make check     # Lint, Typcheck, Tests
 ```
 
-**Stack:** Python 3.12, Django 6, SQLite, Bootstrap 5 + Alpine.js + HTMX.
+**Stack:** Python 3.15, Django 6, SQLite, Bootstrap 5 + Alpine.js + HTMX.
 Ausführlich: `AGENTS.md`.
 
 ## Was hier dünn ist

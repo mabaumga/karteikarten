@@ -271,12 +271,12 @@ class Lernblock(models.Model):
                 try:
                     start, end = s.split("-")
                     alle_seiten.extend(range(int(start.strip()), int(end.strip()) + 1))
-                except (ValueError, AttributeError):
+                except ValueError, AttributeError:
                     pass
             else:
                 try:
                     alle_seiten.append(int(s.strip()))
-                except (ValueError, AttributeError):
+                except ValueError, AttributeError:
                     pass
         if not alle_seiten:
             return None
