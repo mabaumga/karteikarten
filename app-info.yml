@@ -60,7 +60,7 @@ architektur:
 
 backup:
   required: true
-  borg_config: hetzner-karteikarten
+  borg_config: karteikarten
   database:
     engine: sqlite
   paths: [data]
