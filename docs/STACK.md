@@ -6,15 +6,16 @@ Ergänzt `AGENTS.md`. Deployment-Fakten (Host, Image, Container, Pfade) stehen n
 ## Struktur
 
 ```
-config/                    # Django-Projektpaket (Settings, URLs, WSGI, Context-Processor)
-karteikarten/              # die einzige App
-  models.py                # Datenmodell — hier anfangen
-  views.py · urls.py       # UI/Routing; api/… nur für das eigene Frontend (Antworten, PWA-Sync)
-  services/                # Antwortprüfung, Statistik, JSON-Import/-Export, Import-Scheduler
-  management/commands/     # import_json, import_csv
-  middleware.py            # Auto-Import-Middleware
-  health.py · checks.py    # /health/
-  templates/karteikarten/  # UI inkl. manifest.json + sw.js (PWA)
+src/
+  config/                  # Django-Projektpaket (Settings, URLs, WSGI, Context-Processor)
+  karteikarten/            # die einzige App
+    models.py                # Datenmodell — hier anfangen
+    views.py · urls.py       # UI/Routing; api/… nur für das eigene Frontend (Antworten, PWA-Sync)
+    services/                # Antwortprüfung, Statistik, JSON-Import/-Export, Import-Scheduler
+    management/commands/     # import_json, import_csv
+    middleware.py            # Auto-Import-Middleware
+    health.py · checks.py    # /health/
+    templates/karteikarten/  # UI inkl. manifest.json + sw.js (PWA)
 docs/                      # Fachliche Beschreibung, KI-Import, JSON-Schema unter input/json/schema/
 scripts/                   # Seed-Skripte
 tests/                     # pytest
@@ -56,11 +57,11 @@ Rauchtest (`tests/test_seiten.py`).
 
 ## Version und Health
 
-- Version: Single Source `karteikarten/__version__`, angezeigt über
+- Version: Single Source `src/karteikarten/__version__`, angezeigt über
   `config.context_processors.version_context` im Footer. Bumpt python-semantic-release
   (`pyproject.toml` → `[tool.semantic_release]`), nie von Hand.
 - `GET /health/`: JSON-Contract ohne Auth, prüft Datenbank + Speicher
-  (`karteikarten/health.py`, `checks.py`).
+  (`src/karteikarten/health.py`, `checks.py`).
 
 ## Daten-Import
 

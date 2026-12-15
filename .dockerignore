@@ -55,9 +55,3 @@ Makefile
 src/**/tests/
 src/**/test_*.py
 tests/
-# Die App liegt hier (noch) nicht unter src/, sondern in karteikarten/ —
-# deshalb dieselben Muster zusaetzlich fuer jede Tiefe. Die Templates
-# `test_*.html` und die Migration `0010_test.py` gehoeren zum Fachbegriff
-# „Test" (Abfrage) und bleiben: Die Muster greifen nur auf `test_*.py`.
-**/tests/
-**/test_*.py

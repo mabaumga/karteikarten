@@ -13,8 +13,8 @@ Intervalle 1/3/7/14/30 Tage), bidirektional, in Lernblöcken, als PWA offline nu
 ## Stack und Einstieg
 
 - Python/Django, SQLite, Bootstrap 5 + Alpine.js + HTMX, gunicorn + whitenoise
-- Flach im Repo-Root: `config/` (Projektpaket, `DJANGO_SETTINGS_MODULE=config.settings`) und
-  die einzige App `karteikarten/`; Einstieg `karteikarten/models.py`
+- Code unter `src/`: `config/` (Projektpaket, `DJANGO_SETTINGS_MODULE=config.settings`, ohne
+  `src.`) und die einzige App `karteikarten/`; Einstieg `src/karteikarten/models.py`
 - Gate: `make dod` (= `make check`), auch als pre-push-Hook. GitHub Actions ist **aus** — nur
   das lokale Gate zählt.
 
