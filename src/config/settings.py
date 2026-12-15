@@ -5,7 +5,8 @@ Django settings for Karteikarten project.
 import os
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+# Repo-Wurzel (data/, staticfiles/): config/ liegt unter src/, daher drei Ebenen hoch.
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 SECRET_KEY = os.environ.get(
     "SECRET_KEY", "django-insecure-dev-key-change-in-production"

@@ -50,13 +50,6 @@ app:
 # Stil laut AGENTS.md (L2-django-standard): Services + duenne Views.
 architektur:
   stil: django-standard
-  ausnahmen:
-    - regel: src-layout
-      grund: >
-        Code liegt flach im Repo-Root (config/ und die einzige App karteikarten/),
-        nicht unter src/ und nicht unter apps/<feature>/. Bastelprojekt mit einer
-        App; der Umbau auf src/ ist geplant und offen: Plane KK-3
-        ("Quellwurzel src/ einfuehren"). Faellt mit KK-3 weg.
 
 backup:
   required: true
