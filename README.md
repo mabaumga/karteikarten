@@ -10,9 +10,8 @@ Läuft unter <https://karteikarten.baumgartner.online>.
 
 ## Was die App ausmacht
 
-**Einzelbenutzer, kein Login.** Die App gehört einem Menschen, und ein
-Anmeldebildschirm wäre eine Hürde vor dem, wofür man sie öffnet: fünf Minuten
-Wiederholung in der Bahn.
+**Mit Anmeldung.** Die Lernseiten verlangen ein eigenes Konto dieser App, die
+Verwaltungsansichten zusätzlich den Staff-Status.
 
 **Mobile zuerst, offline nutzbar.** Als Progressive Web App mit Manifest und
 Service Worker — der Ort, an dem man lernt, hat oft kein Netz.
