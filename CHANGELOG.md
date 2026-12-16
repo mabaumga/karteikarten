@@ -9,6 +9,37 @@ Conventional Commits generiert.
 
 <!-- version list -->
 
+## v1.6.1 (2026-12-16)
+
+### Bug Fixes
+
+- Verwaltungs-Views verlangen serverseitig is_staff (KK-11)
+  ([#83](https://github.com/mabaumga/karteikarten/pull/83),
+  [`9e5a07b`](https://github.com/mabaumga/karteikarten/commit/9e5a07b990ce8e44e3c4778dece51c31acb5c981))
+
+- **app-info**: Borg_config auf karteikarten umstellen (KK-9)
+  ([#81](https://github.com/mabaumga/karteikarten/pull/81),
+  [`0d4e158`](https://github.com/mabaumga/karteikarten/commit/0d4e15836f9e282157b2738c455470ebd4223eef))
+
+### Chores
+
+- Gate und venv auf Python 3.15 (KK-13) ([#79](https://github.com/mabaumga/karteikarten/pull/79),
+  [`408f3c6`](https://github.com/mabaumga/karteikarten/commit/408f3c6a5c9be690704385bc38befd673763359b))
+
+- **app-info**: Landschaft setzen (INFRA-257)
+  ([#80](https://github.com/mabaumga/karteikarten/pull/80),
+  [`d99d587`](https://github.com/mabaumga/karteikarten/commit/d99d58759e0405c933edec19315c9d655cf885af))
+
+- **deps**: Ausstehende Minor- und Patch-Updates nachziehen (KK-12)
+  ([#84](https://github.com/mabaumga/karteikarten/pull/84),
+  [`175fe33`](https://github.com/mabaumga/karteikarten/commit/175fe33bd3d53b55a069835623207ab4946a1bbe))
+
+### Refactoring
+
+- Quellwurzel src/ einführen (KK-3) ([#82](https://github.com/mabaumga/karteikarten/pull/82),
+  [`bbe09b8`](https://github.com/mabaumga/karteikarten/commit/bbe09b845c306e342999ab451c7d11d744692028))
+
+
 ## v1.6.0 (2026-12-14)
 
 ### Bug Fixes
