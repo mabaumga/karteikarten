@@ -14,10 +14,9 @@ Eine mobile-optimierte Webanwendung zum Lernen mit digitalen Karteikarten. Die A
 - **Benutzer**: Mehrere Benutzer mit Login (Django-Auth, `/login/`). Die fachlichen Seiten
   verlangen eine Anmeldung (`login_required`); offen sind nur Login, `/health/` und die
   PWA-Dateien. Lernstand und Statistik gelten je Benutzer.
-- **Verwaltung**: Bücher und Kapitel, Benutzer und Backups nur mit `is_staff` (serverseitig
-  geprüft). Die Pflege von Blöcken und Karten zeigt die Oberfläche ebenfalls nur `is_staff`
-  an, in eigenen Abschnitten („Nur für Verwalter“); serverseitig verlangen diese Seiten
-  bisher nur eine Anmeldung.
+- **Verwaltung**: Bücher und Kapitel, Blöcke, Karten, CSV-Import, Benutzer und Backups nur
+  mit `is_staff` (serverseitig geprüft, sonst Weiterleitung zum Dashboard). Die Oberfläche
+  zeigt sie in eigenen Abschnitten („Nur für Verwalter“).
 
 ---
 

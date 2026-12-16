@@ -429,7 +429,7 @@ def _buecher_mit_kapiteln():
     return Lehrwerk.objects.prefetch_related("units").all()
 
 
-@login_required
+@staff_required
 def lernblock_create(request):
     """Create a new learning block."""
     if request.method == "POST":
@@ -457,7 +457,7 @@ def lernblock_create(request):
     )
 
 
-@login_required
+@staff_required
 def lernblock_edit(request, pk):
     """Edit a learning block."""
     lernblock = get_object_or_404(Lernblock, pk=pk)
@@ -482,7 +482,7 @@ def lernblock_edit(request, pk):
     )
 
 
-@login_required
+@staff_required
 @require_POST
 def lernblock_delete(request, pk):
     """Delete a learning block."""
@@ -491,7 +491,7 @@ def lernblock_delete(request, pk):
     return redirect("dashboard")
 
 
-@login_required
+@staff_required
 def karten_liste(request, pk):
     """List all cards in a learning block."""
     lernblock = get_object_or_404(Lernblock, pk=pk)
@@ -512,7 +512,7 @@ def karten_liste(request, pk):
     return render(request, "karteikarten/karten_liste.html", context)
 
 
-@login_required
+@staff_required
 def karte_create(request, pk):
     """Create a new flashcard."""
     lernblock = get_object_or_404(Lernblock, pk=pk)
@@ -545,7 +545,7 @@ def karte_create(request, pk):
     )
 
 
-@login_required
+@staff_required
 def karte_edit(request, pk):
     """Edit a flashcard."""
     karte = get_object_or_404(Karteikarte, pk=pk)
@@ -568,7 +568,7 @@ def karte_edit(request, pk):
     )
 
 
-@login_required
+@staff_required
 @require_POST
 def karte_delete(request, pk):
     """Delete a flashcard."""
@@ -578,7 +578,7 @@ def karte_delete(request, pk):
     return redirect("karten_liste", pk=lernblock_pk)
 
 
-@login_required
+@staff_required
 def csv_import(request, pk):
     """Import cards from CSV file."""
     lernblock = get_object_or_404(Lernblock, pk=pk)
