@@ -1,5 +1,5 @@
 .PHONY: run migrate setup init check release deploy seed clean help
-.PHONY: python-check
+.PHONY: python-check szenarien
 .PHONY: release-dry-run release-local release-dry-run-local
 .PHONY: docker-build docker-run docker-stop docker-logs docker-shell docker-migrate docker-push
 
@@ -49,7 +49,14 @@ init: ## Idempotent: Migrationen + Static (auch vom docker-entrypoint genutzt)
 	DJANGO_SETTINGS_MODULE=config.settings $(PYTHON) manage.py collectstatic --noinput
 
 test: ## Tests ausfuehren
-	DJANGO_SETTINGS_MODULE=config.settings $(PYTHON) -m pytest tests/ -q
+	DJANGO_SETTINGS_MODULE=config.settings $(PYTHON) -m pytest tests/ -q --ignore=tests/bdd
+
+## szenarien: HTTP-Verhaltensszenarien (features/http, tests/bdd/http, docs/http-szenarien.md)
+#
+# Startet die Anwendung selbst (gunicorn, Wegwerf-SQLite und Wegwerf-Ordner). Kein Django-Import
+# im Test-Prozess: die Szenarien sprechen nur HTTP und SQL.
+szenarien: ## HTTP-Szenarien gegen eine eigene Instanz
+	$(PYTHON) -m pytest tests/bdd/http -p no:cacheprovider -q $(ARGS)
 
 lint: ## Linting + Format-Pruefung (im Gate)
 	$(PYTHON) -m ruff check .
@@ -93,6 +100,7 @@ dod: python-check ## Definition of Done — DAS Gate (CI == lokal)
 	$(MAKE) typecheck
 	$(MAKE) migrations-check
 	$(MAKE) test
+	$(MAKE) szenarien
 
 check: dod ## Alias, weil der Name in Doku und Fingern verankert ist
 

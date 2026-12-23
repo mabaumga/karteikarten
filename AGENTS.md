@@ -53,4 +53,5 @@ Abweichungen:
 | Struktur, Make-Targets, Tests, Version, Health oder Daten-Import im Detail brauchst | `docs/STACK.md` |
 | Fachlichkeit, Lernmodi, Oberfläche oder Datenmodell verstehen willst | `docs/FACHLICHE_BESCHREIBUNG.md` |
 | Lerninhalte per KI für den JSON-Import erzeugen willst | `docs/KI_IMPORT_ANLEITUNG.md`, Schema `docs/input/json/schema/` |
+| HTTP-Verhalten, Routen mit Rolle, Widersprüche Doku↔Code, `make szenarien` brauchst | `docs/http-szenarien.md` |
 | deployen oder releasen willst | `app-info.yml` → `deployment`; Weg: `infrastruktur/scripts/ship.sh ~/git/karteikarten` |
