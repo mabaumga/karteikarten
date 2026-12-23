@@ -1,6 +1,7 @@
 """Custom middleware for Karteikarten application."""
 
 from django.shortcuts import redirect
+from django.urls import Resolver404, resolve
 
 
 class PasswordChangeRequiredMiddleware:
@@ -27,11 +28,15 @@ class PasswordChangeRequiredMiddleware:
                 stats = BenutzerStatistik.get_or_create_for_user(request.user)
 
                 if stats.muss_passwort_aendern:
-                    # Check if current URL is allowed
-                    if request.resolver_match:
-                        url_name = request.resolver_match.url_name
-                        if url_name not in self.ALLOWED_URLS:
-                            return redirect("passwort_aendern")
+                    # Check if current URL is allowed. `request.resolver_match` ist hier
+                    # noch leer (die Adresse wird erst nach den Middlewares aufgeloest),
+                    # deshalb selbst aufloesen. Unbekannte Adressen (404) bleiben 404.
+                    try:
+                        url_name = resolve(request.path_info).url_name
+                    except Resolver404:
+                        url_name = None
+                    if url_name is not None and url_name not in self.ALLOWED_URLS:
+                        return redirect("passwort_aendern")
             except Exception:
                 pass  # If anything fails, just continue
 
