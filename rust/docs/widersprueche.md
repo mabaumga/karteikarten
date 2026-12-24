@@ -30,3 +30,5 @@ Spalte „Rust“: was die Rust-Fassung heute tut. Offene Fragen an Marc sind ma
 | 18 | Multiple Choice: Buchstaben rendern als „0A“, „1B“ … (`add:-1\|make_list\|first` + `cycle`) | „0A“ … | 1:1 in Block und Test | Kandidat `verbesserungen.md` Nr. 8 |
 | 19 | `lernen_tippen.html` erbt von `base.html` und überschreibt den nicht vorhandenen Block `nav_right`: Navigation sichtbar, kein Abbrechen, keine Leiste | so | 1:1 | Kandidat `verbesserungen.md` Nr. 9 |
 | 20 | `confirm()`/`alert()` in Vorlagen und JS | Browser-Dialog | Bootstrap-Dialog `#bestaetigung` (`data-bestaetigen`), Hinweise als Element in der Seite | UI-Wächter verlangt es (CSP-Entscheidung), W5 |
+| 21 | Benutzerliste und -formular legen in Django die Statistik-Zeile an (`get_or_create`) | angelegt | nicht angelegt, fehlende Zeile gilt als Vorgabe | W5 5e, hingenommen |
+| 22 | Uhrzeit in Sicherungsnamen und „Erstellt“: lokale Wanduhr | Europe/Berlin | Zeit seit lokaler Mitternacht; an den zwei Umstellungstagen nach dem Wechsel eine Stunde daneben | W5 5e, hingenommen; Sicherung nicht byteweise gegen den Python-Exporter verglichen (Probe in W6) |

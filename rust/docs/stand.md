@@ -7,7 +7,7 @@ Zweig `feat/rust`, kein Merge nach `main` vor dem Umschalten (`bauplan.md`). Gem
 | W0 Gerüst | grün (24.12.2026) | Workspace, Toolchain 1.100.1, Lints, `deny.toml` mit `allow-git`, `arch.sh`, Make-Ziele `rust-*`, pre-commit/pre-push |
 | W1 Domäne (KK-32) | 1a bis 1e grün, 1f offen | Begriffe und Ids, Leitner, Antwortprüfung, Lernmodi, Abfrage, Kartenauswahl, kombiniertes Lernen, Übungssets, Statistik, Startseite, Blockauswahl, Profil; 89 Domänen-Szenarien, Vertragsfälle für alle Port-Methoden gegen den Speicher |
 | W2 SQLite (KK-33) | 2a bis 2d grün (24.12.2026) | Schema-Abzug `adapter/db-sqlite/schema/django.sql` (25 Tabellen, 10 Migrationen) mit Wächter; `db-sqlite` setzt alle Ports um (`query!` gegen Cache, E1); eigene Tabelle `rs_sitzung`; 10 Vertragsfälle je Adapter (Speicher und SQLite, 36 Port-Methoden), Django-Formate eigens geprüft |
-| W5 Oberfläche (KK-36) | Rahmen und 5a grün (24.12.2026) | Rahmen: `basis.html` 1:1 nach `base.html`, Bootstrap 5.3.2 und Icons 1.11.1 lokal unter `/static/vendor/` (SRI-Prüfsummen von jsdelivr geprüft), Stile in `static/karteikarten.css` (statt `<style>` und `style=`), Inline-Skript als `static/js/seite.js`, Rückfrage vor dem Löschen als Dialog statt `confirm()`; Sitzungswerte in `rs_sitzung.daten` (Port `sitzungsdaten_setzen`), Meldungen wie Djangos `messages`; 5a Startseite, Fortschritt, Blockfortschritt, Mehr, Profil, Blockauswahl: `startseite.feature` gegen Rust grün; UI-Wächter (`rust/scripts/ui-waechter.sh`) ohne Funde |
+| W5 Oberfläche (KK-36) | Rahmen, 5a bis 5e grün (24.12.2026); 5f (JSON-Upload, KK-18/KK-40) offen | 5e Benutzer (Port `Kontenpflege`, Kennwort-Reset beendet die Sitzungen) und Sicherung (Port `Sicherung`, Verzeichnis `KK_SICHERUNG`, Format wie `JSONExporter`); 5b Lernen, Kombiniert, Offline-Seite, Tipp-Antwort; 5c Übungssets; 5d Verwaltung mit Port `Pflege` (Blöcke, Karten, CSV-Import, Bücher, Kapitel), APPEND_SLASH; Standardliste 478 Szenarien grün. Rahmen: `basis.html` 1:1 nach `base.html`, Bootstrap 5.3.2 und Icons 1.11.1 lokal unter `/static/vendor/` (SRI-Prüfsummen von jsdelivr geprüft), Stile in `static/karteikarten.css` (statt `<style>` und `style=`), Inline-Skript als `static/js/seite.js`, Rückfrage vor dem Löschen als Dialog statt `confirm()`; Sitzungswerte in `rs_sitzung.daten` (Port `sitzungsdaten_setzen`), Meldungen wie Djangos `messages`; 5a Startseite, Fortschritt, Blockfortschritt, Mehr, Profil, Blockauswahl: `startseite.feature` gegen Rust grün; UI-Wächter (`rust/scripts/ui-waechter.sh`) ohne Funde |
 | W3 Web (KK-34) | 3a bis 3d grün (24.12.2026) | `adapter/web` (axum, Askama): `/health/`, Fehlseiten, Sicherheits-Header mit CSP, Anmelden/Abmelden mit `rs_sitzung`, Login-Sperre (5/30 min, 429), Kennwortwechsel mit Pflicht-Weiche, CSRF wie Django, Hüllen aller 70 Routen; echte Umwelt `adapter/umwelt-system` (Europe/Berlin); HTTP-Szenarien `oeffentlich`, `anmeldung`, `rollen`, `sicherheit` gegen Rust: 235 grün, 6 `@nur_django` (Admin, keine CSP, Version 1.x) |
 | W4 Sync, PWA (KK-35) | 4a und 4b grün (24.12.2026) | `api/karte/<id>/antwort/`, `api/sync/pull/`, `api/sync/push/` (Web-Adapter `abgleich`); neuer Port `Offline` (Blöcke und Karten mit allen Feldern der Offline-Nutzung) in Speicher und SQLite samt Vertragsfall; `/sw.js` mit Cache `karteikarten-rs-v1` und `no-cache`, Bootstrap 5.3.2 und Icons 1.11.1 unter `/static/` (aus dem npm-Paket, Prüfsumme wie Registry), Symbole als Dateien im Manifest, `offline-learning.js` ohne Inline-Handler und `style=`; `tests/js/` läuft gegen `pwa/` (Test `pwa_js`); HTTP-Szenarien `sync` (ohne die Seite `/lernen/offline/`, Welle 5) und die Antwort-Szenarien aus `lernen`: 32 grün gegen Rust |
 
@@ -24,10 +24,8 @@ Zweig `feat/rust`, kein Merge nach `main` vor dem Umschalten (`bauplan.md`). Gem
 
 - ~~Meldungen~~ (erledigt in W5: `rahmen::Sitzungsdaten::melden`, gezeigt und verbraucht von Seiten, deren
   Django-Vorlage `messages` zeigt).
-- `APPEND_SLASH` (Django leitet `/login` mit 301 auf `/login/`) ist nicht nachgebaut; Rust antwortet
-  404. Kein Szenario prüft es.
-- Setzt ein Mitarbeiter in Welle 5 ein Kennwort zurück, müssen die Sitzungen des Kontos enden (in
-  Django entwertet der geänderte Hash sie).
+- ~~`APPEND_SLASH`~~ (erledigt in W5: 301 wie Django).
+- ~~Kennwort-Reset durch Mitarbeiter beendet die Sitzungen~~ (erledigt in W5 5e).
 
 ## Offen aus Welle 4
 
