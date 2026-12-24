@@ -200,7 +200,7 @@ class KarteikartenSync {
                     body: JSON.stringify(item)
                 });
 
-                if (response.ok) {
+                if (this.istAngenommen(response)) {
                     await window.karteikartenDB.removeSyncItem(item.id);
                     console.log('Sync-Item erfolgreich hochgeladen:', item.id);
                 } else {
@@ -212,6 +212,18 @@ class KarteikartenSync {
                 break;
             }
         }
+    }
+
+    /**
+     * Hat der Server die Antwort wirklich angenommen? Ohne gueltige Sitzung
+     * leitet Django mit 302 auf die Anmeldeseite um; fetch folgt der Umleitung
+     * und meldet 200 mit HTML. Das ist kein Erfolg (KK-38): Die Antwort muss in
+     * der Warteschlange bleiben, bis sie nach der Anmeldung ankommt.
+     */
+    istAngenommen(response) {
+        if (!response.ok || response.redirected) return false;
+        const typ = response.headers.get('Content-Type') || '';
+        return typ.includes('application/json');
     }
 
     getCSRFToken() {
@@ -239,8 +251,8 @@ class KarteikartenSync {
                     body: `richtig=${richtig}&modus=${modus}`
                 });
 
-                if (!response.ok) {
-                    throw new Error('Server-Fehler');
+                if (!this.istAngenommen(response)) {
+                    throw new Error(`Nicht angenommen (HTTP ${response.status})`);
                 }
             } catch (error) {
                 // Bei Fehler in Queue speichern

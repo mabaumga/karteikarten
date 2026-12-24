@@ -53,7 +53,9 @@ Makefile). Fehlt `python3.15`: `uv python install 3.15`. Ein venv mit anderer Ve
 ## Tests
 
 pytest unter `tests/`. Fachlogik (Antwortprüfung, Statistik) hat eigene Tests, die Seiten einen
-Rauchtest (`tests/test_seiten.py`).
+Rauchtest (`tests/test_seiten.py`). Das Offline-JavaScript (`js/sync.js`) prüft `node --test`
+unter `tests/js/`; `tests/test_sync_js.py` ruft es im Gate auf, deshalb braucht `make dod` Node.js
+(>= 20).
 
 ## Version und Health
 
