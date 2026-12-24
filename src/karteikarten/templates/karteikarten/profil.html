@@ -11,7 +11,9 @@
 {% endblock %}
 
 {% block content %}
-
+{% if fehler %}
+<div class="alert alert-danger" role="alert">{{ fehler }}</div>
+{% endif %}
 
 <div class="card">
     <div class="card-body">
