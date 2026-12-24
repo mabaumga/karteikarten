@@ -141,6 +141,48 @@ static STATISCH: &[(&str, &str, &str, &[u8])] = &[
         EINE_STUNDE,
         include_bytes!("../static/js/test-lernen-tippen.js"),
     ),
+    (
+        "js/lernen-karte.js",
+        "application/javascript; charset=utf-8",
+        EINE_STUNDE,
+        include_bytes!("../static/js/lernen-karte.js"),
+    ),
+    (
+        "js/lernen-multiple-choice.js",
+        "application/javascript; charset=utf-8",
+        EINE_STUNDE,
+        include_bytes!("../static/js/lernen-multiple-choice.js"),
+    ),
+    (
+        "js/lernen-tippen.js",
+        "application/javascript; charset=utf-8",
+        EINE_STUNDE,
+        include_bytes!("../static/js/lernen-tippen.js"),
+    ),
+    (
+        "js/kartenauswahl.js",
+        "application/javascript; charset=utf-8",
+        EINE_STUNDE,
+        include_bytes!("../static/js/kartenauswahl.js"),
+    ),
+    (
+        "js/lernen-kombiniert-auswahl.js",
+        "application/javascript; charset=utf-8",
+        EINE_STUNDE,
+        include_bytes!("../static/js/lernen-kombiniert-auswahl.js"),
+    ),
+    (
+        "js/lernblock-detail.js",
+        "application/javascript; charset=utf-8",
+        EINE_STUNDE,
+        include_bytes!("../static/js/lernblock-detail.js"),
+    ),
+    (
+        "js/lernen-offline.js",
+        "application/javascript; charset=utf-8",
+        EINE_STUNDE,
+        include_bytes!("../static/js/lernen-offline.js"),
+    ),
 ];
 
 /// `/static/<pfad>`: eine der eingebauten Dateien, sonst 404.

@@ -1,0 +1,142 @@
+{% extends "basis.html" %}
+{% block titel %}Karten w&auml;hlen - {{ name }}{% endblock %}
+{% block kopf_titel %}Karten w&auml;hlen{% endblock %}
+{% block kopf_zurueck %}
+<a href="/lernblock/{{ id }}/" class="text-white" aria-label="Zur&uuml;ck">
+    <i class="bi bi-chevron-left fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+<p class="small text-body-secondary">
+    Abgew&auml;hlte Karten bleiben beim &Uuml;ben dieses Blocks au&szlig;en vor. Der Block selbst
+    &auml;ndert sich nicht &mdash; die Auswahl gilt nur f&uuml;r dich, bis du sie aufhebst.
+</p>
+
+{% include "_meldungen.html" %}
+
+{% if !gruppen.is_empty() %}
+<div class="mb-3">
+    <label for="suche" class="visually-hidden">Vokabel suchen</label>
+    <div class="input-group">
+        <span class="input-group-text bg-white"><i class="bi bi-search text-body-secondary"></i></span>
+        <input type="search" id="suche" class="form-control" placeholder="Vokabel suchen"
+               autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+</div>
+
+<div class="d-flex gap-2 flex-wrap mb-3">
+    {% if anzahl_problemkarten > 0 %}
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-aktion="problem">
+        <i class="bi bi-exclamation-triangle me-1"></i>Nur Problemkarten ({{ anzahl_problemkarten }})
+    </button>
+    {% endif %}
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-aktion="faellige">
+        <i class="bi bi-clock me-1"></i>Nur f&auml;llige
+    </button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-aktion="alle">Alle</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-aktion="keine">Keine</button>
+</div>
+{% endif %}
+
+<form method="post" id="auswahl-form">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+
+    {% for gruppe in gruppen %}
+    <div class="card mb-3 gruppe" data-stufe="{{ gruppe.stufe }}">
+        <div class="card-body py-2 d-flex align-items-center gap-2 border-bottom">
+            <input class="form-check-input mt-0 gruppen-box" type="checkbox"
+                   id="gruppe-{{ gruppe.stufe }}" data-stufe="{{ gruppe.stufe }}"
+                   aria-label="Stufe {{ gruppe.stufe }} komplett w&auml;hlen">
+            <label for="gruppe-{{ gruppe.stufe }}" class="flex-grow-1 fw-semibold mb-0 zeiger">
+                Stufe {{ gruppe.stufe }}
+                <span class="small text-body-secondary fw-normal">
+                    {% if gruppe.stufe == 1 %}&middot; frisch oder wackelig
+                    {% elif gruppe.stufe == 5 %}&middot; sitzt sicher{% endif %}
+                </span>
+            </label>
+            <span class="small text-body-secondary gruppen-zaehler" data-stufe="{{ gruppe.stufe }}">
+                0 / {{ gruppe.anzahl }}
+            </span>
+        </div>
+
+        {% for item in gruppe.karten %}
+        <label class="card-body py-2 d-flex align-items-center gap-2 karte-zeile zeiger{% if !loop.last %} border-bottom{% endif %}"
+               data-suchtext="{{ item.suchtext }}"
+               data-faellig="{% if item.faellig %}1{% else %}0{% endif %}"
+               data-falsch="{{ item.falsch }}">
+            <input class="form-check-input mt-0 auswahl-box" type="checkbox"
+                   name="karten" value="{{ item.id }}" data-stufe="{{ gruppe.stufe }}"
+                   {% if item.gewaehlt %}checked{% endif %}>
+            <span class="flex-grow-1 overflow-hidden">
+                <span class="d-block text-truncate">{{ item.begriff }}</span>
+                <span class="d-block small text-body-secondary text-truncate">{{ item.definition }}</span>
+            </span>
+            {% if item.falsch > 0 %}
+            <span class="badge text-bg-danger flex-shrink-0">{{ item.falsch }}&times; falsch</span>
+            {% elif gruppe.stufe == 5 %}
+            <span class="badge text-bg-success flex-shrink-0">sitzt</span>
+            {% elif item.faellig %}
+            <span class="badge text-bg-warning flex-shrink-0">f&auml;llig</span>
+            {% endif %}
+        </label>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-card-text display-1 text-body-secondary"></i>
+        <p class="text-body-secondary mt-3">Dieser Lernblock hat noch keine Karten.</p>
+    </div>
+    {% endfor %}
+
+    {% if auswahl_aktiv %}
+    <div class="mb-3">
+        <button type="submit" form="aufheben-form" class="btn btn-link btn-sm p-0 text-decoration-none">
+            Auswahl aufheben &mdash; wieder den ganzen Block &uuml;ben
+        </button>
+    </div>
+    {% endif %}
+
+    {% if !gruppen.is_empty() %}
+    <!-- Dieselbe Auswahl, zweites Ziel: die gewaehlten Karten in einen Test legen.
+         formaction statt eigenem Formular — sonst muesste die Auswahl doppelt
+         im Markup stehen. -->
+    <details class="card mb-3">
+        <summary class="card-body py-3 d-flex align-items-center gap-2 zeiger">
+            <i class="bi bi-clipboard-check text-body-secondary"></i>
+            <span class="flex-grow-1">Auswahl in einen Test &uuml;bernehmen</span>
+            <i class="bi bi-chevron-down text-body-secondary small"></i>
+        </summary>
+        <div class="card-body border-top d-flex flex-column gap-2">
+            <label for="test" class="form-label small text-body-secondary mb-0">Ziel</label>
+            <select class="form-select" id="test" name="test">
+                {% for test in tests %}
+                <option value="{{ test.id }}">{{ test.name }} ({{ test.karten.len() }} Karten)</option>
+                {% endfor %}
+                <option value="neu">Neuer Test &hellip;</option>
+            </select>
+            <input type="text" class="form-control" name="neuer_name"
+                   placeholder="Name des neuen Tests" autocomplete="off">
+            <button type="submit" class="btn btn-outline-primary"
+                    formaction="/lernblock/{{ id }}/in-test/">
+                <i class="bi bi-plus-lg me-1"></i>&Uuml;bernehmen
+            </button>
+        </div>
+    </details>
+
+    <div class="aktionsleiste">
+        <button type="submit" class="btn btn-primary btn-lg w-100">
+            <span id="anzahl-gewaehlt">0</span> Karten &uuml;ben
+        </button>
+    </div>
+    {% endif %}
+</form>
+
+{% if auswahl_aktiv %}
+<form method="post" id="aufheben-form" action="/lernblock/{{ id }}/auswahl/aufheben/">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+</form>
+{% endif %}
+{% endblock %}
+{% block skripte %}
+<script src="/static/js/kartenauswahl.js"></script>
+{% endblock %}

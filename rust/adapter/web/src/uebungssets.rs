@@ -352,7 +352,8 @@ struct Option_ {
     text: String,
     korrekt: bool,
     karte: KarteId,
-    buchstabe: char,
+    /// Wie Djangos Vorlage: Ziffer und Buchstabe ("0A" …), verbesserungen.md Nr. 8.
+    buchstabe: String,
 }
 
 #[derive(Template)]
@@ -446,12 +447,12 @@ async fn test_lernen_modus<B: Bestaende, U: Umwelt>(
                     let optionen = k
                         .optionen
                         .iter()
-                        .zip(['A', 'B', 'C', 'D'])
+                        .zip(["0A", "1B", "2C", "3D"])
                         .map(|(o, buchstabe)| Option_ {
                             text: o.text.clone(),
                             korrekt: o.korrekt,
                             karte: o.karte,
-                            buchstabe,
+                            buchstabe: buchstabe.to_string(),
                         })
                         .collect();
                     seite

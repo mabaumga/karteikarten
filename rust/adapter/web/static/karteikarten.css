@@ -595,3 +595,10 @@ body.anmeldeseite {
 .flashcard.rand-richtig { border-left: 4px solid var(--success); }
 .flashcard.rand-falsch { border-left: 4px solid var(--danger); }
 .ohne-zeiger { pointer-events: none; }
+/* --- Paket 5b: Lernseiten ------------------------------------------------------------------ */
+.skaliert { transform: scale(1.02); }
+.rand-richtig { border-left: 4px solid var(--success); }
+.rand-falsch { border-left: 4px solid var(--danger); }
+.keine-klicks { pointer-events: none; }
+.flashcard .card-front,
+.flashcard .card-back { width: 100%; }

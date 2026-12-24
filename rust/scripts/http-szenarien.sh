@@ -13,16 +13,14 @@ wurzel="$(cd "$rust/.." && pwd)"
 python="${PYTHON:-$wurzel/.venv/bin/python}"
 export PATH="$HOME/.cargo/bin:$PATH"
 
-# Fertige Wellen: W3 (KK-34), W4 (KK-35). Aus Dateien, die mehrere Wellen betreffen, laufen nur
-# die Szenarien zum Ausdruck nach dem Doppelpunkt (pytest -k): die Seite /lernen/offline/ und die
-# Lernseiten kommen mit Welle 5; aus W5 (KK-36) die fertigen Pakete.
+# Fertige Wellen: W3 (KK-34), W4 (KK-35), aus W5 (KK-36) die fertigen Pakete. Eine Datei mit
+# Doppelpunkt ("test_x.py:ausdruck") läuft nur mit den Szenarien zum Ausdruck (pytest -k).
 dateien=("$@")
 if [ ${#dateien[@]} -eq 0 ]; then
     dateien=(
         test_oeffentlich.py test_anmeldung.py test_rollen.py test_sicherheit.py
-        test_startseite.py test_uebungssets.py
-        "test_sync.py:not offlinelernen"
-        "test_lernen.py:(antwort and not tipp and not multiple_choice) or leitnerintervalle"
+        test_startseite.py test_uebungssets.py test_mandanten.py
+        test_sync.py test_lernen.py test_kartenauswahl.py test_kombiniert.py
     )
 fi
 

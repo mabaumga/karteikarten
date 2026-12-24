@@ -11,7 +11,8 @@ use super::abgleich::{self, Offlineabzug};
 use super::auswertung::{self, Blockauswertung, Fortschrittsseite, Startseite};
 use super::blockauswahl::{self, Auswahlfilter, Blockauswahl, Profilergebnis, Profilseite};
 use super::lernen::{
-    self, Blockabfrage, Blockseite, Kartenauswahl, Kombiniert, Moduswahl, Testabfrage, Tippergebnis,
+    self, Blockabfrage, Blockseite, Kartenauswahl, Kombiniert, Moduswahl, Offlineblock,
+    Testabfrage, Tippergebnis,
 };
 use super::uebungssets::{self, Testeintrag, Testpflege, Testseite, Uebernahme, Ziel};
 use super::verwaltung::{
@@ -209,6 +210,10 @@ impl<B: Bestaende, U: Umwelt> Anwendung<B, U> {
         schluessel: &str,
     ) -> Ergebnis<Option<()>> {
         lernen::modus_waehlen(&*self.bestand, benutzer, block, schluessel).await
+    }
+
+    pub async fn offline_bloecke(&self, benutzer: BenutzerId) -> Ergebnis<Vec<Offlineblock>> {
+        lernen::offline_bloecke(&*self.bestand, benutzer).await
     }
 
     pub async fn alles_lernen(
