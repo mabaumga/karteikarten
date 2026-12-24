@@ -82,3 +82,16 @@ Nur Gate und Code, noch kein Server und kein Image. Gemessen auf demselben Deskt
 | Tests | 20 Unit-Tests der Domain, 7 Vertragsfälle (alle 28 Port-Methoden) | `cargo test` |
 | `make rust-dod` frisch | **29 s** Wanduhr, Spitze 565 MiB RSS | leeres `CARGO_TARGET_DIR` |
 | `make rust-dod` warm | **2,0 s** | zweiter Lauf |
+
+## Zwischenstand Rust (Welle 2 und 3, 24.12.2026)
+
+Gemessen auf demselben Desktop, warmes `CARGO_TARGET_DIR`, nichts sonst lief.
+
+| Größe | Rust (Stand W3) | Wie |
+|---|---|---|
+| Rust-Code unter `rust/` | 10.123 Zeilen (neu: `db-sqlite`, `web`, `umwelt-system` zusammen 3.165) | `find rust -name '*.rs' \| xargs wc -l` |
+| Vertragstests | 10 Fälle je Adapter, Speicher und SQLite (20 Tests), 36 Port-Methoden | `cargo test --test vertraege` |
+| HTTP-Szenarien gegen Rust | 235 grün, 6 `@nur_django` (`oeffentlich`, `anmeldung`, `rollen`, `sicherheit`) in 12,4 s | `rust/scripts/http-szenarien.sh` |
+| `make rust-dod` warm | **10,7 s** (W2 nach neuen Abhängigkeiten: 32 s) | `/usr/bin/time` |
+| `make rust-szenarien` warm | **25 s** (alle Tests, Vertragstests, HTTP-Szenarien) | `/usr/bin/time` |
+| Bau mit `query!` gegen Laufzeit-SQL | frisch +4,3 s, inkrementell 0,3 s statt 0,6 bis 1,3 s | Probe, `entscheidungen.md` E1 |

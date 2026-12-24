@@ -1,36 +1,131 @@
 //! Verdrahtung der Rust-Fassung: liest die Umgebung, baut die Adapter, startet den Server.
-//! Fachlichkeit steht hier nie (L2-rust-hex). Der Server kommt mit Welle 3 (KK-34); bis dahin
-//! prüft das Programm nur seine Konfiguration und meldet die Version.
+//! Fachlichkeit steht hier nie (L2-rust-hex).
+//!
+//! Umgebung: `KK_DATENBANK_URL` (Pflicht, `sqlite:///pfad`, die Datei der Django-Fassung),
+//! `KK_ADRESSE` (Vorgabe `0.0.0.0:8000`), `KK_GEHEIMNIS` (CSRF-Ableitung, sonst zufällig je Start),
+//! `KK_HINTER_PROXY` (`nein` schaltet `Secure` und `X-Forwarded-For` ab, Vorgabe `ja`),
+//! `KK_KENNWORT_RUNDEN` (Runden neuer Hashes, Vorgabe wie Django 1.500.000).
+//! `karteikarten --health` fragt `/health/` der laufenden Instanz ab (für Docker).
 
+use std::net::SocketAddr;
 use std::process::ExitCode;
+use std::sync::Arc;
+
+use karteikarten_domain::anwendung::fassade::Anwendung;
+use karteikarten_domain::ports::Bestaende;
+use karteikarten_umwelt_system::SystemUmwelt;
+use karteikarten_web::{Einstellungen, Pruefung};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-fn main() -> ExitCode {
-    if std::env::args().nth(1).as_deref() == Some("--version") {
-        println!("karteikarten {VERSION}");
-        return ExitCode::SUCCESS;
-    }
-    starten()
+fn umgebung(name: &str) -> Option<String> {
+    std::env::var(name).ok().filter(|w| !w.trim().is_empty())
 }
 
-#[cfg(feature = "demo")]
-fn starten() -> ExitCode {
-    let _speicher = karteikarten_db_memory::Speicher::neu();
-    eprintln!("karteikarten {VERSION}: Demo mit Speicher-Adapter; der Server folgt in Welle 3.");
-    ExitCode::FAILURE
+fn adresse() -> String {
+    umgebung("KK_ADRESSE").unwrap_or_else(|| "0.0.0.0:8000".to_string())
+}
+
+fn einstellungen(datenbank: Pruefung) -> Result<Einstellungen, String> {
+    let mut e = Einstellungen::neu(VERSION, datenbank);
+    e.hinter_proxy = umgebung("KK_HINTER_PROXY").as_deref() != Some("nein");
+    e.geheimnis = umgebung("KK_GEHEIMNIS")
+        .map(String::into_bytes)
+        .unwrap_or_default();
+    if e.geheimnis.is_empty() {
+        eprintln!("karteikarten: KK_GEHEIMNIS fehlt, CSRF-Geheimnis gilt nur bis zum Neustart.");
+    }
+    if let Some(r) = umgebung("KK_KENNWORT_RUNDEN") {
+        e.kennwort_runden = r
+            .parse()
+            .map_err(|_| format!("KK_KENNWORT_RUNDEN ist keine Zahl: {r}"))?;
+    }
+    Ok(e)
+}
+
+async fn bedienen<B: Bestaende>(bestand: Arc<B>, e: Einstellungen) -> Result<(), String> {
+    let anwendung = Anwendung::neu(bestand, Arc::new(SystemUmwelt::neu()));
+    let app = karteikarten_web::router(anwendung, e);
+    let ziel = adresse();
+    let horcher = tokio::net::TcpListener::bind(&ziel)
+        .await
+        .map_err(|f| format!("{ziel}: {f}"))?;
+    eprintln!("karteikarten {VERSION}: horcht auf {ziel}");
+    axum::serve(
+        horcher,
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .with_graceful_shutdown(async {
+        let _ = tokio::signal::ctrl_c().await;
+    })
+    .await
+    .map_err(|f| f.to_string())
 }
 
 #[cfg(not(feature = "demo"))]
-fn starten() -> ExitCode {
+async fn starten() -> Result<(), String> {
     // Pflichtvariable ohne stillen Standardwert: fehlt sie, bricht der Start laut ab.
-    match std::env::var("KK_DATENBANK_URL") {
-        Ok(url) if !url.trim().is_empty() => {
-            eprintln!("karteikarten {VERSION}: der Server folgt in Welle 3.");
-            ExitCode::FAILURE
+    let url = umgebung("KK_DATENBANK_URL").ok_or("KK_DATENBANK_URL fehlt, Start abgebrochen.")?;
+    let db = Arc::new(
+        karteikarten_db_sqlite::Sqlite::oeffnen(&url)
+            .await
+            .map_err(|f| f.to_string())?,
+    );
+    let pruefer = Arc::clone(&db);
+    let datenbank: Pruefung = Arc::new(move || {
+        let db = Arc::clone(&pruefer);
+        Box::pin(async move { db.erreichbar().await.map_err(|f| f.to_string()) })
+    });
+    bedienen(db, einstellungen(datenbank)?).await
+}
+
+#[cfg(feature = "demo")]
+async fn starten() -> Result<(), String> {
+    let datenbank: Pruefung = Arc::new(|| Box::pin(async { Ok(()) }));
+    eprintln!("karteikarten {VERSION}: Demo mit Speicher-Adapter, nichts wird gespeichert.");
+    bedienen(
+        Arc::new(karteikarten_db_memory::Speicher::neu()),
+        einstellungen(datenbank)?,
+    )
+    .await
+}
+
+/// `GET /health/` der laufenden Instanz; Erfolg nur bei Status 200.
+async fn gesund() -> Result<(), String> {
+    let ziel = adresse().replace("0.0.0.0", "127.0.0.1");
+    let mut s = tokio::net::TcpStream::connect(&ziel)
+        .await
+        .map_err(|f| f.to_string())?;
+    s.write_all(b"GET /health/ HTTP/1.0\r\nHost: localhost\r\n\r\n")
+        .await
+        .map_err(|f| f.to_string())?;
+    let mut antwort = Vec::new();
+    s.read_to_end(&mut antwort)
+        .await
+        .map_err(|f| f.to_string())?;
+    let text = String::from_utf8_lossy(&antwort);
+    if text.starts_with("HTTP/1.1 200") || text.starts_with("HTTP/1.0 200") {
+        Ok(())
+    } else {
+        Err(text.lines().next().unwrap_or("keine Antwort").to_string())
+    }
+}
+
+#[tokio::main]
+async fn main() -> ExitCode {
+    let ergebnis = match std::env::args().nth(1).as_deref() {
+        Some("--version") => {
+            println!("karteikarten {VERSION}");
+            Ok(())
         }
-        _ => {
-            eprintln!("karteikarten {VERSION}: KK_DATENBANK_URL fehlt, Start abgebrochen.");
+        Some("--health") => gesund().await,
+        _ => starten().await,
+    };
+    match ergebnis {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(f) => {
+            eprintln!("karteikarten {VERSION}: {f}");
             ExitCode::FAILURE
         }
     }

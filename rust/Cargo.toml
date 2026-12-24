@@ -29,11 +29,12 @@ askama = { version = "0.16", default-features = false, features = ["derive", "st
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio", "form", "matched-path"] }
 caseless = "0.2"
 chrono = { version = "0.4", default-features = false, features = ["std"] }
-chrono-tz = { version = "0.10", default-features = false }
 cucumber = "0.21"
 getrandom = "0.3"
 hmac = "0.12"
 http-body-util = "0.1"
+# Zeitzonen-Regeln (Europe/Berlin) für die echte Umwelt; chrono-tz gilt als nicht gepflegt.
+jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-bundle-always"] }
 serde_json = "1"
 sha2 = "0.10"
 # SQLite auf dem Django-Schema; Abfragen mit `query!` gegen den Cache adapter/db-sqlite/.sqlx

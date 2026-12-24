@@ -10,6 +10,12 @@ workspace = true
 
 [dependencies]
 karteikarten-db-memory = { workspace = true, optional = true }
+karteikarten-db-sqlite = { workspace = true }
+karteikarten-domain = { workspace = true }
+karteikarten-umwelt-system = { workspace = true }
+karteikarten-web = { workspace = true }
+axum = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "signal", "io-util"] }
 
 [features]
 # Start ohne Datenbank mit dem Speicher-Adapter, nur zum Ausprobieren. Das Release baut ohne

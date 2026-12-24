@@ -1,0 +1,29 @@
+[package]
+name = "karteikarten-web"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Web-Adapter: axum, Askama, Anmeldung, Sitzung, CSRF, Seitenhüllen aller Routen. Erreicht die Domain nur über die Fassade."
+
+[lints]
+workspace = true
+
+[dependencies]
+karteikarten-domain = { workspace = true }
+chassis-csrf = { workspace = true }
+chassis-sitzung = { workspace = true }
+chassis-web = { workspace = true }
+chassis-zugang = { workspace = true }
+askama = { workspace = true }
+axum = { workspace = true }
+chrono = { workspace = true }
+getrandom = { workspace = true }
+hmac = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+karteikarten-db-memory = { workspace = true }
+karteikarten-umwelt-test = { workspace = true }
+http-body-util = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+tower = { workspace = true }

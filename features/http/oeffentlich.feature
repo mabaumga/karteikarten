@@ -15,10 +15,15 @@ Funktionalität: Offene Seiten
     Und die Kopfzeile "content-type" enthält "application/json"
     Und das Feld "status" ist "healthy"
 
-  Szenario: Der Health-Endpunkt nennt Version und Zeitstempel
+  # Die Rust-Fassung zählt bis zum Umschalten 0.x, danach ab 2.0.0 (rust/docs/bauplan.md).
+  @nur_django
+  Szenario: Der Health-Endpunkt nennt die Versionsnummer der Django-Fassung
     Wenn ich "/health/" abrufe
     Dann das Feld "version" beginnt mit "1."
-    Und das Feld "timestamp" beginnt mit "20"
+
+  Szenario: Der Health-Endpunkt nennt Zeitstempel und Datenbank
+    Wenn ich "/health/" abrufe
+    Dann das Feld "timestamp" beginnt mit "20"
     Und das Feld "checks.datenbank.status" ist "healthy"
     Und das Feld "checks.datenbank.details" ist "Verbindung erfolgreich"
 

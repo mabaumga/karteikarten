@@ -59,3 +59,41 @@ Das Django-Schema hat keine Kaskaden in der Datenbank (`DEFERRABLE INITIALLY DEF
 `ON DELETE`). Wo Django beim Löschen abhängige Zeilen mitnimmt, löscht der Adapter sie ausdrücklich
 in derselben Transaktion (bisher: Test samt `karteikarten_test_karten`). Für die Verwaltung (W5) gilt
 dasselbe bei Block, Karte, Buch, Kapitel und Konto.
+
+## E5: Sitzungs-Cookie heißt `sessionid` (W3, KK-34)
+
+ADR 0002 nennt „Cookie mit eigenem Namen“. Die HTTP-Szenarien setzen für angemeldete Konten das
+Cookie `sessionid` (`tests/bdd/http/conftest.py`, unverändert für beide Fassungen). karteikarten ist
+eigenständig (kein gemeinsamer Portal-Ursprung), und ein altes Django-Cookie gilt in Rust einfach
+nicht (unbekannter Hash). Deshalb bleibt der Name `sessionid`; das CSRF-Cookie heißt wie bei Django
+`csrftoken`, weil das JavaScript der PWA es liest.
+
+## E6: CSRF-Geheimnis aus Cookie und Server-Geheimnis abgeleitet (W3)
+
+Wie FinanceHub: Jeder nicht leere Wert im Cookie `csrftoken` gilt, das Geheimnis für `chassis-csrf`
+wird per HMAC-SHA256 aus ihm und `KK_GEHEIMNIS` abgeleitet. So bleiben Browser mit einem
+Django-Cookie (ein Jahr gültig) nach dem Umschalten nicht dauerhaft bei 403 hängen, und ein
+eingeschleustes Cookie nützt ohne Server-Geheimnis nichts. Fehlt `KK_GEHEIMNIS`, entsteht beim Start
+ein zufälliges (offene Formulare gelten nach einem Neustart nicht mehr).
+
+## E7: Login-Sperre im Arbeitsspeicher (W3)
+
+Die Sperre (5 Fehlversuche je Adresse und Benutzername, 30 Minuten, `chassis-zugang`) liegt wie bei
+FinanceHub im Arbeitsspeicher; ein Neustart hebt sie auf. Eine Tabelle `rs_anmeldesperre` wäre nur
+nötig, wenn mehrere Prozesse liefen; karteikarten läuft in einem.
+
+## E8: Seitenhüllen über eine Routentabelle (W3, 3d)
+
+Die 62 Routen ohne eigenen Handler stehen in `adapter/web/src/huellen.rs` als Tabelle (Muster, Name
+aus `urls.py`, Zugang, Art). Ein gemeinsamer Handler prüft in Djangos Reihenfolge Anmeldung,
+Mitarbeiterrolle, Methode und Objekte; Platzhalter heißen nach der Art des Objekts (`{block}`,
+`{test}`, …). Davor lösen Schichten nur für bekannte Routen auf (`route_layer`): Nummern-Platzhalter
+mit Text sind 404, dann Sitzung, Pflicht-Weiche, CSRF. Welle 4 und 5 ersetzen Einträge durch eigene
+Handler; eine Seite zeigt bis dahin 200, eine Aktion antwortet nach den Prüfungen 501.
+
+## E9: Zeitzone mit `jiff` statt `chrono-tz` (W3)
+
+`chrono-tz` ist als nicht gepflegt gemeldet (RUSTSEC-2026-0555, `cargo deny` hält an). Die echte
+Umwelt (`adapter/umwelt-system`) rechnet Tag und Tagesgrenzen in Europe/Berlin deshalb mit `jiff`
+(eingebaute Zeitzonendaten, wie FinanceHub); die Domain bleibt bei `chrono`. Sommerzeit,
+Winterzeit und die Umstellungstage (23 und 25 Stunden) sind Unit-Tests.

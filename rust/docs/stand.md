@@ -7,6 +7,7 @@ Zweig `feat/rust`, kein Merge nach `main` vor dem Umschalten (`bauplan.md`). Gem
 | W0 Gerüst | grün (24.12.2026) | Workspace, Toolchain 1.100.1, Lints, `deny.toml` mit `allow-git`, `arch.sh`, Make-Ziele `rust-*`, pre-commit/pre-push |
 | W1 Domäne (KK-32) | 1a bis 1e grün, 1f offen | Begriffe und Ids, Leitner, Antwortprüfung, Lernmodi, Abfrage, Kartenauswahl, kombiniertes Lernen, Übungssets, Statistik, Startseite, Blockauswahl, Profil; 89 Domänen-Szenarien, Vertragsfälle für alle Port-Methoden gegen den Speicher |
 | W2 SQLite (KK-33) | 2a bis 2d grün (24.12.2026) | Schema-Abzug `adapter/db-sqlite/schema/django.sql` (25 Tabellen, 10 Migrationen) mit Wächter; `db-sqlite` setzt alle Ports um (`query!` gegen Cache, E1); eigene Tabelle `rs_sitzung`; 10 Vertragsfälle je Adapter (Speicher und SQLite, 36 Port-Methoden), Django-Formate eigens geprüft |
+| W3 Web (KK-34) | 3a bis 3d grün (24.12.2026) | `adapter/web` (axum, Askama): `/health/`, Fehlseiten, Sicherheits-Header mit CSP, Anmelden/Abmelden mit `rs_sitzung`, Login-Sperre (5/30 min, 429), Kennwortwechsel mit Pflicht-Weiche, CSRF wie Django, Hüllen aller 70 Routen; echte Umwelt `adapter/umwelt-system` (Europe/Berlin); HTTP-Szenarien `oeffentlich`, `anmeldung`, `rollen`, `sicherheit` gegen Rust: 235 grün, 6 `@nur_django` (Admin, keine CSP, Version 1.x) |
 
 ## Offen in Welle 1
 
@@ -14,8 +15,16 @@ Zweig `feat/rust`, kein Merge nach `main` vor dem Umschalten (`bauplan.md`). Gem
   Upload in die Import-Welle (`widersprueche.md` Nr. 13).
 - Pflege von Lernstoff und Konten (Verwaltung) hat noch keine Ports; der Speicher legt an, was die
   Szenarien brauchen („Vorbereiten“). Die Ports kommen mit Welle 5.
-- Sitzungszustand der Abfrage (`Lernsitzung`: Kartenauswahl, letzte Karte, Leiste) hält ab Welle 3
-  der Web-Adapter in `rs_sitzung`.
+- Sitzungszustand der Abfrage (`Lernsitzung`: Kartenauswahl, letzte Karte, Leiste): die Spalte
+  `rs_sitzung.daten` steht bereit, gefüllt wird sie mit den Lernseiten in Welle 5.
+
+## Offen aus Welle 3
+
+- Meldungen (Djangos `messages`, etwa „Passwort wurde erfolgreich geaendert.“) kommen mit Welle 5.
+- `APPEND_SLASH` (Django leitet `/login` mit 301 auf `/login/`) ist nicht nachgebaut; Rust antwortet
+  404. Kein Szenario prüft es.
+- Setzt ein Mitarbeiter in Welle 5 ein Kennwort zurück, müssen die Sitzungen des Kontos enden (in
+  Django entwertet der geänderte Hash sie).
 
 ## Aufbau
 
@@ -26,4 +35,10 @@ Zweig `feat/rust`, kein Merge nach `main` vor dem Umschalten (`bauplan.md`). Gem
 - `adapter/db-sqlite`: SQLite auf dem Django-Schema; `schema/` (Abzug, Prüfsummen der Migrationen,
   `rs.sql`), `.sqlx` (Abfrage-Cache). Neu erzeugen: `rust/scripts/schema-abzug.sh`,
   `rust/scripts/sqlx-cache.sh` (Entscheidungen E1 bis E4 in `entscheidungen.md`).
+- `adapter/web`: Router, Schichten (auflösen, Sitzung, Pflicht, CSRF), Anmeldung, Hüllen, PWA-Dateien
+  (`pwa/`, unverändert aus Django bis Welle 4); `adapter/umwelt-system`: Uhr, Zeitzone, Zufall.
+- `app`: liest `KK_DATENBANK_URL`, `KK_ADRESSE`, `KK_GEHEIMNIS`, `KK_HINTER_PROXY`,
+  `KK_KENNWORT_RUNDEN`; `karteikarten --health` für Docker.
+- HTTP-Szenarien gegen Rust: `rust/scripts/http-szenarien.sh` (Teil von `make rust-szenarien`), Saat
+  `tests/szenarien/http/saat_rust.py` (`KK_SAAT`), Szenarien mit `@nur_django` laufen dort nicht.
 - `tests/szenarien/domaene.rs` (cucumber, `features/domaene/`), `vertraege.rs` (`faelle!` je Adapter).

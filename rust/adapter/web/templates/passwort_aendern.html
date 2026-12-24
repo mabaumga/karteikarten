@@ -1,0 +1,46 @@
+{% extends "basis.html" %}
+{% block titel %}Passwort &auml;ndern{% endblock %}
+{% block inhalt %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        {% if pflicht %}
+        <div class="alert alert-warning mb-4">
+            <strong>Passwort&auml;nderung erforderlich</strong>
+            <br>Du musst dein Passwort &auml;ndern, bevor du fortfahren kannst.
+        </div>
+        {% endif %}
+        <div class="card">
+            <div class="card-header"><h1 class="h5 mb-0">Passwort &auml;ndern</h1></div>
+            <div class="card-body">
+                {% if !fehler.is_empty() %}
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        {% for f in fehler %}<li>{{ f }}</li>{% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                <form method="post">
+                    <input type="hidden" name="{{ csrf_feld }}" value="{{ csrf }}">
+                    <div class="mb-3">
+                        <label for="current_password" class="form-label">Aktuelles Passwort</label>
+                        <input type="password" class="form-control" id="current_password" name="current_password" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label for="new_password" class="form-label">Neues Passwort</label>
+                        <input type="password" class="form-control" id="new_password" name="new_password" required minlength="6">
+                        <div class="form-text">Mindestens 6 Zeichen</div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="confirm_password" class="form-label">Neues Passwort best&auml;tigen</label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" required minlength="6">
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Passwort &auml;ndern</button>
+                        {% if !pflicht %}<a href="/profil/" class="btn btn-outline-secondary">Abbrechen</a>{% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

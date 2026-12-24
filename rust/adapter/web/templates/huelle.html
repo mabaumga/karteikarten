@@ -1,0 +1,14 @@
+{% extends "basis.html" %}
+{% block titel %}{{ name }}{% endblock %}
+{% block inhalt %}
+<h1>{{ name }}</h1>
+<p>Diese Seite folgt mit der Oberfläche (Welle 5).</p>
+<nav>
+    <a href="/">Start</a> · <a href="/fortschritt/">Fortschritt</a> · <a href="/mehr/">Mehr</a>
+    {% if mitarbeiter %}· <a href="/buecher/">Bücher</a> · <a href="/admin-benutzer/">Benutzer</a>{% endif %}
+</nav>
+<form method="post" action="/logout/">
+    <input type="hidden" name="{{ csrf_feld }}" value="{{ csrf }}">
+    <button type="submit">Abmelden</button>
+</form>
+{% endblock %}

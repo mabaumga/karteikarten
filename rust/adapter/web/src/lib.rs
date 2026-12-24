@@ -1,0 +1,315 @@
+//! Web-Adapter der Rust-Fassung (Welle 3, KK-34): Rahmen, `/health/`, Fehlseiten,
+//! Sicherheits-Header, Anmeldung mit Sitzung in `rs_sitzung`, Login-Sperre, Kennwortwechsel mit
+//! Pflicht-Weiche, CSRF wie Django und Seitenhüllen aller Routen mit den Statuscodes aus
+//! `features/http/rollen.feature`.
+//!
+//! - **Django gilt.** Reihenfolge der Prüfungen wie dort: Adresse auflösen (sonst 404), Pflicht zum
+//!   Kennwortwechsel (Middleware), CSRF (vor jeder Ansicht), dann in der Ansicht Anmeldung,
+//!   Mitarbeiterrolle, Methode (405) und zuletzt das Objekt (404).
+//! - **Nur die Fassade.** Handler kennen [`Anwendung`], nie einen Port.
+//! - Dienstfreie Teile (Cookies, CSRF, Kennwort, Sperre, Header) kommen aus den Chassis-Crates;
+//!   der Anschluss steht in [`schutz`].
+//! - Bewusste Abweichungen (ADR 0002, Frage 3): CSP `script-src 'self'`, hinter dem Proxy `Secure`
+//!   an beiden Cookies, Login-Sperre. Den Django-Admin gibt es nicht.
+
+mod anmelden;
+mod gesundheit;
+mod huellen;
+mod pwa;
+mod schutz;
+mod seiten;
+
+use std::future::Future;
+use std::pin::Pin;
+use std::sync::Arc;
+
+use axum::Router;
+use axum::extract::{MatchedPath, Request, State};
+use axum::http::{HeaderName, HeaderValue};
+use axum::middleware::{self, Next};
+use axum::response::Response;
+use axum::routing::any;
+use chassis_zugang::Regel;
+use karteikarten_domain::anwendung::fassade::Anwendung;
+use karteikarten_domain::ports::{Bestaende, Sitzungskonto, Umwelt};
+
+use schutz::{Csrf, Sperre, cookie_wert, zufall};
+
+/// Cookie der Sitzung (Entscheidung E5: wie Django `sessionid`).
+pub const SITZUNG_COOKIE: &str = "sessionid";
+/// Cookie des CSRF-Geheimnisses, wie Django; das JavaScript der PWA liest es.
+pub const CSRF_COOKIE: &str = "csrftoken";
+/// Formularfeld und Kopfzeile des CSRF-Tokens, wie Django.
+pub const CSRF_FELD: &str = "csrfmiddlewaretoken";
+const CSRF_KOPF: &str = "x-csrftoken";
+
+/// Prüfung der Datenbank für `/health/`; die Verdrahtung (`app`) liefert sie.
+pub type Pruefung =
+    Arc<dyn Fn() -> Pin<Box<dyn Future<Output = Result<(), String>> + Send>> + Send + Sync>;
+
+/// Was der Adapter von außen braucht.
+#[derive(Clone)]
+pub struct Einstellungen {
+    /// Hinter einem Proxy mit TLS: `Secure` an den Cookies, Adresse aus `X-Forwarded-For`.
+    pub hinter_proxy: bool,
+    /// Geheimnis für die Ableitung des CSRF-Geheimnisses; leer: zufällig je Start (E6).
+    pub geheimnis: Vec<u8>,
+    /// Runden für neue Kennwort-Hashes (Django 6.1: 1.500.000).
+    pub kennwort_runden: u32,
+    /// Lebensdauer einer Sitzung in Sekunden (Django: zwei Wochen).
+    pub sitzung_sekunden: u64,
+    /// Version für `/health/`.
+    pub version: String,
+    /// Prüfung der Datenbank für `/health/`.
+    pub datenbank: Pruefung,
+}
+
+impl Einstellungen {
+    pub fn neu(version: &str, datenbank: Pruefung) -> Self {
+        Self {
+            hinter_proxy: true,
+            geheimnis: Vec::new(),
+            kennwort_runden: 1_500_000,
+            sitzung_sekunden: 1_209_600,
+            version: version.to_string(),
+            datenbank,
+        }
+    }
+}
+
+pub(crate) struct Zustand<B, U> {
+    pub(crate) anwendung: Anwendung<B, U>,
+    pub(crate) einstellungen: Arc<Einstellungen>,
+    pub(crate) csrf: Arc<Csrf>,
+    pub(crate) sperre: Arc<Sperre>,
+}
+
+impl<B, U> Clone for Zustand<B, U> {
+    fn clone(&self) -> Self {
+        Self {
+            anwendung: self.anwendung.clone(),
+            einstellungen: Arc::clone(&self.einstellungen),
+            csrf: Arc::clone(&self.csrf),
+            sperre: Arc::clone(&self.sperre),
+        }
+    }
+}
+
+/// Das Konto der Sitzung samt Hash des Tokens, als Erweiterung der Anfrage.
+#[derive(Clone)]
+pub(crate) struct Angemeldet {
+    pub(crate) konto: Sitzungskonto,
+    pub(crate) token_hash: String,
+}
+
+/// Die Felder eines Formulars, einmal gelesen (in der CSRF-Prüfung) und an die Anfrage gehängt.
+#[derive(Clone, Default)]
+pub(crate) struct Felder(pub(crate) Vec<(String, String)>);
+
+impl Felder {
+    pub(crate) fn wert(&self, name: &str) -> &str {
+        self.0
+            .iter()
+            .find(|(k, _)| k == name)
+            .map_or("", |(_, w)| w.as_str())
+    }
+}
+
+/// Adressen, die bei Pflicht zum Kennwortwechsel offen bleiben (`ALLOWED_URLS` der Middleware).
+const OHNE_PFLICHT: [&str; 5] = [
+    "/passwort-aendern/",
+    "/logout/",
+    "/login/",
+    "/manifest.json",
+    "/sw.js",
+];
+
+/// Ein Platzhalter des Musters ist eine Nummer (`<int:pk>`), außer `modus` und `datei` (`<str:…>`).
+fn ist_nummer(platzhalter: &str) -> bool {
+    !matches!(platzhalter, "modus" | "datei")
+}
+
+/// Passt der Pfad wie bei Django? Nummern-Platzhalter nur aus Ziffern, sonst ist es 404.
+pub(crate) fn pfad_gilt(muster: &str, pfad: &str) -> bool {
+    let teile: Vec<&str> = pfad.split('/').collect();
+    let vorlage: Vec<&str> = muster.split('/').collect();
+    teile.len() == vorlage.len()
+        && vorlage.iter().zip(&teile).all(|(v, t)| {
+            match v.strip_prefix('{').and_then(|r| r.strip_suffix('}')) {
+                Some(name) if ist_nummer(name) => {
+                    !t.is_empty() && t.chars().all(|z| z.is_ascii_digit())
+                }
+                _ => true,
+            }
+        })
+}
+
+fn muster(anfrage: &Request) -> String {
+    anfrage
+        .extensions()
+        .get::<MatchedPath>()
+        .map(|m| m.as_str().to_string())
+        .unwrap_or_default()
+}
+
+/// Wie Djangos URL-Auflösung: `<int:pk>` mit Text ist 404, vor allem anderen.
+async fn aufloesen(anfrage: Request, weiter: Next) -> Response {
+    if !pfad_gilt(&muster(&anfrage), anfrage.uri().path()) {
+        return seiten::nicht_gefunden();
+    }
+    weiter.run(anfrage).await
+}
+
+/// Liest die Sitzung aus dem Cookie und hängt das Konto an die Anfrage (`AuthenticationMiddleware`).
+async fn sitzung<B: Bestaende, U: Umwelt>(
+    State(z): State<Zustand<B, U>>,
+    mut anfrage: Request,
+    weiter: Next,
+) -> Response {
+    if let Some(token) = cookie_wert(anfrage.headers(), SITZUNG_COOKIE) {
+        let hash = chassis_sitzung::token_hash(&token);
+        match z.anwendung.angemeldet(&hash).await {
+            Ok(Some(konto)) => {
+                anfrage.extensions_mut().insert(Angemeldet {
+                    konto,
+                    token_hash: hash,
+                });
+            }
+            Ok(None) => {}
+            Err(e) => return seiten::fehler_500(&e),
+        }
+    }
+    weiter.run(anfrage).await
+}
+
+/// Pflicht zum Kennwortwechsel (`PasswordChangeRequiredMiddleware` nach KK-20): jede bekannte
+/// Adresse außer den freien führt auf den Wechsel, auch POST und `/health/`.
+async fn pflicht(anfrage: Request, weiter: Next) -> Response {
+    let muss = anfrage
+        .extensions()
+        .get::<Angemeldet>()
+        .is_some_and(|a| a.konto.muss_passwort_aendern);
+    if muss && !OHNE_PFLICHT.contains(&muster(&anfrage).as_str()) {
+        return seiten::umleitung("/passwort-aendern/");
+    }
+    weiter.run(anfrage).await
+}
+
+/// CSRF wie `CsrfViewMiddleware`: jede nicht sichere Methode braucht Cookie und passendes Token
+/// (Formularfeld, sonst Kopfzeile) und, falls genannt, die eigene Herkunft.
+async fn csrf<B: Bestaende, U: Umwelt>(
+    State(z): State<Zustand<B, U>>,
+    anfrage: Request,
+    weiter: Next,
+) -> Response {
+    let (teile, koerper) = anfrage.into_parts();
+    let Ok(roh) = axum::body::to_bytes(koerper, 32 * 1024 * 1024).await else {
+        return seiten::fehler_400();
+    };
+    let felder = Felder(schutz::formularfelder(&teile.headers, &roh));
+    let sicher = matches!(teile.method.as_str(), "GET" | "HEAD" | "OPTIONS" | "TRACE");
+    if !sicher {
+        let kopf = |n: &str| teile.headers.get(n).and_then(|v| v.to_str().ok());
+        let token = Some(felder.wert(CSRF_FELD))
+            .filter(|t| !t.is_empty())
+            .or_else(|| kopf(CSRF_KOPF))
+            .unwrap_or("");
+        let cookie = cookie_wert(&teile.headers, CSRF_COOKIE).unwrap_or_default();
+        let herkunft = chassis_csrf::herkunft_passt(
+            kopf("origin"),
+            kopf("referer"),
+            kopf("host").unwrap_or(""),
+        );
+        if !(z.csrf.stimmt(&cookie, token) && herkunft) {
+            return seiten::csrf_abgelehnt();
+        }
+    }
+    let mut anfrage = Request::from_parts(teile, axum::body::Body::from(roh));
+    anfrage.extensions_mut().insert(felder);
+    weiter.run(anfrage).await
+}
+
+/// Die Sicherheits-Header auf jeder Antwort: die aus `chassis-web` (mit CSP) und
+/// `Cross-Origin-Opener-Policy` wie Django.
+async fn sicherheitsheader(anfrage: Request, weiter: Next) -> Response {
+    let mut antwort = weiter.run(anfrage).await;
+    let kopf = antwort.headers_mut();
+    for (name, wert) in chassis_web::sicherheitsheader() {
+        kopf.insert(
+            HeaderName::from_static(name),
+            HeaderValue::from_static(wert),
+        );
+    }
+    kopf.insert(
+        HeaderName::from_static("cross-origin-opener-policy"),
+        HeaderValue::from_static("same-origin"),
+    );
+    antwort
+}
+
+/// Der Router aller Routen.
+pub fn router<B: Bestaende, U: Umwelt>(
+    anwendung: Anwendung<B, U>,
+    einstellungen: Einstellungen,
+) -> Router {
+    let geheimnis = if einstellungen.geheimnis.is_empty() {
+        zufall().map(|z| z.to_vec()).unwrap_or_default()
+    } else {
+        einstellungen.geheimnis.clone()
+    };
+    let z = Zustand {
+        anwendung,
+        einstellungen: Arc::new(einstellungen),
+        csrf: Arc::new(Csrf::neu(geheimnis)),
+        sperre: Arc::new(Sperre::neu(Regel::STANDARD)),
+    };
+    let mut r: Router<Zustand<B, U>> = Router::new()
+        .route("/health/", any(gesundheit::health::<B, U>))
+        .route("/login/", any(anmelden::anmelden::<B, U>))
+        .route("/logout/", any(anmelden::abmelden::<B, U>))
+        .route(
+            "/passwort-aendern/",
+            any(anmelden::passwort_aendern::<B, U>),
+        )
+        .route("/manifest.json", any(pwa::manifest))
+        .route("/sw.js", any(pwa::service_worker))
+        .route("/js/db.js", any(pwa::db))
+        .route("/js/sync.js", any(pwa::sync))
+        .route("/js/offline-learning.js", any(pwa::offline_lernen));
+    for h in huellen::HUELLEN {
+        r = r.route(
+            h.muster,
+            any(move |state: State<Zustand<B, U>>, anfrage: Request| {
+                huellen::huelle::<B, U>(state, h, anfrage)
+            }),
+        );
+    }
+    r.route_layer(middleware::from_fn_with_state(z.clone(), csrf::<B, U>))
+        .route_layer(middleware::from_fn(pflicht))
+        .route_layer(middleware::from_fn_with_state(z.clone(), sitzung::<B, U>))
+        .route_layer(middleware::from_fn(aufloesen))
+        .fallback(|| async { seiten::nicht_gefunden() })
+        .layer(middleware::from_fn(sicherheitsheader))
+        .with_state(z)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nummern_nur_aus_ziffern() {
+        assert!(pfad_gilt("/lernblock/{block}/", "/lernblock/12/"));
+        assert!(!pfad_gilt("/lernblock/{block}/", "/lernblock/abc/"));
+        assert!(!pfad_gilt("/lernblock/{block}/", "/lernblock/-1/"));
+        assert!(pfad_gilt(
+            "/tests/{test}/lernen/{modus}/",
+            "/tests/3/lernen/irgendwas/"
+        ));
+        assert!(pfad_gilt(
+            "/admin-backup/download/{datei}/",
+            "/admin-backup/download/x.json/"
+        ));
+        assert!(pfad_gilt("/login/", "/login/"));
+    }
+}
