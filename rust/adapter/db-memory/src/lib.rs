@@ -20,8 +20,8 @@ use karteikarten_domain::lernstoff::{
 };
 use karteikarten_domain::ports::{
     Anmeldekonto, Antwortbuchung, Benennung, Benutzer, Benutzerstatistik, Ergebnis, Fehler, Konten,
-    Lernergebnis, Lernstand, Lernstoff, Sitzungskonto, Tagesstatistik, Test, Uebungssets,
-    Zeitpunkt, Zugang,
+    Lernergebnis, Lernstand, Lernstoff, Offline, Offlineblock, Offlinekarte, Sitzungskonto,
+    Tagesstatistik, Test, Uebungssets, Zeitpunkt, Zugang,
 };
 
 #[derive(Debug, Default)]
@@ -47,6 +47,10 @@ struct Inhalt {
     letzte_anmeldung: BTreeMap<BenutzerId, Zeitpunkt>,
     /// Sitzungen je Token-Hash: Konto und Ablauf.
     sitzungen: BTreeMap<String, (BenutzerId, Zeitpunkt)>,
+    /// Beschreibung und Thema je Block (nur der Offline-Abgleich liest sie).
+    blocktexte: BTreeMap<LernblockId, (String, String)>,
+    /// Die Felder der Offline-Nutzung je Karte; fehlt ein Eintrag, gelten Djangos Vorgaben.
+    offline: BTreeMap<KarteId, Offlinekarte>,
 }
 
 impl Inhalt {
@@ -213,6 +217,26 @@ impl Speicher {
         Ok(id)
     }
 
+    /// Beschreibung und Thema eines Blocks (Offline-Abgleich).
+    pub fn blocktexte_setzen(
+        &self,
+        block: LernblockId,
+        beschreibung: &str,
+        thema: &str,
+    ) -> Ergebnis<()> {
+        self.sperren()?
+            .blocktexte
+            .insert(block, (beschreibung.into(), thema.into()));
+        Ok(())
+    }
+
+    /// Alle Felder einer Karte für die Offline-Nutzung; Nummer, Block, Begriff und Definition
+    /// kommen aus der Karte, der Rest aus `felder`.
+    pub fn offline_felder_setzen(&self, karte: KarteId, felder: Offlinekarte) -> Ergebnis<()> {
+        self.sperren()?.offline.insert(karte, felder);
+        Ok(())
+    }
+
     pub fn benutzer_anlegen(
         &self,
         benutzername: &str,
@@ -350,6 +374,69 @@ impl Lernstoff for Speicher {
 
     async fn einheit(&self, id: EinheitId) -> Ergebnis<Option<Einheit>> {
         Ok(self.sperren()?.einheiten.get(&id).cloned())
+    }
+}
+
+impl Offline for Speicher {
+    async fn offline_bloecke(&self, ids: &[LernblockId]) -> Ergebnis<Vec<Offlineblock>> {
+        let i = self.sperren()?;
+        let ids: BTreeSet<LernblockId> = ids.iter().copied().collect();
+        let mut liste: Vec<Offlineblock> = ids
+            .iter()
+            .filter_map(|id| i.bloecke.get(id))
+            .map(|b| {
+                let (beschreibung, thema) = i.blocktexte.get(&b.id).cloned().unwrap_or_default();
+                Offlineblock {
+                    id: b.id,
+                    name: b.name.clone(),
+                    beschreibung,
+                    thema,
+                    bidirektional: b.bidirektional,
+                }
+            })
+            .collect();
+        liste.sort_by(|a, b| a.name.cmp(&b.name).then(a.id.cmp(&b.id)));
+        Ok(liste)
+    }
+
+    async fn offline_karten(&self, bloecke: &[LernblockId]) -> Ergebnis<Vec<Offlinekarte>> {
+        let i = self.sperren()?;
+        let mut karten: Vec<Karte> = i
+            .karten
+            .values()
+            .filter(|k| bloecke.contains(&k.lernblock))
+            .cloned()
+            .collect();
+        sortiere_karten(&mut karten);
+        Ok(karten
+            .into_iter()
+            .map(|k| {
+                let rest = i
+                    .offline
+                    .get(&k.id)
+                    .cloned()
+                    .unwrap_or_else(|| Offlinekarte {
+                        id: k.id,
+                        lernblock: k.lernblock,
+                        begriff: String::new(),
+                        definition: String::new(),
+                        beispiele: String::new(),
+                        beispiel_json: "{}".into(),
+                        zusatz_label: String::new(),
+                        zusatz_wert: String::new(),
+                        zusatz_json: "{}".into(),
+                        tags: "[]".into(),
+                        seite: String::new(),
+                    });
+                Offlinekarte {
+                    id: k.id,
+                    lernblock: k.lernblock,
+                    begriff: k.begriff,
+                    definition: k.definition,
+                    ..rest
+                }
+            })
+            .collect())
     }
 }
 

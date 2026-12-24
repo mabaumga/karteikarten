@@ -7,6 +7,7 @@
 
 use std::sync::Arc;
 
+use super::abgleich::{self, Offlineabzug};
 use super::auswertung::{self, Blockauswertung, Fortschrittsseite, Startseite};
 use super::blockauswahl::{self, Auswahlfilter, Blockauswahl, Profilergebnis, Profilseite};
 use super::lernen::{
@@ -245,6 +246,16 @@ impl<B: Bestaende, U: Umwelt> Anwendung<B, U> {
         sitzung: &mut Lernsitzung,
     ) -> Ergebnis<Option<bool>> {
         lernen::kartenauswahl_aufheben(&*self.bestand, block, sitzung).await
+    }
+
+    // --- Offline-Abgleich (Welle 4) ------------------------------------------------------
+
+    pub async fn offline_abzug(
+        &self,
+        benutzer: BenutzerId,
+        genannt: &[LernblockId],
+    ) -> Ergebnis<Offlineabzug> {
+        abgleich::offline_abzug(&*self.bestand, &*self.umwelt, benutzer, genannt).await
     }
 
     // --- Übungssets -----------------------------------------------------------------------

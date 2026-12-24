@@ -55,8 +55,9 @@ const fn h(muster: &'static str, name: &'static str, zugang: Zugang, art: Art) -
 use Art::{NurPost, Seite, Sicherung};
 use Zugang::{Angemeldet as A, Mitarbeiter as M};
 
-/// 62 Routen; dazu kommen mit eigenem Handler `/login/`, `/logout/`, `/passwort-aendern/`,
-/// `/manifest.json`, `/sw.js` und die drei Skripte (zusammen 70) sowie `/health/`.
+/// 59 Routen; dazu kommen mit eigenem Handler `/login/`, `/logout/`, `/passwort-aendern/`,
+/// `/manifest.json`, `/sw.js`, die drei Skripte und die drei der PWA-Schnittstelle (`abgleich`,
+/// zusammen 70) sowie `/health/` und `/static/`.
 pub static HUELLEN: &[Huelle] = &[
     h("/", "dashboard", A, Seite),
     h("/fortschritt/", "fortschritt", A, Seite),
@@ -198,15 +199,12 @@ pub static HUELLEN: &[Huelle] = &[
         A,
         NurPost,
     ),
-    h("/api/karte/{karte}/antwort/", "karte_antwort", A, NurPost),
     h(
         "/api/karte/{karte}/tippen/",
         "karte_tippen_antwort",
         A,
         NurPost,
     ),
-    h("/api/sync/pull/", "sync_pull", A, Seite),
-    h("/api/sync/push/", "sync_push", A, NurPost),
     h("/lernen/offline/", "lernen_offline", A, Seite),
     h("/admin-benutzer/", "benutzer_liste", M, Seite),
     h("/admin-benutzer/neu/", "benutzer_erstellen", M, Seite),
@@ -326,7 +324,7 @@ mod tests {
 
     #[test]
     fn siebzig_routen_wie_urls_py() {
-        assert_eq!(HUELLEN.len() + 8, 70);
+        assert_eq!(HUELLEN.len() + 11, 70);
         let mut muster: Vec<&str> = HUELLEN.iter().map(|h| h.muster).collect();
         muster.sort_unstable();
         muster.dedup();

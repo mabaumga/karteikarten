@@ -20,7 +20,8 @@ use karteikarten_domain::leitner::{Kartenstand, Stufe};
 use karteikarten_domain::lernmodus::Lernmodus;
 use karteikarten_domain::lernstoff::Lernblock;
 use karteikarten_domain::ports::{
-    Antwortbuchung, Benennung, Bestaende, Ergebnis, Fehler, Lernergebnis, Tagesstatistik,
+    Antwortbuchung, Benennung, Bestaende, Ergebnis, Fehler, Lernergebnis, Offlineblock,
+    Offlinekarte, Tagesstatistik,
 };
 
 /// Was ein Fall anlegt, ohne dass es einen Port dafür gibt.
@@ -749,6 +750,143 @@ async fn zugang<B: Bestaende + Vorbereiten>(b: &B) {
     );
 }
 
+/// Die Felder der Offline-Nutzung, die sonst kein Fall setzt (Welle 4, KK-35).
+trait VorbereitenOffline {
+    fn blocktexte(
+        &self,
+        block: LernblockId,
+        beschreibung: &str,
+        thema: &str,
+    ) -> impl Future<Output = Ergebnis<()>>;
+    /// Setzt alle Felder außer Nummer, Block, Begriff und Definition.
+    fn offline_felder(&self, felder: &Offlinekarte) -> impl Future<Output = Ergebnis<()>>;
+}
+
+impl VorbereitenOffline for Speicher {
+    async fn blocktexte(
+        &self,
+        block: LernblockId,
+        beschreibung: &str,
+        thema: &str,
+    ) -> Ergebnis<()> {
+        self.blocktexte_setzen(block, beschreibung, thema)
+    }
+    async fn offline_felder(&self, felder: &Offlinekarte) -> Ergebnis<()> {
+        self.offline_felder_setzen(felder.id, felder.clone())
+    }
+}
+
+impl VorbereitenOffline for Sqlite {
+    async fn blocktexte(
+        &self,
+        block: LernblockId,
+        beschreibung: &str,
+        thema: &str,
+    ) -> Ergebnis<()> {
+        sqlx::query("UPDATE karteikarten_lernblock SET beschreibung = ?, thema = ? WHERE id = ?")
+            .bind(beschreibung)
+            .bind(thema)
+            .bind(block.get())
+            .execute(self.pool())
+            .await
+            .map_err(sql)?;
+        Ok(())
+    }
+    async fn offline_felder(&self, f: &Offlinekarte) -> Ergebnis<()> {
+        sqlx::query(
+            "UPDATE karteikarten_karteikarte SET beispiele = ?, beispiel_json = ?,
+                zusatz_label = ?, zusatz_wert = ?, zusatz_json = ?, tags = ?, seite = ?
+             WHERE id = ?",
+        )
+        .bind(&f.beispiele)
+        .bind(&f.beispiel_json)
+        .bind(&f.zusatz_label)
+        .bind(&f.zusatz_wert)
+        .bind(&f.zusatz_json)
+        .bind(&f.tags)
+        .bind(&f.seite)
+        .bind(f.id.get())
+        .execute(self.pool())
+        .await
+        .map_err(sql)?;
+        Ok(())
+    }
+}
+
+/// Offline-Abgleich: nur vorhandene Blöcke nach Name, Karten der Blöcke nach Begriff mit allen
+/// Feldern, die JSON-Felder als gespeicherter Text.
+async fn offline_abgleich<B: Bestaende + Vorbereiten + VorbereitenOffline>(b: &B) {
+    let zweiter = b.neu_block("Vertrag-Offline-B", None).await.unwrap();
+    let erster = b.neu_block("Vertrag-Offline-A", None).await.unwrap();
+    let fremd = b.neu_block("Vertrag-Offline-C", None).await.unwrap();
+    b.blocktexte(zweiter, "Beschreibung", "Thema")
+        .await
+        .unwrap();
+    let zebra = b.neu_karte(zweiter, "zebra").await.unwrap();
+    let affe = b.neu_karte(zweiter, "affe").await.unwrap();
+    b.neu_karte(fremd, "fremd").await.unwrap();
+    let voll = Offlinekarte {
+        id: zebra,
+        lernblock: zweiter,
+        begriff: "zebra".into(),
+        definition: "zebra-def".into(),
+        beispiele: "Ein Zebra.".into(),
+        beispiel_json: r#"{"fr": "un z\u00e8bre"}"#.into(),
+        zusatz_label: "Herkunft".into(),
+        zusatz_wert: "Afrika".into(),
+        zusatz_json: r#"{"lautschrift": "[ze:bra]"}"#.into(),
+        tags: r#"["tier", "afrika"]"#.into(),
+        seite: "12".into(),
+    };
+    b.offline_felder(&voll).await.unwrap();
+
+    let bloecke = b
+        .offline_bloecke(&[zweiter, LernblockId::from_trusted(987_654), erster])
+        .await
+        .unwrap();
+    assert_eq!(
+        bloecke,
+        vec![
+            Offlineblock {
+                id: erster,
+                name: "Vertrag-Offline-A".into(),
+                beschreibung: String::new(),
+                thema: String::new(),
+                bidirektional: false,
+            },
+            Offlineblock {
+                id: zweiter,
+                name: "Vertrag-Offline-B".into(),
+                beschreibung: "Beschreibung".into(),
+                thema: "Thema".into(),
+                bidirektional: false,
+            },
+        ]
+    );
+    let karten = b.offline_karten(&[zweiter]).await.unwrap();
+    assert_eq!(
+        karten,
+        vec![
+            Offlinekarte {
+                id: affe,
+                lernblock: zweiter,
+                begriff: "affe".into(),
+                definition: "affe-def".into(),
+                beispiele: String::new(),
+                beispiel_json: "{}".into(),
+                zusatz_label: String::new(),
+                zusatz_wert: String::new(),
+                zusatz_json: "{}".into(),
+                tags: "[]".into(),
+                seite: String::new(),
+            },
+            voll,
+        ]
+    );
+    assert!(b.offline_karten(&[]).await.unwrap().is_empty());
+    assert!(b.offline_bloecke(&[]).await.unwrap().is_empty());
+}
+
 macro_rules! faelle {
     ($modul:ident, $neu:expr) => {
         mod $modul {
@@ -756,7 +894,7 @@ macro_rules! faelle {
 
             faelle!(@fall $neu, lernstoff_lesen, kartenstaende, antwort_buchen,
                 lernergebnisse_zwischen, statistik_und_profil, blockwahl, uebungssets,
-                lehrwerk_und_einheit, sortierung_byteweise, zugang);
+                lehrwerk_und_einheit, sortierung_byteweise, zugang, offline_abgleich);
         }
     };
     (@fall $neu:expr, $($fall:ident),+) => {

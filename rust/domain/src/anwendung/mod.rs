@@ -3,6 +3,7 @@
 //!
 //! `Ok(None)` heißt durchweg „gibt es nicht oder ist fremd“ (404), nie ein Fehler.
 
+pub mod abgleich;
 pub mod auswertung;
 pub mod blockauswahl;
 pub mod fassade;

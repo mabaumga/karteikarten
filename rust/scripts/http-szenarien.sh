@@ -6,16 +6,23 @@
 #
 #   rust/scripts/http-szenarien.sh                 # die Dateien der fertigen Wellen
 #   rust/scripts/http-szenarien.sh test_sync.py    # einzelne Dateien aus tests/bdd/http/
+#   rust/scripts/http-szenarien.sh 'test_lernen.py:antwort'   # nur Szenarien zum Ausdruck (-k)
 set -euo pipefail
 rust="$(cd "$(dirname "$0")/.." && pwd)"
 wurzel="$(cd "$rust/.." && pwd)"
 python="${PYTHON:-$wurzel/.venv/bin/python}"
 export PATH="$HOME/.cargo/bin:$PATH"
 
-# Fertige Wellen: W3 (KK-34).
+# Fertige Wellen: W3 (KK-34), W4 (KK-35). Aus Dateien, die mehrere Wellen betreffen, laufen nur
+# die Szenarien zum Ausdruck nach dem Doppelpunkt (pytest -k): die Seite /lernen/offline/ und die
+# Lernseiten kommen mit Welle 5.
 dateien=("$@")
 if [ ${#dateien[@]} -eq 0 ]; then
-    dateien=(test_oeffentlich.py test_anmeldung.py test_rollen.py test_sicherheit.py)
+    dateien=(
+        test_oeffentlich.py test_anmeldung.py test_rollen.py test_sicherheit.py
+        "test_sync.py:not offlinelernen"
+        "test_lernen.py:(antwort and not tipp and not multiple_choice) or leitnerintervalle"
+    )
 fi
 
 cargo build --quiet --manifest-path "$rust/Cargo.toml" -p karteikarten
@@ -50,14 +57,22 @@ for _ in $(seq 100); do
     sleep 0.1
 done
 
-pfade=()
-for d in "${dateien[@]}"; do pfade+=("tests/bdd/http/$d"); done
+# Ganze Dateien in einem Lauf, Dateien mit Ausdruck je für sich.
+ganz=()
+teile=()
+for d in "${dateien[@]}"; do
+    if [[ "$d" == *:* ]]; then teile+=("$d"); else ganz+=("tests/bdd/http/$d"); fi
+done
 cd "$wurzel"
 status=0
-KK_BASIS_URL="http://127.0.0.1:$port" KK_DATENBANK_URL="sqlite:///$tmp/db.sqlite3" \
-    KK_SAAT=saat_rust:RustTestdaten PYTHONPATH="$rust/tests/szenarien/http" \
-    "$python" -m pytest "${pfade[@]}" -p no:cacheprovider -q -m "not nur_django" \
-    -W ignore::pytest.PytestUnknownMarkWarning || status=$?
+lauf() {
+    KK_BASIS_URL="http://127.0.0.1:$port" KK_DATENBANK_URL="sqlite:///$tmp/db.sqlite3" \
+        KK_SAAT=saat_rust:RustTestdaten PYTHONPATH="$rust/tests/szenarien/http" \
+        "$python" -m pytest "$@" -p no:cacheprovider -q -m "not nur_django" \
+        -W ignore::pytest.PytestUnknownMarkWarning || status=$?
+}
+if [ ${#ganz[@]} -gt 0 ]; then lauf "${ganz[@]}"; fi
+for t in ${teile[@]+"${teile[@]}"}; do lauf "tests/bdd/http/${t%%:*}" -k "${t#*:}"; done
 if [ "$status" -ne 0 ]; then
     echo "== Protokoll der Anwendung (Ende)"; tail -30 "$tmp/anwendung.log"
 fi

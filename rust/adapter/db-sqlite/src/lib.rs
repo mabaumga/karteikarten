@@ -17,6 +17,7 @@
 mod konten;
 mod lernstand;
 mod lernstoff;
+mod offline;
 mod uebungssets;
 
 use std::str::FromStr;

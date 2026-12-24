@@ -12,6 +12,7 @@
 //! - Bewusste Abweichungen (ADR 0002, Frage 3): CSP `script-src 'self'`, hinter dem Proxy `Secure`
 //!   an beiden Cookies, Login-Sperre. Den Django-Admin gibt es nicht.
 
+mod abgleich;
 mod anmelden;
 mod gesundheit;
 mod huellen;
@@ -275,7 +276,13 @@ pub fn router<B: Bestaende, U: Umwelt>(
         .route("/sw.js", any(pwa::service_worker))
         .route("/js/db.js", any(pwa::db))
         .route("/js/sync.js", any(pwa::sync))
-        .route("/js/offline-learning.js", any(pwa::offline_lernen));
+        .route("/js/offline-learning.js", any(pwa::offline_lernen))
+        .route(
+            "/api/karte/{karte}/antwort/",
+            any(abgleich::karte_antwort::<B, U>),
+        )
+        .route("/api/sync/pull/", any(abgleich::sync_pull::<B, U>))
+        .route("/api/sync/push/", any(abgleich::sync_push::<B, U>));
     for h in huellen::HUELLEN {
         r = r.route(
             h.muster,

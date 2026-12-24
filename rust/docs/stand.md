@@ -8,6 +8,7 @@ Zweig `feat/rust`, kein Merge nach `main` vor dem Umschalten (`bauplan.md`). Gem
 | W1 Domäne (KK-32) | 1a bis 1e grün, 1f offen | Begriffe und Ids, Leitner, Antwortprüfung, Lernmodi, Abfrage, Kartenauswahl, kombiniertes Lernen, Übungssets, Statistik, Startseite, Blockauswahl, Profil; 89 Domänen-Szenarien, Vertragsfälle für alle Port-Methoden gegen den Speicher |
 | W2 SQLite (KK-33) | 2a bis 2d grün (24.12.2026) | Schema-Abzug `adapter/db-sqlite/schema/django.sql` (25 Tabellen, 10 Migrationen) mit Wächter; `db-sqlite` setzt alle Ports um (`query!` gegen Cache, E1); eigene Tabelle `rs_sitzung`; 10 Vertragsfälle je Adapter (Speicher und SQLite, 36 Port-Methoden), Django-Formate eigens geprüft |
 | W3 Web (KK-34) | 3a bis 3d grün (24.12.2026) | `adapter/web` (axum, Askama): `/health/`, Fehlseiten, Sicherheits-Header mit CSP, Anmelden/Abmelden mit `rs_sitzung`, Login-Sperre (5/30 min, 429), Kennwortwechsel mit Pflicht-Weiche, CSRF wie Django, Hüllen aller 70 Routen; echte Umwelt `adapter/umwelt-system` (Europe/Berlin); HTTP-Szenarien `oeffentlich`, `anmeldung`, `rollen`, `sicherheit` gegen Rust: 235 grün, 6 `@nur_django` (Admin, keine CSP, Version 1.x) |
+| W4 Sync, PWA (KK-35) | 4a grün (24.12.2026) | `api/karte/<id>/antwort/`, `api/sync/pull/`, `api/sync/push/` (Web-Adapter `abgleich`); neuer Port `Offline` (Blöcke und Karten mit allen Feldern der Offline-Nutzung) in Speicher und SQLite samt Vertragsfall; HTTP-Szenarien `sync` (ohne die Seite `/lernen/offline/`, Welle 5) und die Antwort-Szenarien aus `lernen`: 32 grün gegen Rust |
 
 ## Offen in Welle 1
 
