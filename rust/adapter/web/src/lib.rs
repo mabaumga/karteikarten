@@ -59,7 +59,7 @@ use axum::extract::{MatchedPath, Request, State};
 use axum::http::{HeaderName, HeaderValue};
 use axum::middleware::{self, Next};
 use axum::response::Response;
-use axum::routing::{MethodRouter, any, get};
+use axum::routing::{MethodRouter, any};
 use chassis_zugang::Regel;
 use karteikarten_domain::anwendung::fassade::Anwendung;
 use karteikarten_domain::ports::{Bestaende, Sitzungskonto, Umwelt};
