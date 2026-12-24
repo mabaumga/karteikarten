@@ -93,6 +93,8 @@ pub struct Einstellungen {
     pub version: String,
     /// Prüfung der Datenbank für `/health/`.
     pub datenbank: Pruefung,
+    /// Verzeichnis der Sicherungsdateien (Paket 5e, `KK_SICHERUNG`).
+    pub sicherung: std::path::PathBuf,
 }
 
 impl Einstellungen {
@@ -104,6 +106,7 @@ impl Einstellungen {
             sitzung_sekunden: 1_209_600,
             version: version.to_string(),
             datenbank,
+            sicherung: std::path::PathBuf::from("data/backup"),
         }
     }
 }

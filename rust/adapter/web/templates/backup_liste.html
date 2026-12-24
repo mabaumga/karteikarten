@@ -1,0 +1,106 @@
+{% extends "basis.html" %}
+{% block titel %}Backup{% endblock %}
+{% block inhalt %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">
+        <i class="bi bi-cloud-download me-2"></i>Backup
+    </h4>
+</div>
+
+{% include "_meldungen.html" %}
+
+<!-- Aktuelle Daten -->
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-database me-2"></i>Aktuelle Daten
+    </div>
+    <div class="card-body">
+        <p class="mb-2">
+            <strong>{{ gesamt_karten }}</strong> Karteikarten in <strong>{{ buecher.len() }}</strong> Lehrwerken
+        </p>
+
+        {% if !buecher.is_empty() %}
+        <table class="table table-sm mb-3">
+            <thead>
+                <tr>
+                    <th>Lehrwerk</th>
+                    <th class="text-center">Units</th>
+                    <th class="text-center">Karten</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lw in buecher %}
+                <tr>
+                    <td>{{ lw.name }}</td>
+                    <td class="text-center">{{ lw.anzahl_units }}</td>
+                    <td class="text-center">{{ lw.anzahl_karten }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+
+        <form action="/admin-backup/erstellen/" method="post" class="d-flex gap-2 align-items-center">
+            <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+            <select name="modus" class="form-select w-auto" aria-label="Art der Sicherung">
+                <option value="einzeln">Jedes Lehrwerk einzeln</option>
+                <option value="single">Alles in eine Datei</option>
+            </select>
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-download me-1"></i>Backup erstellen
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Vorhandene Backups -->
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-archive me-2"></i>Vorhandene Backups
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Dateiname</th>
+                        <th class="text-end">Gr&ouml;&szlig;e</th>
+                        <th>Erstellt</th>
+                        <th class="text-end">Aktionen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in sicherungen %}
+                    <tr>
+                        <td>
+                            <i class="bi bi-file-earmark-code me-1 text-muted"></i>
+                            {{ s.name }}
+                        </td>
+                        <td class="text-end">{{ s.groesse }}</td>
+                        <td>{{ s.erstellt }}</td>
+                        <td class="text-end">
+                            <a href="/admin-backup/download/{{ s.adresse }}/"
+                               class="btn btn-sm btn-outline-primary" title="Herunterladen">
+                                <i class="bi bi-download"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            Keine Backups vorhanden.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="/" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Zur&uuml;ck zum Dashboard
+    </a>
+</div>
+{% endblock %}

@@ -4,7 +4,8 @@
 //! Umgebung: `KK_DATENBANK_URL` (Pflicht, `sqlite:///pfad`, die Datei der Django-Fassung),
 //! `KK_ADRESSE` (Vorgabe `0.0.0.0:8000`), `KK_GEHEIMNIS` (CSRF-Ableitung, sonst zufällig je Start),
 //! `KK_HINTER_PROXY` (`nein` schaltet `Secure` und `X-Forwarded-For` ab, Vorgabe `ja`),
-//! `KK_KENNWORT_RUNDEN` (Runden neuer Hashes, Vorgabe wie Django 1.500.000).
+//! `KK_KENNWORT_RUNDEN` (Runden neuer Hashes, Vorgabe wie Django 1.500.000),
+//! `KK_SICHERUNG` (Verzeichnis der Sicherungsdateien, Vorgabe `backup` neben der Datenbankdatei).
 //! `karteikarten --health` fragt `/health/` der laufenden Instanz ab (für Docker).
 
 use std::net::SocketAddr;
@@ -27,6 +28,23 @@ fn adresse() -> String {
     umgebung("KK_ADRESSE").unwrap_or_else(|| "0.0.0.0:8000".to_string())
 }
 
+/// `KK_SICHERUNG`, sonst `backup` neben der Datenbankdatei (Django: `data/backup` neben `data/db`).
+fn sicherungsordner() -> std::path::PathBuf {
+    if let Some(p) = umgebung("KK_SICHERUNG") {
+        return p.into();
+    }
+    let datei = umgebung("KK_DATENBANK_URL")
+        .and_then(|u| u.strip_prefix("sqlite:").map(str::to_string))
+        .map(|p| p.trim_start_matches("//").to_string());
+    datei
+        .as_deref()
+        .and_then(|p| std::path::Path::new(p).parent())
+        .map_or_else(
+            || std::path::PathBuf::from("data/backup"),
+            |d| d.join("backup"),
+        )
+}
+
 fn einstellungen(datenbank: Pruefung) -> Result<Einstellungen, String> {
     let mut e = Einstellungen::neu(VERSION, datenbank);
     e.hinter_proxy = umgebung("KK_HINTER_PROXY").as_deref() != Some("nein");
@@ -36,6 +54,7 @@ fn einstellungen(datenbank: Pruefung) -> Result<Einstellungen, String> {
     if e.geheimnis.is_empty() {
         eprintln!("karteikarten: KK_GEHEIMNIS fehlt, CSRF-Geheimnis gilt nur bis zum Neustart.");
     }
+    e.sicherung = sicherungsordner();
     if let Some(r) = umgebung("KK_KENNWORT_RUNDEN") {
         e.kennwort_runden = r
             .parse()
