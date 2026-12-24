@@ -18,6 +18,7 @@ Skill `rust-migration`, FinanceHub `rust/docs/`.
 | Messwerte als Vergleichsbasis | `docs/adr/0007-messwerte-als-vergleichsbasis.md`, `rust/docs/messwerte.md` | KK-31 |
 | Probe-Plan Übernahme und Rückweg | `rust/docs/uebernahme-probe.md` | KK-26, KK-37 |
 | Import: Upload statt Scheduler | Abschnitt „Import (KK-18)“ unten | KK-18 |
+| Bauplan (Etappen, Pakete, Reihenfolge) | `rust/docs/bauplan.md` | KK-32 bis KK-37 |
 
 Alle ADRs stehen auf **Akzeptiert** (24.12.2026, Marc: ja zu allen elf Fragen unten).
 
