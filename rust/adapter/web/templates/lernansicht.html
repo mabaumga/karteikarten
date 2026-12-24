@@ -1,0 +1,16 @@
+{# Rahmen der Abfrageansichten. Sie laufen bewusst ohne Navigation: waehrend einer
+Abfrage gibt es eine Aufgabe und einen Ausgang, nicht vier Reiter. #}
+{% extends "basis.html" %}
+{% block body_klasse %}ohne-schiene{% endblock %}
+{% block navigation %}{% endblock %}
+{% block navigation_unten %}{% endblock %}
+{% block kopf_zusatz %}
+<div class="container pb-2">
+    <div class="progress leiste-hell">
+        <div class="progress-bar bg-white breite-{{ a.leiste.prozent }}" role="progressbar"
+             aria-valuenow="{{ a.leiste.erledigt }}" aria-valuemin="0"
+             aria-valuemax="{{ a.leiste.gesamt }}"
+             aria-label="{{ a.leiste.erledigt }} von {{ a.leiste.gesamt }} Karten"></div>
+    </div>
+</div>
+{% endblock %}

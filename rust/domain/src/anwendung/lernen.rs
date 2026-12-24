@@ -185,6 +185,8 @@ async fn karte_zeigen<B: Bestaende, U: Umwelt>(
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Blockabfrage {
     pub block: EingeordneterBlock,
+    /// Alle Karten des Blocks (`lernblock.anzahl_karten`), 0 bei `NurBeidseitig`.
+    pub anzahl_karten: usize,
     pub abfrage: Abfrage,
 }
 
@@ -207,6 +209,7 @@ pub async fn block_abfragen<B: Bestaende, U: Umwelt>(
     if modus == Lernmodus::Rueckwaerts && !bidirektional {
         return Ok(Some(Blockabfrage {
             block,
+            anzahl_karten: 0,
             abfrage: Abfrage::NurBeidseitig,
         }));
     }
@@ -215,6 +218,7 @@ pub async fn block_abfragen<B: Bestaende, U: Umwelt>(
     {
         return Ok(Some(Blockabfrage {
             block,
+            anzahl_karten: alle.len(),
             abfrage: Abfrage::ZuWenigKarten,
         }));
     }
@@ -240,7 +244,11 @@ pub async fn block_abfragen<B: Bestaende, U: Umwelt>(
         tippen_rueckwaerts: rueckwaerts,
     };
     let abfrage = karte_zeigen(b, u, benutzer, sitzung, rahmen).await?;
-    Ok(Some(Blockabfrage { block, abfrage }))
+    Ok(Some(Blockabfrage {
+        block,
+        anzahl_karten: alle.len(),
+        abfrage,
+    }))
 }
 
 /// Die per `?bloecke=` genannten Blöcke, die das Konto gewählt hat, nach Name sortiert
@@ -815,4 +823,32 @@ pub async fn kartenauswahl_aufheben<B: Bestaende>(
         return Ok(None);
     }
     Ok(Some(sitzung.kartenauswahl.remove(&block_id).is_some()))
+}
+
+/// Ein gewählter Block auf der Offline-Seite (`lernen_offline`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Offlineblock {
+    pub id: LernblockId,
+    pub name: String,
+    pub karten_anzahl: usize,
+}
+
+/// Die vom Konto gewählten Blöcke mit Kartenzahl, nach Name (`lernen_offline`, `order_by("name")`).
+/// Legt keinen Lernstand an.
+pub async fn offline_bloecke<B: Bestaende>(
+    b: &B,
+    benutzer: BenutzerId,
+) -> Ergebnis<Vec<Offlineblock>> {
+    let mut liste = Vec::new();
+    for id in b.gewaehlte_bloecke(benutzer).await? {
+        if let Some(e) = b.lernblock(id).await? {
+            liste.push(Offlineblock {
+                id,
+                name: e.block.name,
+                karten_anzahl: b.karten_des_blocks(id).await?.len(),
+            });
+        }
+    }
+    liste.sort_by(|a, c| a.name.cmp(&c.name));
+    Ok(liste)
 }

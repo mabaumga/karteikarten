@@ -1,0 +1,29 @@
+{% extends "lernansicht.html" %}
+{% block titel %}Lernen - {{ a.quelle_name }}{% endblock %}
+{% block kopf_titel %}{% if a.modus == "rueckwaerts" %}Rückwärts{% else %}Klassisch{% endif %}{% endblock %}
+{% block kopf_aktion %}
+<a href="{{ a.abbrechen_url }}" class="text-white" aria-label="Abbrechen">
+    <i class="bi bi-x-lg fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+<!-- Progress -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted small">
+        {% if a.modus == "rueckwaerts" %}
+        <i class="bi bi-arrow-left-right me-1"></i>R&uuml;ckw&auml;rts
+        {% else %}
+        <i class="bi bi-book me-1"></i>Klassisch
+        {% endif %}
+    </span>
+    <span>
+        {% include "teile/auswahlabzeichen.html" %}
+        <span class="badge bg-primary">{{ a.verbleibend }} &uuml;brig</span>
+    </span>
+</div>
+
+{% include "teile/karteikarte.html" %}
+{% endblock %}
+{% block skripte %}
+<script src="/static/js/lernen-karte.js"></script>
+{% endblock %}

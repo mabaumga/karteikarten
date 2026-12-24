@@ -589,3 +589,11 @@ body.anmeldeseite {
 .hoehe-98 { height: 98%; }
 .hoehe-99 { height: 99%; }
 .hoehe-100 { height: 100%; }
+
+/* --- Paket 5b: Lernseiten ------------------------------------------------------------------ */
+.skaliert { transform: scale(1.02); }
+.rand-richtig { border-left: 4px solid var(--success); }
+.rand-falsch { border-left: 4px solid var(--danger); }
+.keine-klicks { pointer-events: none; }
+.flashcard .card-front,
+.flashcard .card-back { width: 100%; }
