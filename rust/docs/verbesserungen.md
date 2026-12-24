@@ -10,3 +10,5 @@ nach dem Umschalten umgesetzt (Skill `rust-migration`). Ausnahme: von Marc besch
 | 3 | Ein Schulfach-Filter für Startseite und Blockauswahl (angezeigtes Schulfach) | `widersprueche.md` Nr. 1 | offen |
 | 4 | Lesende Seiten legen keinen Lernstand an; fehlender Stand gilt als Stufe 1, heute fällig | `widersprueche.md` Nr. 5 | offen |
 | 5 | Fällige Karten eines Tests ohne Grenze 999 zählen | `widersprueche.md` Nr. 6 | offen |
+| 6 | Unbekannte Blocknummer beim Speichern der Blockauswahl wird übersprungen statt 500 | `widersprueche.md` Nr. 3, **von Marc beschlossen** (24.12.2026) | in W5 gebaut |
+| 7 | Meldungen mit dem Tag `error` erscheinen als `alert-error` (kein Bootstrap-Stil); besser `alert-danger` | W5, `messages` 1:1 | nach dem Umschalten |

@@ -420,6 +420,29 @@ impl<B: Bestaende, U: Umwelt> Anwendung<B, U> {
         zugang::angemeldet(&*self.bestand, &*self.umwelt, token_hash).await
     }
 
+    /// Die Sitzungswerte der Oberfläche (JSON-Text) einer Sitzung ersetzen.
+    pub async fn sitzungsdaten_speichern(&self, token_hash: &str, daten: &str) -> Ergebnis<()> {
+        crate::ports::Zugang::sitzungsdaten_setzen(&*self.bestand, token_hash, daten).await
+    }
+
+    /// Der Tag eines Zeitpunkts in der Zeitzone des Dienstes (Anzeige wie Djangos `|date`).
+    pub fn lokaler_tag(&self, zeitpunkt: Zeitpunkt) -> chrono::NaiveDate {
+        let utc = zeitpunkt.date();
+        [utc.pred_opt(), Some(utc), utc.succ_opt()]
+            .into_iter()
+            .flatten()
+            .find(|tag| {
+                let (von, bis) = self.umwelt.tagesgrenzen(*tag);
+                von <= zeitpunkt && zeitpunkt < bis
+            })
+            .unwrap_or(utc)
+    }
+
+    /// Der heutige Tag in der Zeitzone des Dienstes.
+    pub fn heute(&self) -> chrono::NaiveDate {
+        self.umwelt.heute()
+    }
+
     pub async fn abmelden(&self, token_hash: &str) -> Ergebnis<()> {
         crate::ports::Zugang::sitzung_beenden(&*self.bestand, token_hash).await
     }

@@ -5,6 +5,7 @@ use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use karteikarten_domain::ports::Fehler;
 
+use crate::rahmen::Rahmen;
 use crate::schutz::{cookie_wert, zufall};
 use crate::{CSRF_COOKIE, Zustand};
 
@@ -16,12 +17,19 @@ const CSRF_ALTER: u64 = 31_449_600;
 #[derive(Template)]
 #[template(path = "fehler.html")]
 struct FehlerT<'a> {
+    r: Rahmen,
     titel: &'a str,
     text: &'a str,
 }
 
 fn fehlerseite(status: StatusCode, titel: &str, text: &str) -> Response {
-    let koerper = FehlerT { titel, text }.render().unwrap_or_default();
+    let koerper = FehlerT {
+        r: Rahmen::leer(),
+        titel,
+        text,
+    }
+    .render()
+    .unwrap_or_default();
     (status, [(header::CONTENT_TYPE, HTML)], koerper).into_response()
 }
 

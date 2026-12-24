@@ -171,6 +171,8 @@ impl Welt {
                 bidirektional,
                 vorderseite: None,
                 rueckseite: None,
+                beschreibung: String::new(),
+                lehrbuch: String::new(),
             })
             .unwrap();
         self.bloecke.insert(name.into(), id);

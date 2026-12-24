@@ -1,24 +1,43 @@
 {% extends "basis.html" %}
-{% block titel %}Anmelden{% endblock %}
-{% block inhalt %}
-<div class="card login-card mx-auto">
-    <div class="card-body p-4">
-        <h1 class="text-center mb-4">Anmelden</h1>
-        {% if !fehler.is_empty() %}
-        <div class="alert alert-danger" role="alert">{{ fehler }}</div>
-        {% endif %}
-        <form method="post">
-            <input type="hidden" name="{{ csrf_feld }}" value="{{ csrf }}">
-            <div class="mb-3">
-                <label for="id_username" class="form-label">Benutzername</label>
-                <input type="text" name="username" id="id_username" class="form-control form-control-lg" required autofocus>
+{% block titel %}Anmelden - Karteikarten{% endblock %}
+{% block body_klasse %}anmeldeseite{% endblock %}
+{% block kopfzeile %}{% endblock %}
+{% block hauptteil %}
+<div class="container">
+    <div class="card login-card mx-auto">
+        <div class="login-header">
+            <i class="bi bi-card-text"></i>
+            <h2 class="mb-0">Karteikarten</h2>
+        </div>
+        <div class="card-body p-4">
+            <h1 class="h4 text-center mb-4">Anmelden</h1>
+            {% if !fehler.is_empty() %}
+            <div class="alert alert-danger" role="alert">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                {{ fehler }}
             </div>
-            <div class="mb-4">
-                <label for="id_password" class="form-label">Passwort</label>
-                <input type="password" name="password" id="id_password" class="form-control form-control-lg" required>
-            </div>
-            <button type="submit" class="btn btn-primary btn-lg w-100">Anmelden</button>
-        </form>
+            {% endif %}
+            <form method="post">
+                <input type="hidden" name="{{ csrf_feld }}" value="{{ r.csrf }}">
+                <div class="mb-3">
+                    <label for="id_username" class="form-label">
+                        <i class="bi bi-person me-1"></i>Benutzername
+                    </label>
+                    <input type="text" name="username" id="id_username" class="form-control form-control-lg" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label for="id_password" class="form-label">
+                        <i class="bi bi-lock me-1"></i>Passwort
+                    </label>
+                    <input type="password" name="password" id="id_password" class="form-control form-control-lg" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Anmelden
+                </button>
+            </form>
+        </div>
     </div>
 </div>
 {% endblock %}
+{% block pwa_skripte %}{% endblock %}
+{% block fusszeile %}{% endblock %}

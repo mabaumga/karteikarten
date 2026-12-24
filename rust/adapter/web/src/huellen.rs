@@ -13,7 +13,8 @@ use karteikarten_domain::id::{BenutzerId, EinheitId, KarteId, LehrwerkId, Lernbl
 use karteikarten_domain::ports::{Bestaende, Ergebnis, Umwelt};
 
 use crate::anmelden::voller_pfad;
-use crate::seiten::{self, html_mit_token};
+use crate::rahmen::{Rahmen, Seite as RahmenSeite};
+use crate::seiten;
 use crate::{Angemeldet, CSRF_FELD, Zustand};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -233,10 +234,9 @@ pub static HUELLEN: &[Huelle] = &[
 #[derive(Template)]
 #[template(path = "huelle.html")]
 struct HuelleT<'a> {
+    r: Rahmen,
     csrf_feld: &'a str,
-    csrf: &'a str,
     name: &'a str,
-    mitarbeiter: bool,
 }
 
 /// Gibt es jedes Objekt der Adresse (für dieses Konto)? Platzhalter in der Reihenfolge des Musters.
@@ -307,15 +307,16 @@ pub async fn huelle<B: Bestaende, U: Umwelt>(
         )
             .into_response();
     }
-    html_mit_token(&z, anfrage.headers(), StatusCode::OK, |csrf| {
-        HuelleT {
-            csrf_feld: CSRF_FELD,
-            csrf,
-            name: h.name,
-            mitarbeiter,
-        }
-        .render()
-    })
+    RahmenSeite::neu(&z, &anfrage, &a, "")
+        .zeigen(|r| {
+            HuelleT {
+                r,
+                csrf_feld: CSRF_FELD,
+                name: h.name,
+            }
+            .render()
+        })
+        .await
 }
 
 #[cfg(test)]

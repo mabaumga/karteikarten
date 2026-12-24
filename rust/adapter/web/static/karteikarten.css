@@ -1,0 +1,591 @@
+/* Stile der Oberfläche, 1:1 aus dem <style>-Block von base.html der Django-Fassung (CSP ohne Inline-Stile,
+   rust/docs/vorlagen-csp.md). Ergänzt um Klassen, die frühere style=-Attribute ersetzen (unten). */
+:root {
+    --primary: #3B82F6;
+    --success: #10B981;
+    --danger: #EF4444;
+    --warning: #F59E0B;
+    --bg: #F3F4F6;
+    --card-bg: #FFFFFF;
+    --text: #1F2937;
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.navbar {
+    background: linear-gradient(135deg, var(--primary), #2563EB);
+}
+
+.card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.flashcard {
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 2rem;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #ffffff, #f0f0f0);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+}
+
+.flashcard .begriff {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.flashcard .definition {
+    font-size: 1.2rem;
+    color: #4B5563;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 2px solid var(--bg);
+}
+
+.flashcard .beispiele,
+.flashcard .zusatz {
+    font-size: 0.95rem;
+    color: #6B7280;
+    margin-top: 0.75rem;
+}
+
+.flashcard .zusatz-label {
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.btn-lg {
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+    border-radius: 12px;
+}
+
+.btn-success {
+    background-color: var(--success);
+    border-color: var(--success);
+}
+
+.btn-danger {
+    background-color: var(--danger);
+    border-color: var(--danger);
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.progress-mini {
+    height: 6px;
+    border-radius: 3px;
+}
+
+.fach-bar {
+    height: 8px;
+    border-radius: 4px;
+    background-color: #E5E7EB;
+    overflow: hidden;
+}
+
+.fach-bar .fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), #60A5FA);
+    transition: width 0.3s ease;
+}
+
+.streak-badge {
+    background: linear-gradient(135deg, var(--warning), #FBBF24);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.mc-option {
+    padding: 1rem;
+    border: 2px solid #E5E7EB;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: white;
+}
+
+.mc-option:hover {
+    border-color: var(--primary);
+    background: #EFF6FF;
+}
+
+.mc-option.correct {
+    border-color: var(--success);
+    background: #D1FAE5;
+}
+
+.mc-option.wrong {
+    border-color: var(--danger);
+    background: #FEE2E2;
+}
+
+.mc-option.selected {
+    border-width: 3px;
+}
+
+/* --- Rahmen -----------------------------------------------------------
+   Mobile first: die Navigation sitzt unten, wo der Daumen sie erreicht.
+   Ab lg wandert sie nach links — mit der Maus ist der untere Fensterrand
+   der schlechteste Ort. Beide stehen im selben Markup, umgeschaltet nur
+   ueber Bootstrap-Klassen, damit es kein zweites Layout gibt. */
+
+.kopfzeile {
+    background: linear-gradient(135deg, var(--primary), #2563EB);
+    color: #FFFFFF;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    padding-top: env(safe-area-inset-top);
+}
+
+.kopf-titel {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Zurueck und Aktion sind gleich breit, damit der Titel wirklich mittig steht */
+.kopf-rand {
+    width: 44px;
+    flex-shrink: 0;
+}
+
+.unterleiste {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1030;
+    background: var(--card-bg);
+    border-top: 1px solid #E5E7EB;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.unterleiste a {
+    color: rgba(33, 37, 41, 0.75);
+    text-decoration: none;
+    padding: 0.5rem 0 0.625rem;
+    min-height: 44px;
+}
+
+.unterleiste a.aktiv {
+    color: #2563EB;
+    font-weight: 600;
+}
+
+.seitenschiene {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 240px;
+    z-index: 1030;
+    background: linear-gradient(160deg, var(--primary), #2563EB);
+    padding: 1.25rem 0.875rem;
+}
+
+.seitenschiene a {
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    border-radius: 10px;
+    padding: 0.6875rem 0.75rem;
+    min-height: 44px;
+}
+
+.seitenschiene a.aktiv {
+    background: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.seitenschiene a:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+}
+
+/* Platz fuer die untere Leiste, damit nichts darunter verschwindet */
+.inhalt {
+    padding-bottom: 5.5rem;
+}
+
+/* Die eine Hauptaktion einer Seite klebt beim Scrollen am unteren Rand */
+.aktionsleiste {
+    position: sticky;
+    bottom: 0.5rem;
+    padding-top: 1rem;
+    background: linear-gradient(to bottom, rgba(243, 244, 246, 0), var(--bg) 35%);
+}
+
+@media (min-width: 992px) {
+    body {
+        padding-left: 240px;
+    }
+
+    /* Abfrageansichten laufen ohne Schiene — eine Aufgabe, ein Ausgang */
+    body.ohne-schiene {
+        padding-left: 0;
+    }
+
+    .container {
+        max-width: 900px;
+    }
+
+    .inhalt {
+        padding-bottom: 2rem;
+    }
+
+    /* Am Desktop steht die Hauptaktion oben neben der Ueberschrift */
+    .aktionsleiste {
+        position: static;
+        background: none;
+        padding-top: 0;
+    }
+}
+
+/* Fachmarke links an jeder Blockzeile — ersetzt die Buchcover, die es hier
+   nicht gibt, und macht Englisch von Franzoesisch im Vorbeigehen unterscheidbar. */
+.fachmarke {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+/* Mobile optimizations */
+@media (max-width: 576px) {
+    .flashcard {
+        min-height: 200px;
+        padding: 1.5rem;
+    }
+
+    .flashcard .begriff {
+        font-size: 1.5rem;
+    }
+
+    .btn-lg {
+        padding: 0.875rem 1.5rem;
+        font-size: 1rem;
+    }
+}
+
+/* Safe area for notched phones */
+.container {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+/* --- Anmeldeseite (login.html der Django-Fassung) ------------------------------------------ */
+body.anmeldeseite {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 0;
+}
+
+.login-card {
+    max-width: 400px;
+    width: 100%;
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+}
+
+.login-header {
+    background: linear-gradient(135deg, var(--primary), #2563EB);
+    color: white;
+    border-radius: 20px 20px 0 0;
+    padding: 2rem;
+    text-align: center;
+}
+
+.login-header i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.btn-primary:hover {
+    background-color: #2563EB;
+    border-color: #2563EB;
+}
+
+/* --- Ersatz für style=-Attribute der Django-Vorlagen (CSP ohne 'unsafe-inline') ------------- */
+.unterleiste-raster { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.zeiger { cursor: pointer; }
+.versteckt { display: none; }
+.abschnittstitel { letter-spacing: .04em; }
+.schmal-400 { max-width: 400px; margin: 0 auto; }
+.schmal-320 { max-width: 320px; }
+.breite-auto { width: auto; }
+.titel-zeile { font-size: 1.0625rem; }
+.schrift-4rem { font-size: 4rem; }
+.schrift-1-75rem { font-size: 1.75rem; }
+.schrift-1-5rem { font-size: 1.5rem; }
+.schrift-klein { font-size: .6875rem; }
+.quote-gross { font-size: 2.125rem; line-height: 1.1; }
+.hoehe-4px { height: 4px; }
+.hoehe-5px { height: 5px; }
+.hoehe-12px { height: 12px; }
+.hoehe-20px { height: 20px; }
+.hoehe-48px { height: 48px; }
+.hoehe-96px { height: 96px; }
+.leiste-hell { height: 5px; background: rgba(255,255,255,.3); }
+.punkt { width: 10px; height: 10px; }
+.farbe-sitzt { background: var(--success); }
+.farbe-arbeit { background: #60A5FA; }
+.farbe-neu { background: #E5E7EB; }
+.verlauf-saeule { min-height: 6px; background: #E5E7EB; }
+.rahmen-wahl { border: 2px solid transparent; }
+.rahmen-wahl.gewaehlt { border: 2px solid var(--primary); }
+
+/* Fachmarken: die Farbpaare aus _FACHFARBEN (views.py) und grau ohne Schulfach. */
+.fachfarbe-0 { background: #DBEAFE; color: #1D4ED8; }
+.fachfarbe-1 { background: #FCE7F3; color: #9D174D; }
+.fachfarbe-2 { background: #DCFCE7; color: #166534; }
+.fachfarbe-3 { background: #FEF3C7; color: #92400E; }
+.fachfarbe-4 { background: #EDE9FE; color: #5B21B6; }
+.fachfarbe-5 { background: #CFFAFE; color: #155E75; }
+.fachfarbe-leer { background: #E5E7EB; color: #374151; }
+
+/* Offline-Hinweis (früher per JavaScript mit style.cssText gesetzt). */
+#offline-indicator {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #F59E0B;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    z-index: 9999;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+/* Breiten und Höhen in Prozent (Fortschrittsbalken, Verlauf): breite-0 … breite-100. */
+.breite-0 { width: 0%; }
+.breite-1 { width: 1%; }
+.breite-2 { width: 2%; }
+.breite-3 { width: 3%; }
+.breite-4 { width: 4%; }
+.breite-5 { width: 5%; }
+.breite-6 { width: 6%; }
+.breite-7 { width: 7%; }
+.breite-8 { width: 8%; }
+.breite-9 { width: 9%; }
+.breite-10 { width: 10%; }
+.breite-11 { width: 11%; }
+.breite-12 { width: 12%; }
+.breite-13 { width: 13%; }
+.breite-14 { width: 14%; }
+.breite-15 { width: 15%; }
+.breite-16 { width: 16%; }
+.breite-17 { width: 17%; }
+.breite-18 { width: 18%; }
+.breite-19 { width: 19%; }
+.breite-20 { width: 20%; }
+.breite-21 { width: 21%; }
+.breite-22 { width: 22%; }
+.breite-23 { width: 23%; }
+.breite-24 { width: 24%; }
+.breite-25 { width: 25%; }
+.breite-26 { width: 26%; }
+.breite-27 { width: 27%; }
+.breite-28 { width: 28%; }
+.breite-29 { width: 29%; }
+.breite-30 { width: 30%; }
+.breite-31 { width: 31%; }
+.breite-32 { width: 32%; }
+.breite-33 { width: 33%; }
+.breite-34 { width: 34%; }
+.breite-35 { width: 35%; }
+.breite-36 { width: 36%; }
+.breite-37 { width: 37%; }
+.breite-38 { width: 38%; }
+.breite-39 { width: 39%; }
+.breite-40 { width: 40%; }
+.breite-41 { width: 41%; }
+.breite-42 { width: 42%; }
+.breite-43 { width: 43%; }
+.breite-44 { width: 44%; }
+.breite-45 { width: 45%; }
+.breite-46 { width: 46%; }
+.breite-47 { width: 47%; }
+.breite-48 { width: 48%; }
+.breite-49 { width: 49%; }
+.breite-50 { width: 50%; }
+.breite-51 { width: 51%; }
+.breite-52 { width: 52%; }
+.breite-53 { width: 53%; }
+.breite-54 { width: 54%; }
+.breite-55 { width: 55%; }
+.breite-56 { width: 56%; }
+.breite-57 { width: 57%; }
+.breite-58 { width: 58%; }
+.breite-59 { width: 59%; }
+.breite-60 { width: 60%; }
+.breite-61 { width: 61%; }
+.breite-62 { width: 62%; }
+.breite-63 { width: 63%; }
+.breite-64 { width: 64%; }
+.breite-65 { width: 65%; }
+.breite-66 { width: 66%; }
+.breite-67 { width: 67%; }
+.breite-68 { width: 68%; }
+.breite-69 { width: 69%; }
+.breite-70 { width: 70%; }
+.breite-71 { width: 71%; }
+.breite-72 { width: 72%; }
+.breite-73 { width: 73%; }
+.breite-74 { width: 74%; }
+.breite-75 { width: 75%; }
+.breite-76 { width: 76%; }
+.breite-77 { width: 77%; }
+.breite-78 { width: 78%; }
+.breite-79 { width: 79%; }
+.breite-80 { width: 80%; }
+.breite-81 { width: 81%; }
+.breite-82 { width: 82%; }
+.breite-83 { width: 83%; }
+.breite-84 { width: 84%; }
+.breite-85 { width: 85%; }
+.breite-86 { width: 86%; }
+.breite-87 { width: 87%; }
+.breite-88 { width: 88%; }
+.breite-89 { width: 89%; }
+.breite-90 { width: 90%; }
+.breite-91 { width: 91%; }
+.breite-92 { width: 92%; }
+.breite-93 { width: 93%; }
+.breite-94 { width: 94%; }
+.breite-95 { width: 95%; }
+.breite-96 { width: 96%; }
+.breite-97 { width: 97%; }
+.breite-98 { width: 98%; }
+.breite-99 { width: 99%; }
+.breite-100 { width: 100%; }
+.hoehe-0 { height: 0%; }
+.hoehe-1 { height: 1%; }
+.hoehe-2 { height: 2%; }
+.hoehe-3 { height: 3%; }
+.hoehe-4 { height: 4%; }
+.hoehe-5 { height: 5%; }
+.hoehe-6 { height: 6%; }
+.hoehe-7 { height: 7%; }
+.hoehe-8 { height: 8%; }
+.hoehe-9 { height: 9%; }
+.hoehe-10 { height: 10%; }
+.hoehe-11 { height: 11%; }
+.hoehe-12 { height: 12%; }
+.hoehe-13 { height: 13%; }
+.hoehe-14 { height: 14%; }
+.hoehe-15 { height: 15%; }
+.hoehe-16 { height: 16%; }
+.hoehe-17 { height: 17%; }
+.hoehe-18 { height: 18%; }
+.hoehe-19 { height: 19%; }
+.hoehe-20 { height: 20%; }
+.hoehe-21 { height: 21%; }
+.hoehe-22 { height: 22%; }
+.hoehe-23 { height: 23%; }
+.hoehe-24 { height: 24%; }
+.hoehe-25 { height: 25%; }
+.hoehe-26 { height: 26%; }
+.hoehe-27 { height: 27%; }
+.hoehe-28 { height: 28%; }
+.hoehe-29 { height: 29%; }
+.hoehe-30 { height: 30%; }
+.hoehe-31 { height: 31%; }
+.hoehe-32 { height: 32%; }
+.hoehe-33 { height: 33%; }
+.hoehe-34 { height: 34%; }
+.hoehe-35 { height: 35%; }
+.hoehe-36 { height: 36%; }
+.hoehe-37 { height: 37%; }
+.hoehe-38 { height: 38%; }
+.hoehe-39 { height: 39%; }
+.hoehe-40 { height: 40%; }
+.hoehe-41 { height: 41%; }
+.hoehe-42 { height: 42%; }
+.hoehe-43 { height: 43%; }
+.hoehe-44 { height: 44%; }
+.hoehe-45 { height: 45%; }
+.hoehe-46 { height: 46%; }
+.hoehe-47 { height: 47%; }
+.hoehe-48 { height: 48%; }
+.hoehe-49 { height: 49%; }
+.hoehe-50 { height: 50%; }
+.hoehe-51 { height: 51%; }
+.hoehe-52 { height: 52%; }
+.hoehe-53 { height: 53%; }
+.hoehe-54 { height: 54%; }
+.hoehe-55 { height: 55%; }
+.hoehe-56 { height: 56%; }
+.hoehe-57 { height: 57%; }
+.hoehe-58 { height: 58%; }
+.hoehe-59 { height: 59%; }
+.hoehe-60 { height: 60%; }
+.hoehe-61 { height: 61%; }
+.hoehe-62 { height: 62%; }
+.hoehe-63 { height: 63%; }
+.hoehe-64 { height: 64%; }
+.hoehe-65 { height: 65%; }
+.hoehe-66 { height: 66%; }
+.hoehe-67 { height: 67%; }
+.hoehe-68 { height: 68%; }
+.hoehe-69 { height: 69%; }
+.hoehe-70 { height: 70%; }
+.hoehe-71 { height: 71%; }
+.hoehe-72 { height: 72%; }
+.hoehe-73 { height: 73%; }
+.hoehe-74 { height: 74%; }
+.hoehe-75 { height: 75%; }
+.hoehe-76 { height: 76%; }
+.hoehe-77 { height: 77%; }
+.hoehe-78 { height: 78%; }
+.hoehe-79 { height: 79%; }
+.hoehe-80 { height: 80%; }
+.hoehe-81 { height: 81%; }
+.hoehe-82 { height: 82%; }
+.hoehe-83 { height: 83%; }
+.hoehe-84 { height: 84%; }
+.hoehe-85 { height: 85%; }
+.hoehe-86 { height: 86%; }
+.hoehe-87 { height: 87%; }
+.hoehe-88 { height: 88%; }
+.hoehe-89 { height: 89%; }
+.hoehe-90 { height: 90%; }
+.hoehe-91 { height: 91%; }
+.hoehe-92 { height: 92%; }
+.hoehe-93 { height: 93%; }
+.hoehe-94 { height: 94%; }
+.hoehe-95 { height: 95%; }
+.hoehe-96 { height: 96%; }
+.hoehe-97 { height: 97%; }
+.hoehe-98 { height: 98%; }
+.hoehe-99 { height: 99%; }
+.hoehe-100 { height: 100%; }

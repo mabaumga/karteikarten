@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT u.id, u.username, u.first_name, u.last_name, u.is_staff,\n                      COALESCE(st.muss_passwort_aendern, 0) AS \"muss!: bool\"\n               FROM rs_sitzung s\n               JOIN auth_user u ON u.id = s.benutzer_id\n               LEFT JOIN karteikarten_benutzerstatistik st ON st.benutzer_id = u.id\n               WHERE s.token_hash = ? AND s.ablauf > ? AND u.is_active",
+  "query": "SELECT u.id, u.username, u.first_name, u.last_name, u.is_staff,\n                      COALESCE(st.muss_passwort_aendern, 0) AS \"muss!: bool\", s.daten\n               FROM rs_sitzung s\n               JOIN auth_user u ON u.id = s.benutzer_id\n               LEFT JOIN karteikarten_benutzerstatistik st ON st.benutzer_id = u.id\n               WHERE s.token_hash = ? AND s.ablauf > ? AND u.is_active",
   "describe": {
     "columns": [
       {
@@ -61,8 +61,19 @@
       {
         "name": "muss!: bool",
         "ordinal": 5,
-        "type_info": "Integer",
+        "type_info": "Bool",
         "origin": "Expression"
+      },
+      {
+        "name": "daten",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "rs_sitzung",
+            "name": "daten"
+          }
+        }
       }
     ],
     "parameters": {
@@ -74,8 +85,9 @@
       false,
       false,
       false,
+      false,
       false
     ]
   },
-  "hash": "51ad5175040141f138b09eab09742cc13012c5bbbd738d61db749cc695edbc6e"
+  "hash": "10ca9b10081cf5fdf92991ad51e2da1834e56f4db9c465b105be67abda02c616"
 }

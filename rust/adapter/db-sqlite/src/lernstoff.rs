@@ -19,6 +19,8 @@ struct BlockZeile {
     lehrwerk_unit_id: Option<i64>,
     bidirektional: bool,
     feld_konfiguration: String,
+    beschreibung: String,
+    lehrbuch: String,
     u_id: Option<i64>,
     u_name: Option<String>,
     u_reihenfolge: Option<i64>,
@@ -73,6 +75,8 @@ impl BlockZeile {
                 jahrgangsstufe: self.jahrgangsstufe_id.map(JahrgangsstufeId::from_trusted),
                 einheit: self.lehrwerk_unit_id.map(EinheitId::from_trusted),
                 bidirektional: self.bidirektional,
+                beschreibung: self.beschreibung,
+                lehrbuch: self.lehrbuch,
             },
             einordnung: Einordnung {
                 einheit,
@@ -88,6 +92,9 @@ struct KartenZeile {
     lernblock_id: i64,
     begriff: String,
     definition: String,
+    beispiele: String,
+    zusatz_label: String,
+    zusatz_wert: String,
 }
 
 impl From<KartenZeile> for Karte {
@@ -97,6 +104,9 @@ impl From<KartenZeile> for Karte {
             lernblock: LernblockId::from_trusted(z.lernblock_id),
             begriff: z.begriff,
             definition: z.definition,
+            beispiele: z.beispiele,
+            zusatz_label: z.zusatz_label,
+            zusatz_wert: z.zusatz_wert,
         }
     }
 }
@@ -106,7 +116,7 @@ impl Lernstoff for Sqlite {
         let zeile = sqlx::query_as!(
             BlockZeile,
             r#"SELECT b.id, b.name, b.schulfach_id, b.jahrgangsstufe_id, b.lehrwerk_unit_id,
-                b.bidirektional, b.feld_konfiguration,
+                b.bidirektional, b.feld_konfiguration, b.beschreibung, b.lehrbuch,
                 u.id AS "u_id?", u.name AS "u_name?", u.reihenfolge AS "u_reihenfolge?",
                 u.lehrwerk_id AS "u_lehrwerk?",
                 w.id AS "w_id?", w.name AS "w_name?", w.band AS "w_band?",
@@ -129,7 +139,7 @@ impl Lernstoff for Sqlite {
         let zeilen = sqlx::query_as!(
             BlockZeile,
             r#"SELECT b.id, b.name, b.schulfach_id, b.jahrgangsstufe_id, b.lehrwerk_unit_id,
-                b.bidirektional, b.feld_konfiguration,
+                b.bidirektional, b.feld_konfiguration, b.beschreibung, b.lehrbuch,
                 u.id AS "u_id?", u.name AS "u_name?", u.reihenfolge AS "u_reihenfolge?",
                 u.lehrwerk_id AS "u_lehrwerk?",
                 w.id AS "w_id?", w.name AS "w_name?", w.band AS "w_band?",
@@ -150,7 +160,7 @@ impl Lernstoff for Sqlite {
     async fn karten_des_blocks(&self, block: LernblockId) -> Ergebnis<Vec<Karte>> {
         let zeilen = sqlx::query_as!(
             KartenZeile,
-            "SELECT id, lernblock_id, begriff, definition FROM karteikarten_karteikarte
+            "SELECT id, lernblock_id, begriff, definition, beispiele, zusatz_label, zusatz_wert FROM karteikarten_karteikarte
              WHERE lernblock_id = ? ORDER BY begriff, id",
             block.get()
         )
@@ -163,7 +173,7 @@ impl Lernstoff for Sqlite {
     async fn karte(&self, id: KarteId) -> Ergebnis<Option<Karte>> {
         let zeile = sqlx::query_as!(
             KartenZeile,
-            "SELECT id, lernblock_id, begriff, definition FROM karteikarten_karteikarte
+            "SELECT id, lernblock_id, begriff, definition, beispiele, zusatz_label, zusatz_wert FROM karteikarten_karteikarte
              WHERE id = ?",
             id.get()
         )
@@ -177,7 +187,7 @@ impl Lernstoff for Sqlite {
         let liste = karten_json(ids);
         let zeilen = sqlx::query_as!(
             KartenZeile,
-            "SELECT id, lernblock_id, begriff, definition FROM karteikarten_karteikarte
+            "SELECT id, lernblock_id, begriff, definition, beispiele, zusatz_label, zusatz_wert FROM karteikarten_karteikarte
              WHERE id IN (SELECT value FROM json_each(?)) ORDER BY begriff, id",
             liste
         )

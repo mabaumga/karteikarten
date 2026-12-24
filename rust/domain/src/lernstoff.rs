@@ -78,6 +78,10 @@ pub struct Lernblock {
     pub vorderseite: Option<String>,
     /// Feldbezeichnung der Rückseite aus `feld_konfiguration`, sonst „Definition“.
     pub rueckseite: Option<String>,
+    /// Freie Beschreibung (`beschreibung`), oft leer.
+    pub beschreibung: String,
+    /// Das alte Textfeld Lehrbuch (`lehrbuch`), angezeigt, wenn keine Einheit gesetzt ist.
+    pub lehrbuch: String,
 }
 
 impl Lernblock {
@@ -97,6 +101,11 @@ pub struct Karte {
     pub lernblock: LernblockId,
     pub begriff: String,
     pub definition: String,
+    /// Anwendungsbeispiele (`beispiele`), oft leer.
+    pub beispiele: String,
+    /// Bezeichnung und Inhalt des Zusatzfeldes (`zusatz_label`, `zusatz_wert`), oft leer.
+    pub zusatz_label: String,
+    pub zusatz_wert: String,
 }
 
 /// Wo ein Lernblock steht: Einheit, Lehrwerk und das angezeigte Schulfach.
@@ -138,6 +147,8 @@ mod tests {
             bidirektional: false,
             vorderseite: None,
             rueckseite: Some("Englisch".into()),
+            beschreibung: String::new(),
+            lehrbuch: String::new(),
         }
     }
 

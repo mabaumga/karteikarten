@@ -123,7 +123,7 @@ impl Zugang for Sqlite {
         let jetzt = django_zeit(jetzt);
         let zeile = sqlx::query!(
             r#"SELECT u.id, u.username, u.first_name, u.last_name, u.is_staff,
-                      COALESCE(st.muss_passwort_aendern, 0) AS "muss!: bool"
+                      COALESCE(st.muss_passwort_aendern, 0) AS "muss!: bool", s.daten
                FROM rs_sitzung s
                JOIN auth_user u ON u.id = s.benutzer_id
                LEFT JOIN karteikarten_benutzerstatistik st ON st.benutzer_id = u.id
@@ -143,7 +143,20 @@ impl Zugang for Sqlite {
                 ist_mitarbeiter: z.is_staff,
             },
             muss_passwort_aendern: z.muss,
+            daten: z.daten,
         }))
+    }
+
+    async fn sitzungsdaten_setzen(&self, token_hash: &str, daten: &str) -> Ergebnis<()> {
+        sqlx::query!(
+            "UPDATE rs_sitzung SET daten = ? WHERE token_hash = ?",
+            daten,
+            token_hash
+        )
+        .execute(&self.pool)
+        .await
+        .map_err(fehler)?;
+        Ok(())
     }
 
     async fn sitzung_beenden(&self, token_hash: &str) -> Ergebnis<()> {

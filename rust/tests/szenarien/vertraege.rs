@@ -82,6 +82,8 @@ impl Vorbereiten for Speicher {
             bidirektional: false,
             vorderseite: None,
             rueckseite: None,
+            beschreibung: String::new(),
+            lehrbuch: String::new(),
         })
     }
     async fn neu_karte(&self, block: LernblockId, begriff: &str) -> Ergebnis<KarteId> {
@@ -111,6 +113,8 @@ impl Vorbereiten for Speicher {
             bidirektional: false,
             vorderseite: None,
             rueckseite: None,
+            beschreibung: String::new(),
+            lehrbuch: String::new(),
         })
     }
     async fn neu_zugang(
@@ -716,6 +720,15 @@ async fn zugang<B: Bestaende + Vorbereiten>(b: &B) {
         .unwrap();
     let s = b.sitzungskonto("hash-a", jetzt).await.unwrap().unwrap();
     assert_eq!((s.benutzer.id, s.muss_passwort_aendern), (lena, true));
+    assert_eq!(s.daten, "{}", "neue Sitzung ohne Werte");
+    b.sitzungsdaten_setzen("hash-a", r#"{"x":[1,2]}"#)
+        .await
+        .unwrap();
+    b.sitzungsdaten_setzen("hash-x", "{}").await.unwrap();
+    let s = b.sitzungskonto("hash-a", jetzt).await.unwrap().unwrap();
+    assert_eq!(s.daten, r#"{"x":[1,2]}"#);
+    let s = b.sitzungskonto("hash-b", jetzt).await.unwrap().unwrap();
+    assert_eq!(s.daten, "{}", "Werte je Sitzung");
     assert!(
         b.sitzungskonto("hash-a", ablauf).await.unwrap().is_none(),
         "abgelaufen"

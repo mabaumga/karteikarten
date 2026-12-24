@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT b.id, b.name, b.schulfach_id, b.jahrgangsstufe_id, b.lehrwerk_unit_id,\n                b.bidirektional, b.feld_konfiguration,\n                u.id AS \"u_id?\", u.name AS \"u_name?\", u.reihenfolge AS \"u_reihenfolge?\",\n                u.lehrwerk_id AS \"u_lehrwerk?\",\n                w.id AS \"w_id?\", w.name AS \"w_name?\", w.band AS \"w_band?\",\n                w.schulfach_id AS \"w_schulfach?\", w.jahrgangsstufe_id AS \"w_stufe?\",\n                f.id AS \"f_id?\", f.name AS \"f_name?\"\n            FROM karteikarten_lernblock b\n            LEFT JOIN karteikarten_lehrwerkunit u ON u.id = b.lehrwerk_unit_id\n            LEFT JOIN karteikarten_lehrwerk w ON w.id = u.lehrwerk_id\n            LEFT JOIN karteikarten_schulfach f ON f.id = COALESCE(w.schulfach_id, b.schulfach_id)\n            ORDER BY b.name, b.id",
+  "query": "SELECT b.id, b.name, b.schulfach_id, b.jahrgangsstufe_id, b.lehrwerk_unit_id,\n                b.bidirektional, b.feld_konfiguration, b.beschreibung, b.lehrbuch,\n                u.id AS \"u_id?\", u.name AS \"u_name?\", u.reihenfolge AS \"u_reihenfolge?\",\n                u.lehrwerk_id AS \"u_lehrwerk?\",\n                w.id AS \"w_id?\", w.name AS \"w_name?\", w.band AS \"w_band?\",\n                w.schulfach_id AS \"w_schulfach?\", w.jahrgangsstufe_id AS \"w_stufe?\",\n                f.id AS \"f_id?\", f.name AS \"f_name?\"\n            FROM karteikarten_lernblock b\n            LEFT JOIN karteikarten_lehrwerkunit u ON u.id = b.lehrwerk_unit_id\n            LEFT JOIN karteikarten_lehrwerk w ON w.id = u.lehrwerk_id\n            LEFT JOIN karteikarten_schulfach f ON f.id = COALESCE(w.schulfach_id, b.schulfach_id)\n            ORDER BY b.name, b.id",
   "describe": {
     "columns": [
       {
@@ -81,8 +81,30 @@
         }
       },
       {
-        "name": "u_id?",
+        "name": "beschreibung",
         "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "beschreibung"
+          }
+        }
+      },
+      {
+        "name": "lehrbuch",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "lehrbuch"
+          }
+        }
+      },
+      {
+        "name": "u_id?",
+        "ordinal": 9,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -93,7 +115,7 @@
       },
       {
         "name": "u_name?",
-        "ordinal": 8,
+        "ordinal": 10,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -104,7 +126,7 @@
       },
       {
         "name": "u_reihenfolge?",
-        "ordinal": 9,
+        "ordinal": 11,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -115,7 +137,7 @@
       },
       {
         "name": "u_lehrwerk?",
-        "ordinal": 10,
+        "ordinal": 12,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -126,7 +148,7 @@
       },
       {
         "name": "w_id?",
-        "ordinal": 11,
+        "ordinal": 13,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -137,7 +159,7 @@
       },
       {
         "name": "w_name?",
-        "ordinal": 12,
+        "ordinal": 14,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -148,7 +170,7 @@
       },
       {
         "name": "w_band?",
-        "ordinal": 13,
+        "ordinal": 15,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -159,7 +181,7 @@
       },
       {
         "name": "w_schulfach?",
-        "ordinal": 14,
+        "ordinal": 16,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -170,7 +192,7 @@
       },
       {
         "name": "w_stufe?",
-        "ordinal": 15,
+        "ordinal": 17,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -181,7 +203,7 @@
       },
       {
         "name": "f_id?",
-        "ordinal": 16,
+        "ordinal": 18,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -192,7 +214,7 @@
       },
       {
         "name": "f_name?",
-        "ordinal": 17,
+        "ordinal": 19,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -214,6 +236,8 @@
       false,
       false,
       false,
+      false,
+      false,
       true,
       true,
       true,
@@ -226,5 +250,5 @@
       true
     ]
   },
-  "hash": "55904af6724f91431ab2e9bde88dc920a6ea3bcb43e2024903a0d007c82d3b4c"
+  "hash": "1e852a7c53f844578ab0937bddaaf7b079633fd1b53cbad53d673dd5f3473b5f"
 }

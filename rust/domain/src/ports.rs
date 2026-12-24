@@ -314,6 +314,9 @@ pub struct Anmeldekonto {
 pub struct Sitzungskonto {
     pub benutzer: Benutzer,
     pub muss_passwort_aendern: bool,
+    /// Die Sitzungswerte der Oberfläche als JSON-Text (`rs_sitzung.daten`); der Web-Adapter
+    /// liest und schreibt sie, die Domain sieht nur den Text.
+    pub daten: String,
 }
 
 /// Anmeldung und Sitzungen (ADR 0002). Gespeichert wird nur der SHA-256 des Sitzungs-Tokens; den
@@ -339,6 +342,12 @@ pub trait Zugang: Send + Sync + 'static {
         token_hash: &str,
         jetzt: Zeitpunkt,
     ) -> impl Future<Output = Ergebnis<Option<Sitzungskonto>>> + Send;
+    /// Die Sitzungswerte (JSON-Text) einer Sitzung ersetzen; eine unbekannte ist kein Fehler.
+    fn sitzungsdaten_setzen(
+        &self,
+        token_hash: &str,
+        daten: &str,
+    ) -> impl Future<Output = Ergebnis<()>> + Send;
     /// Die Sitzung beenden; eine unbekannte ist kein Fehler.
     fn sitzung_beenden(&self, token_hash: &str) -> impl Future<Output = Ergebnis<()>> + Send;
     /// Der gespeicherte Kennwort-Wert eines Kontos.

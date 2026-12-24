@@ -1,0 +1,11 @@
+{# Djangos messages: Wer die Liste zeigt, verbraucht sie (rahmen::Seite::mit_meldungen). #}
+{% if !r.meldungen.is_empty() %}
+<div class="mb-3">
+    {% for m in r.meldungen %}
+    <div class="alert alert-{{ m.stufe }} alert-dismissible fade show">
+        {{ m.text }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

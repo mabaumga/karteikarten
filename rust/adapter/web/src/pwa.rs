@@ -51,6 +51,7 @@ pub async fn offline_lernen() -> Response {
 /// Ein Jahr für Dateien mit Version im Pfad, ein Tag für die Symbole.
 const LANGE: &str = "public, max-age=31536000, immutable";
 const EIN_TAG: &str = "public, max-age=86400";
+const EINE_STUNDE: &str = "public, max-age=3600";
 
 /// Die statischen Dateien: Pfad unter `/static/`, Inhaltstyp, Zwischenspeicher, Inhalt.
 static STATISCH: &[(&str, &str, &str, &[u8])] = &[
@@ -101,6 +102,26 @@ static STATISCH: &[(&str, &str, &str, &[u8])] = &[
         "image/png",
         EIN_TAG,
         include_bytes!("../static/symbole/symbol-512.png"),
+    ),
+    // Welle 5 (KK-36): Stile und Skripte der Seiten (CSP ohne Inline). Ohne Version im Pfad,
+    // deshalb nur eine Stunde.
+    (
+        "karteikarten.css",
+        "text/css; charset=utf-8",
+        EINE_STUNDE,
+        include_bytes!("../static/karteikarten.css"),
+    ),
+    (
+        "js/seite.js",
+        "application/javascript; charset=utf-8",
+        EINE_STUNDE,
+        include_bytes!("../static/js/seite.js"),
+    ),
+    (
+        "js/meine-lernbloecke.js",
+        "application/javascript; charset=utf-8",
+        EINE_STUNDE,
+        include_bytes!("../static/js/meine-lernbloecke.js"),
     ),
 ];
 

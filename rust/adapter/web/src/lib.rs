@@ -14,11 +14,21 @@
 
 mod abgleich;
 mod anmelden;
+mod ansicht;
+#[allow(dead_code)] // Teile nutzen erst die Pakete 5b bis 5e.
+mod format;
 mod gesundheit;
 mod huellen;
+mod konten;
+mod lernen;
 mod pwa;
+#[allow(dead_code)] // Teile nutzen erst die Pakete 5b bis 5e.
+mod rahmen;
 mod schutz;
 mod seiten;
+mod startseite;
+mod uebungssets;
+mod verwaltung;
 
 use std::future::Future;
 use std::pin::Pin;
@@ -29,7 +39,7 @@ use axum::extract::{MatchedPath, Request, State};
 use axum::http::{HeaderName, HeaderValue};
 use axum::middleware::{self, Next};
 use axum::response::Response;
-use axum::routing::any;
+use axum::routing::{MethodRouter, any, get};
 use chassis_zugang::Regel;
 use karteikarten_domain::anwendung::fassade::Anwendung;
 use karteikarten_domain::ports::{Bestaende, Sitzungskonto, Umwelt};
@@ -114,6 +124,35 @@ impl Felder {
             .find(|(k, _)| k == name)
             .map_or("", |(_, w)| w.as_str())
     }
+
+    /// Alle Werte eines Feldes (`request.POST.getlist`).
+    pub(crate) fn alle(&self, name: &str) -> Vec<&str> {
+        self.0
+            .iter()
+            .filter(|(k, _)| k == name)
+            .map(|(_, w)| w.as_str())
+            .collect()
+    }
+
+    /// Ist das Feld überhaupt da (`name in request.POST`)?
+    #[allow(dead_code)] // für die Pakete 5b bis 5e
+    pub(crate) fn hat(&self, name: &str) -> bool {
+        self.0.iter().any(|(k, _)| k == name)
+    }
+}
+
+/// Routen mit eigenem Handler: Muster wie in [`huellen::HUELLEN`] und der Handler (`any`, die
+/// Methode prüft der Handler selbst in Djangos Reihenfolge). Je Paket der Welle 5 ein Modul.
+pub(crate) type Routen<B, U> = Vec<(&'static str, MethodRouter<Zustand<B, U>>)>;
+
+fn eigene_routen<B: Bestaende, U: Umwelt>() -> Routen<B, U> {
+    let mut r = Vec::new();
+    r.extend(startseite::routen::<B, U>());
+    r.extend(lernen::routen::<B, U>());
+    r.extend(uebungssets::routen::<B, U>());
+    r.extend(verwaltung::routen::<B, U>());
+    r.extend(konten::routen::<B, U>());
+    r
 }
 
 /// Adressen, die bei Pflicht zum Kennwortwechsel offen bleiben (`ALLOWED_URLS` der Middleware).
@@ -283,7 +322,15 @@ pub fn router<B: Bestaende, U: Umwelt>(
         )
         .route("/api/sync/pull/", any(abgleich::sync_pull::<B, U>))
         .route("/api/sync/push/", any(abgleich::sync_push::<B, U>));
-    for h in huellen::HUELLEN {
+    let eigene = eigene_routen::<B, U>();
+    let belegt: Vec<&str> = eigene.iter().map(|(m, _)| *m).collect();
+    for (muster, handler) in eigene {
+        r = r.route(muster, handler);
+    }
+    for h in huellen::HUELLEN
+        .iter()
+        .filter(|h| !belegt.contains(&h.muster))
+    {
         r = r.route(
             h.muster,
             any(move |state: State<Zustand<B, U>>, anfrage: Request| {

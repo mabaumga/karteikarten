@@ -7,8 +7,8 @@ Spalte „Rust“: was die Rust-Fassung heute tut. Offene Fragen an Marc sind ma
 | Nr. | Befund | Django | Rust | Stand |
 |---|---|---|---|---|
 | 1 | Schulfach-Filter uneinheitlich: Startseite `/?fach=` filtert nach dem **angezeigten** Schulfach (Lehrwerk der Einheit vor dem direkten Feld), Blockauswahl `/meine-lernbloecke/?fach=` nach dem **direkten** Feld `Lernblock.schulfach_id` | so | 1:1 (`startseite`, `blockauswahl`) | Kandidat für `verbesserungen.md` |
-| 2 | `/meine-lernbloecke/?fach=abc` bzw. `?stufe=abc`: Django filtert ungeprüft mit dem Text (`schulfach_id=fach_id`) | vermutlich 500 (`ValueError`), nicht gemessen | Domäne nimmt nur Nummern; was die Web-Grenze bei Text tut, entscheidet Welle 5 nach Messung | in W5 gegen Django messen |
-| 3 | `/meine-lernbloecke/speichern/` mit der Nummer eines Blocks, den es nicht gibt | `bulk_create` verletzt den Fremdschlüssel, vermutlich 500 | Port übergeht unbekannte Blöcke | **Frage an Marc:** übergehen (empfohlen) oder 500 nachbilden? |
+| 2 | `/meine-lernbloecke/?fach=abc` bzw. `?stufe=abc`: Django filtert ungeprüft mit dem Text (`schulfach_id=fach_id`) | vermutlich 500 (`ValueError`), nicht gemessen | Text, der keine Nummer ist, wirkt als kein Filter (die Auswahl zeigt den Text trotzdem als gewählt an, wie Django) | W5: kein Szenario; nicht gemessen, Kandidat für `verbesserungen.md` |
+| 3 | `/meine-lernbloecke/speichern/` mit der Nummer eines Blocks, den es nicht gibt | `bulk_create` verletzt den Fremdschlüssel, vermutlich 500 | Port übergeht unbekannte Blöcke | **Marc 24.12.2026: übergehen** (`verbesserungen.md` Nr. 6) |
 | 4 | Tipp-Antwort `richtung=rueckwaerts` an einer Karte aus einem einseitigen Block | Lösung ist trotzdem der Begriff | 1:1 (`tipp_antwort`) | hingenommen |
 | 5 | Lesende Seiten schreiben: Startseite, Blockseite, Kartenauswahl, Testliste und Testseite legen für jede Karte einen Lernstand an (`get_or_create_for_user`) | so | 1:1 (Port `kartenstaende_sichern`) | Kandidat für `verbesserungen.md` |
 | 6 | Fällige Karten eines Tests zählt Django über die Abfrage mit `limit=999` | höchstens 999 | 1:1 | hingenommen |

@@ -17,4 +17,7 @@ cargo test -p karteikarten-szenarien --test vertraege -- --include-ignored
 echo "== HTTP-Szenarien gegen das Rust-Programm (fertige Wellen)"
 scripts/http-szenarien.sh
 
+echo "== UI-Gate Stufe 1 (chassis.testing.ui_waechter) über Vorlagen, Skripte und Stile"
+scripts/ui-waechter.sh
+
 scripts/szenarien-stempel.sh schreiben

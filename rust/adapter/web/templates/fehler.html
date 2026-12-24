@@ -1,7 +1,8 @@
 {% extends "basis.html" %}
-{% block titel %}{{ titel }}{% endblock %}
+{% block titel %}{{ titel }} - Karteikarten{% endblock %}
+{% block kopf_titel %}{{ titel }}{% endblock %}
 {% block inhalt %}
-<h1>{{ titel }}</h1>
+<h1 class="h4">{{ titel }}</h1>
 <p>{{ text }}</p>
 <p><a href="/">Zur Startseite</a></p>
 {% endblock %}

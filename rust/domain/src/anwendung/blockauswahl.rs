@@ -12,6 +12,8 @@ use crate::ports::{Benutzer, Benutzerstatistik, Bestaende, Ergebnis};
 pub struct Auswahleintrag {
     pub block: EingeordneterBlock,
     pub ausgewaehlt: bool,
+    /// Karten im Block (`lernblock.anzahl_karten`).
+    pub anzahl_karten: usize,
 }
 
 /// Ein Kapitel im Baum; `einheit` fehlt für „Ohne Kapitel“.
@@ -156,22 +158,23 @@ pub async fn blockauswahl<B: Bestaende>(
     };
     let gewaehlt: BTreeSet<LernblockId> =
         b.gewaehlte_bloecke(benutzer).await?.into_iter().collect();
-    let eintraege: Vec<Auswahleintrag> = b
-        .lernbloecke()
-        .await?
-        .into_iter()
-        .filter(|e| {
-            filter
-                .schulfach
-                .is_none_or(|f| e.block.schulfach == Some(f))
-        })
-        .filter(|e| stufe.is_none_or(|s| e.block.jahrgangsstufe == Some(s)))
-        .map(|e| Auswahleintrag {
-            ausgewaehlt: gewaehlt.contains(&e.block.id),
+    let mut eintraege: Vec<Auswahleintrag> = Vec::new();
+    for e in b.lernbloecke().await? {
+        let passt = filter
+            .schulfach
+            .is_none_or(|f| e.block.schulfach == Some(f))
+            && stufe.is_none_or(|s| e.block.jahrgangsstufe == Some(s));
+        let ausgewaehlt = gewaehlt.contains(&e.block.id);
+        if !passt || (filter.nur_ausgewaehlt && !ausgewaehlt) {
+            continue;
+        }
+        let anzahl_karten = b.karten_des_blocks(e.block.id).await?.len();
+        eintraege.push(Auswahleintrag {
+            ausgewaehlt,
+            anzahl_karten,
             block: e,
-        })
-        .filter(|e| !filter.nur_ausgewaehlt || e.ausgewaehlt)
-        .collect();
+        });
+    }
     Ok(Blockauswahl {
         anzahl_sichtbar: eintraege.len(),
         baum: blockbaum(eintraege),

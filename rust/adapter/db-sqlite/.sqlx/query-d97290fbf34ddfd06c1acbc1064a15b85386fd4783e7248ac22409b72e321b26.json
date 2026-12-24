@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT id, lernblock_id, begriff, definition FROM karteikarten_karteikarte\n             WHERE lernblock_id = ? ORDER BY begriff, id",
+  "query": "SELECT id, lernblock_id, begriff, definition, beispiele, zusatz_label, zusatz_wert FROM karteikarten_karteikarte\n             WHERE id IN (SELECT value FROM json_each(?)) ORDER BY begriff, id",
   "describe": {
     "columns": [
       {
@@ -46,6 +46,39 @@
             "name": "definition"
           }
         }
+      },
+      {
+        "name": "beispiele",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "beispiele"
+          }
+        }
+      },
+      {
+        "name": "zusatz_label",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "zusatz_label"
+          }
+        }
+      },
+      {
+        "name": "zusatz_wert",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "zusatz_wert"
+          }
+        }
       }
     ],
     "parameters": {
@@ -55,8 +88,11 @@
       false,
       false,
       false,
+      false,
+      false,
+      false,
       false
     ]
   },
-  "hash": "4bec9189005309fdc6fd1b85127affa0e7ce6e4f4c6c8b11f75b04d211895f22"
+  "hash": "d97290fbf34ddfd06c1acbc1064a15b85386fd4783e7248ac22409b72e321b26"
 }

@@ -6,7 +6,7 @@ use std::net::SocketAddr;
 
 use askama::Template;
 use axum::extract::{ConnectInfo, Request, State};
-use axum::http::{HeaderValue, Method, StatusCode, header};
+use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, header};
 use axum::response::Response;
 use chassis_zugang::Schluessel;
 use chassis_zugang::adresse::client_adresse;
@@ -14,8 +14,9 @@ use chassis_zugang::kennwort;
 use karteikarten_domain::anwendung::zugang::kennwortwechsel_pruefen;
 use karteikarten_domain::ports::{Bestaende, Umwelt};
 
+use crate::rahmen::{Rahmen, Seite, Sitzungsdaten, umleiten};
 use crate::schutz::{salz, urlencoded, zufall};
-use crate::seiten::{self, html_mit_token};
+use crate::seiten;
 use crate::{Angemeldet, CSRF_FELD, Felder, SITZUNG_COOKIE, Zustand};
 
 /// Gegen diesen Wert wird bei unbekanntem Konto geprüft: gleiche Rechenzeit, passt nie.
@@ -29,34 +30,37 @@ const GESPERRT: &str = "Zu viele Fehlversuche. Bitte in 30 Minuten erneut versuc
 #[derive(Template)]
 #[template(path = "anmelden.html")]
 struct AnmeldenT<'a> {
+    r: Rahmen,
     csrf_feld: &'a str,
-    csrf: &'a str,
     fehler: &'a str,
 }
 
 #[derive(Template)]
 #[template(path = "passwort_aendern.html")]
 struct PasswortT<'a> {
+    r: Rahmen,
     csrf_feld: &'a str,
-    csrf: &'a str,
     pflicht: bool,
     fehler: &'a [&'static str],
 }
 
-fn anmeldeseite<B, U>(
+async fn anmeldeseite<B: Bestaende, U: Umwelt>(
     z: &Zustand<B, U>,
-    anfrage: &Request,
+    kopf: &HeaderMap,
     status: StatusCode,
     fehler: &str,
 ) -> Response {
-    html_mit_token(z, anfrage.headers(), status, |csrf| {
-        AnmeldenT {
-            csrf_feld: CSRF_FELD,
-            csrf,
-            fehler,
-        }
-        .render()
-    })
+    Seite::ohne_konto(z, kopf)
+        .status(status)
+        .zeigen(|r| {
+            AnmeldenT {
+                r,
+                csrf_feld: CSRF_FELD,
+                fehler,
+            }
+            .render()
+        })
+        .await
 }
 
 /// Nur Pfade der eigenen Seite sind als Ziel erlaubt (`url_has_allowed_host_and_scheme`).
@@ -78,7 +82,9 @@ pub async fn anmelden<B: Bestaende, U: Umwelt>(
     anfrage: Request,
 ) -> Response {
     match *anfrage.method() {
-        Method::GET | Method::HEAD => return anmeldeseite(&z, &anfrage, StatusCode::OK, ""),
+        Method::GET | Method::HEAD => {
+            return anmeldeseite(&z, anfrage.headers(), StatusCode::OK, "").await;
+        }
         Method::POST => {}
         _ => return seiten::nur_post(),
     }
@@ -102,7 +108,13 @@ pub async fn anmelden<B: Bestaende, U: Umwelt>(
         &name,
     );
     if z.sperre.gesperrt(&schluessel) {
-        return anmeldeseite(&z, &anfrage, StatusCode::TOO_MANY_REQUESTS, GESPERRT);
+        return anmeldeseite(
+            &z,
+            anfrage.headers(),
+            StatusCode::TOO_MANY_REQUESTS,
+            GESPERRT,
+        )
+        .await;
     }
     let konto = match z.anwendung.anmeldekonto(&name).await {
         Ok(k) => k,
@@ -116,9 +128,15 @@ pub async fn anmelden<B: Bestaende, U: Umwelt>(
     let Some(konto) = konto.filter(|_| stimmt) else {
         z.sperre.fehlversuch(&schluessel);
         if z.sperre.gesperrt(&schluessel) {
-            return anmeldeseite(&z, &anfrage, StatusCode::TOO_MANY_REQUESTS, GESPERRT);
+            return anmeldeseite(
+                &z,
+                anfrage.headers(),
+                StatusCode::TOO_MANY_REQUESTS,
+                GESPERRT,
+            )
+            .await;
         }
-        return anmeldeseite(&z, &anfrage, StatusCode::OK, UNGUELTIG);
+        return anmeldeseite(&z, anfrage.headers(), StatusCode::OK, UNGUELTIG).await;
     };
     z.sperre.erfolg(&schluessel);
     let Some(token) = zufall().map(chassis_sitzung::neues_token) else {
@@ -209,20 +227,23 @@ pub async fn passwort_aendern<B: Bestaende, U: Umwelt>(
             {
                 return seiten::fehler_500(&e);
             }
-            // Die Erfolgsmeldung der Django-Fassung („Passwort wurde erfolgreich geaendert.“)
-            // kommt mit den Meldungen in Welle 5.
-            return seiten::umleitung("/");
+            let mut daten = Sitzungsdaten::von(&a);
+            daten.melden("success", "Passwort wurde erfolgreich geaendert.");
+            return umleiten(&z, &a, &mut daten, "/").await;
         }
     }
-    html_mit_token(&z, anfrage.headers(), StatusCode::OK, |csrf| {
-        PasswortT {
-            csrf_feld: CSRF_FELD,
-            csrf,
-            pflicht,
-            fehler: &fehler,
-        }
-        .render()
-    })
+    Seite::neu(&z, &anfrage, &a, "mehr")
+        .mit_meldungen()
+        .zeigen(|r| {
+            PasswortT {
+                r,
+                csrf_feld: CSRF_FELD,
+                pflicht,
+                fehler: &fehler,
+            }
+            .render()
+        })
+        .await
 }
 
 /// Pfad samt Abfrage, wie `request.get_full_path()`.

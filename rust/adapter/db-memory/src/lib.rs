@@ -51,6 +51,8 @@ struct Inhalt {
     blocktexte: BTreeMap<LernblockId, (String, String)>,
     /// Die Felder der Offline-Nutzung je Karte; fehlt ein Eintrag, gelten Djangos Vorgaben.
     offline: BTreeMap<KarteId, Offlinekarte>,
+    /// Sitzungswerte je Token-Hash (JSON-Text).
+    sitzungsdaten: BTreeMap<String, String>,
 }
 
 impl Inhalt {
@@ -212,6 +214,9 @@ impl Speicher {
                 lernblock: block,
                 begriff: begriff.into(),
                 definition: definition.into(),
+                beispiele: String::new(),
+                zusatz_label: String::new(),
+                zusatz_wert: String::new(),
             },
         );
         Ok(id)
@@ -496,14 +501,31 @@ impl Zugang for Speicher {
             return Ok(None);
         };
         let muss_passwort_aendern = i.statistik(benutzer).muss_passwort_aendern;
+        let daten = i
+            .sitzungsdaten
+            .get(token_hash)
+            .cloned()
+            .unwrap_or_else(|| "{}".to_string());
         Ok(Some(Sitzungskonto {
             benutzer: konto,
             muss_passwort_aendern,
+            daten,
         }))
     }
 
+    async fn sitzungsdaten_setzen(&self, token_hash: &str, daten: &str) -> Ergebnis<()> {
+        let mut i = self.sperren()?;
+        if i.sitzungen.contains_key(token_hash) {
+            i.sitzungsdaten
+                .insert(token_hash.to_string(), daten.to_string());
+        }
+        Ok(())
+    }
+
     async fn sitzung_beenden(&self, token_hash: &str) -> Ergebnis<()> {
-        self.sperren()?.sitzungen.remove(token_hash);
+        let mut i = self.sperren()?;
+        i.sitzungen.remove(token_hash);
+        i.sitzungsdaten.remove(token_hash);
         Ok(())
     }
 
@@ -536,6 +558,8 @@ impl Zugang for Speicher {
         i.statistik(benutzer).muss_passwort_aendern = false;
         i.sitzungen
             .retain(|hash, (wer, _)| *wer != benutzer || hash == behalten);
+        let bleiben: Vec<String> = i.sitzungen.keys().cloned().collect();
+        i.sitzungsdaten.retain(|hash, _| bleiben.contains(hash));
         Ok(())
     }
 }
