@@ -1,7 +1,7 @@
 # Karteikarten
 
 Lernen mit digitalen Karteikarten nach dem **Leitner-System**: fünf Fächer mit
-steigenden Wiederholungsintervallen — 1, 3, 7, 14, 30 Tage. Wer eine Karte
+steigenden Wiederholungsintervallen — 1, 2, 4, 7, 14 Tage. Wer eine Karte
 weiß, rückt sie ein Fach vor; wer sie nicht weiß, schickt sie zurück ins erste.
 
 Läuft unter <https://karteikarten.baumgartner.online>.

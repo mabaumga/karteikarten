@@ -3,6 +3,8 @@
 
 pytest==9.2.0
 pytest-django==4.14.0
+# HTTP-Verhaltensszenarien (make szenarien, features/http)
+pytest-bdd==9.0.1
 ruff==0.17.7
 
 # Typpruefung (make typecheck, SK-21). Exakt gepinnt: Eine neue pyright-Version
