@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE auth_user SET last_login = ? WHERE id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "ac9da1ac412c28444a84096f07b4cf35ad9c973b32a1c3adabe3af4841e4ca96"
+}

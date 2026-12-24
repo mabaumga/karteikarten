@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM karteikarten_benutzerkartestatus WHERE karte_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "7542225af256db960703d189c624526b1ec265800f06f03f041460330638dc05"
+}

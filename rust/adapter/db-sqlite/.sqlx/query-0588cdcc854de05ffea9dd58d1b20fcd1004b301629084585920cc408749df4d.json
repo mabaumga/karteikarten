@@ -1,0 +1,74 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id, name, band, schulfach_id, jahrgangsstufe_id FROM karteikarten_lehrwerk\n             WHERE id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "band",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "band"
+          }
+        }
+      },
+      {
+        "name": "schulfach_id",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "schulfach_id"
+          }
+        }
+      },
+      {
+        "name": "jahrgangsstufe_id",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "jahrgangsstufe_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "0588cdcc854de05ffea9dd58d1b20fcd1004b301629084585920cc408749df4d"
+}

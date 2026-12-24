@@ -1,0 +1,6 @@
+# UI-Gate Stufe 1 (chassis.testing.ui_waechter) für den Web-Adapter der Rust-Fassung (KK-36).
+# Aufruf: python -m chassis.testing.ui_waechter --wurzel rust/adapter/web
+# Bootstrap (static/bootstrap*, Welle 4) ist fremder Code und wird nicht geprüft.
+vorlagen = ["templates"]
+js = ["static/js", "pwa"]
+css = ["static/karteikarten.css"]

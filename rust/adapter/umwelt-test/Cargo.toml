@@ -1,0 +1,13 @@
+[package]
+name = "karteikarten-umwelt-test"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Test-Umwelt: feste Uhr und vorhersagbarer Zufall. Nur für Tests und Demo, nie im Produktions-Binary."
+
+[lints]
+workspace = true
+
+[dependencies]
+karteikarten-domain = { workspace = true }
+chrono = { workspace = true }

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO karteikarten_benutzerlernblock (benutzer_id, lernblock_id, hinzugefuegt_am)\n             VALUES (?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "2afe88500b3c2230d03e5b6f42a8c62269f875ee29d35aad4e7b6a33fcbf1a09"
+}

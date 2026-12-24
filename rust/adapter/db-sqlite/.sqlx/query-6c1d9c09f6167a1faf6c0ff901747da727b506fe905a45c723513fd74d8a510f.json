@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE rs_sitzung SET daten = ? WHERE token_hash = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "6c1d9c09f6167a1faf6c0ff901747da727b506fe905a45c723513fd74d8a510f"
+}

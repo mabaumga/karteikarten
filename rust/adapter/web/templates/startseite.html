@@ -1,0 +1,54 @@
+{% extends "basis.html" %}
+{% block titel %}Start - Karteikarten{% endblock %}
+{% block kopf_titel %}{{ r.name }}{% endblock %}
+{% block kopf_aktion %}
+<a href="/fortschritt/" class="text-white" title="Fortschritt" aria-label="Fortschritt">
+    <i class="bi bi-bar-chart fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+<!-- Schulfach-Filter: "Fach" hiess frueher beides, Englisch und Leitner-Stufe -->
+{% if s.schulfaecher.len() > 1 %}
+<div class="d-flex gap-2 mb-3 flex-wrap" role="group" aria-label="Nach Schulfach filtern">
+    <a href="/" class="btn btn-sm rounded-pill {% if s.filter.is_none() %}btn-dark{% else %}btn-outline-secondary{% endif %}">Alle</a>
+    {% for fach in s.schulfaecher %}
+    <a href="?fach={{ fach.id }}"
+       class="btn btn-sm rounded-pill {% if filter_fach == fach.id.to_string() %}btn-dark{% else %}btn-outline-secondary{% endif %}">{{ fach.name }}</a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% for item in zeilen %}
+{% include "teile/blockzeile.html" %}
+{% else %}
+<div class="text-center py-5">
+    {% if s.filter.is_some() %}
+    <i class="bi bi-funnel display-1 text-body-secondary"></i>
+    <p class="text-body-secondary mt-3">Keine Bl&ouml;cke in diesem Schulfach.</p>
+    <a href="/" class="btn btn-outline-secondary">Filter zur&uuml;cksetzen</a>
+    {% else %}
+    <i class="bi bi-inbox display-1 text-body-secondary"></i>
+    <p class="text-body-secondary mt-3">Du hast noch keine Lernbl&ouml;cke ausgew&auml;hlt.</p>
+    <a href="/meine-lernbloecke/" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Bl&ouml;cke ausw&auml;hlen
+    </a>
+    {% endif %}
+</div>
+{% endfor %}
+
+{% if s.total_faellig > 0 %}
+<div class="aktionsleiste">
+    <a href="/lernen/alles/" class="btn btn-primary btn-lg w-100">
+        <i class="bi bi-play-fill me-1"></i>Alles zusammen &uuml;ben ({{ s.total_faellig }})
+    </a>
+    <div class="text-center small text-body-secondary mt-2">
+        Modus: {{ s.modus.name() }} &middot; {{ s.total_karten }} Karten insgesamt
+    </div>
+</div>
+{% elif !zeilen.is_empty() %}
+<div class="alert alert-success d-flex align-items-center gap-2 mt-4">
+    <i class="bi bi-check-circle-fill"></i>
+    <div>F&uuml;r heute ist alles geschafft. Morgen geht es weiter.</div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM karteikarten_lehrwerkunit WHERE lehrwerk_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "e9a19a41d22c9c9229d4849aa5b88f18855b12fff6e6ce53cffa4dac6b73c0b8"
+}

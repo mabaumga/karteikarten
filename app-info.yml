@@ -11,8 +11,10 @@ app:
   # Beleg: eigene Domain, kein chassis[portal] (INFRA-257)
   landschaft: eigenstaendig
   name: karteikarten
-  stack: python-django
-  version_source: requirements.txt
+  # Seit 2.0.0 Rust (axum, SQLite auf dem Django-Schema), Umschalt-PR KK-37. Die Django-Fassung
+  # unter src/ ist Archiv für den Rückweg (rust/docs/betrieb.md).
+  stack: rust-axum
+  version_source: rust/Cargo.toml   # [workspace.package].version, gesetzt von make release (git-cliff)
 
   plane:
     project: "Karteikarten"
@@ -37,10 +39,11 @@ app:
     # container/image/compose_path am 11.11.2026 auf Unraid nachgeprueft (docker ps,
     # Compose-Label working_dir). Das Image heisst weiter ghcr.io/...:latest, wird aber
     # lokal gebaut und per ssh geladen — die Compose-Datei zieht nicht (kein pull_policy).
-    deploy_cmd: "infrastruktur/scripts/ship.sh ~/git/karteikarten (make release lokal -> deploy-lokal.sh: Image lokal bauen, per ssh nach Unraid laden, compose up -d, Health pruefen). KEIN Auto-Deploy."
+    deploy_cmd: "infrastruktur/scripts/ship.sh ~/git/karteikarten (make release lokal mit git-cliff -> deploy-lokal.sh: Rust-Image lokal bauen, scripts/image_rauchtest.sh, per ssh nach Unraid laden, compose up -d, Health pruefen). KEIN Auto-Deploy."
     notes: >-
-      Cloudflare-Tunnel -> karteikarten:8000 (gunicorn, Netz proxy auf Unraid); SQLite, Volumes data/import/archive; Auto-Import aus /app/data/import.
-      Health: /health/ JSON-Contract (DB + Disk), ohne Auth, 200/503; Docker-HEALTHCHECK prueft nur TCP:8000.
+      Cloudflare-Tunnel -> karteikarten:8000 (Rust-Binary, Netz proxy auf Unraid); SQLite unter data/, Nutzer 10001.
+      Lerninhalte per Upload in der Verwaltung (kein Import-Ordner mehr, KK-18); Logdatei data/logs/karteikarten.log.
+      Health: /health/ JSON-Contract (DB + Disk), ohne Auth, 200/503; Docker-HEALTHCHECK ueber `karteikarten --health`.
       Die frueher erwaehnte Alt-Instanz auf Unraid ist am 20.06.2026 stillgelegt worden:
       kein Container, kein /mnt/user/appdata/karteikarten, kein compose.manager-Projekt mehr.
       Am 05.11.2026 von Hetzner wieder nach Unraid gezogen: Daten unter
@@ -68,12 +71,12 @@ skills:
     # Pro Baustein: ok | partial | missing | na
     bausteine:
       make_targets: ok           # setup/run/migrate/seed/init/check/release/deploy
-      version: ok                # __version__ + Context-Processor + Footer
-      release: ok                # semantic-release + release.yml + pyproject + CHANGELOG
-      system_menu: missing       # bewusst ausgelassen (Bastelprojekt)
+      version: ok                # rust/Cargo.toml -> CARGO_PKG_VERSION in /health/, Footer, /system
+      release: ok                # rust/scripts/release.sh (git-cliff + cargo set-version) + CHANGELOG, Tag vX.Y.Z
+      system_menu: ok            # /system aus chassis-system-web (KK-41), nur Mitarbeiter
       health: ok                 # /health/ (DB + Disk) nach Contract
       hardware: missing          # bewusst ausgelassen
-      pre_commit: missing        # bewusst ausgelassen; Gate laeuft ueber `make check`
+      pre_commit: ok             # .pre-commit-config.yaml: rust-schnell beim Commit, make dod + Szenarien-Stempel beim Push
       claude_md: ok              # Betrieb/Rahmen + AGENTS.md-Regel + Django-6-Fix
       dev_container: missing     # bewusst ausgelassen
     result: "Retrofit: Versionsanzeige, /health/, Make init/check/release/deploy, Release-Pipeline (semantic-release + ghcr + CHANGELOG), Registry vereinheitlicht auf ghcr.io/mabaumga, Deployment-URL ermittelt."

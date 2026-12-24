@@ -1,0 +1,79 @@
+[workspace]
+resolver = "3"
+members = ["domain", "adapter/*", "app", "tests/*"]
+
+[workspace.package]
+# Platzhalter bis zum Umschalten: Die erste Rust-Version ist 2.0.0 (Umschalt-PR mit `feat!:`),
+# vorher gibt es kein Rust-Release (rust/docs/bauplan.md, L2-rust-dod).
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+# Eigene Pakete
+karteikarten-db-memory = { path = "adapter/db-memory" }
+karteikarten-db-sqlite = { path = "adapter/db-sqlite" }
+karteikarten-domain = { path = "domain" }
+karteikarten-umwelt-system = { path = "adapter/umwelt-system" }
+karteikarten-umwelt-test = { path = "adapter/umwelt-test" }
+karteikarten-web = { path = "adapter/web" }
+
+# Chassis per Tag (ADR 0004, chassis/docs/rust-dienste-einbinden.md): alle auf denselben Tag.
+chassis-logs = { git = "https://github.com/mabaumga/chassis", tag = "rust-v0.4.0" }
+chassis-system = { git = "https://github.com/mabaumga/chassis", tag = "rust-v0.4.0" }
+chassis-system-web = { git = "https://github.com/mabaumga/chassis", tag = "rust-v0.4.0" }
+chassis-csrf = { git = "https://github.com/mabaumga/chassis", tag = "rust-v0.4.0" }
+chassis-sitzung = { git = "https://github.com/mabaumga/chassis", tag = "rust-v0.4.0" }
+chassis-web = { git = "https://github.com/mabaumga/chassis", tag = "rust-v0.4.0" }
+chassis-zugang = { git = "https://github.com/mabaumga/chassis", tag = "rust-v0.4.0" }
+
+# Fremde Pakete (einzige Stelle für Versionen; Pakete ergänzen nur zusätzliche Features)
+askama = { version = "0.16", default-features = false, features = ["derive", "std"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio", "form", "matched-path"] }
+caseless = "0.2"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+cucumber = "0.21"
+getrandom = "0.3"
+hmac = "0.12"
+http-body-util = "0.1"
+# Zeitzonen-Regeln (Europe/Berlin) für die echte Umwelt; chrono-tz gilt als nicht gepflegt.
+jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-bundle-always"] }
+serde = { version = "1", default-features = false, features = ["std"] }
+serde_json = "1"
+sha2 = "0.10"
+# SQLite auf dem Django-Schema; Abfragen mit `query!` gegen den Cache adapter/db-sqlite/.sqlx
+# (rust/docs/entscheidungen.md E1).
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite", "chrono", "macros"] }
+tokio = "1.54.2"
+tracing = { version = "0.1", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry", "std", "fmt"] }
+tower = { version = "0.5", default-features = false, features = ["util"] }
+unicode-normalization = "0.1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+
+[profile.dev]
+debug = "line-tables-only"
+
+# Die Kennwortprüfung rechnet viele Runden PBKDF2; ohne Optimierung ihrer Bausteine dauert sie im
+# Entwicklungsbau Sekunden (wie FinanceHub). Optimiert werden nur diese Pakete.
+[profile.dev.package.chassis-zugang]
+opt-level = 3
+
+[profile.dev.package.pbkdf2]
+opt-level = 3
+
+[profile.dev.package.hmac]
+opt-level = 3
+
+[profile.dev.package.sha2]
+opt-level = 3
+
+[profile.dev.package.digest]
+opt-level = 3

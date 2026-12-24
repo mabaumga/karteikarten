@@ -1,0 +1,33 @@
+{% extends "basis.html" %}
+{% block titel %}Modus w&auml;hlen - Karteikarten{% endblock %}
+{% block kopf_titel %}Modus w&auml;hlen{% endblock %}
+{% block kopf_zurueck %}
+<a href="/lernblock/{{ id }}/" class="text-white" aria-label="Zur&uuml;ck">
+    <i class="bi bi-chevron-left fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+<p class="small text-body-secondary">Gilt f&uuml;r alle Bl&ouml;cke, bis du ihn wieder &auml;nderst.</p>
+
+<form method="post">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+
+    {% for m in modi %}
+    <label class="card mb-2 d-block zeiger rahmen-wahl{% if !m.moeglich %} opacity-50{% endif %}{% if m.gewaehlt %} gewaehlt{% endif %}">
+        <span class="card-body d-flex align-items-center gap-3 py-3">
+            <input type="radio" name="modus" value="{{ m.schluessel }}" class="form-check-input mt-0"
+                   {% if m.gewaehlt %}checked{% endif %} {% if !m.moeglich %}disabled{% endif %}>
+            <i class="bi {{ m.symbol }} fs-4 text-body-secondary"></i>
+            <span class="flex-grow-1">
+                <span class="d-block fw-semibold">{{ m.name }}</span>
+                <span class="d-block small text-body-secondary">{{ m.hinweis }}</span>
+            </span>
+        </span>
+    </label>
+    {% endfor %}
+
+    <div class="aktionsleiste">
+        <button type="submit" class="btn btn-primary btn-lg w-100">&Uuml;bernehmen</button>
+    </div>
+</form>
+{% endblock %}

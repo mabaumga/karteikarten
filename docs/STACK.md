@@ -1,78 +1,79 @@
 # Stack, Struktur und Betrieb im Detail
 
 Ergänzt `AGENTS.md`. Deployment-Fakten (Host, Image, Container, Pfade) stehen nur in
-`app-info.yml` → `deployment`.
+`app-info.yml` → `deployment`. Betrieb, Umgebung, Umschalten und Rückweg: `rust/docs/betrieb.md`.
 
 ## Struktur
 
 ```
-src/
-  config/                  # Django-Projektpaket (Settings, URLs, WSGI, Context-Processor)
-  karteikarten/            # die einzige App
-    models.py                # Datenmodell — hier anfangen
-    views.py · urls.py       # UI/Routing; api/… nur für das eigene Frontend (Antworten, PWA-Sync)
-    services/                # Antwortprüfung, Statistik, JSON-Import/-Export, Import-Scheduler
-    management/commands/     # import_json, import_csv
-    middleware.py            # Auto-Import-Middleware
-    health.py · checks.py    # /health/
-    templates/karteikarten/  # UI inkl. manifest.json + sw.js (PWA)
+rust/                      # der Dienst (seit 2.0.0), Cargo-Workspace
+  domain/                    # Regeln, Ports, Anwendungsfälle (fassade.rs) — hier anfangen
+  adapter/db-sqlite/         # SQLite auf dem Django-Schema (schema/django.sql), rs_-Tabellen
+  adapter/db-memory/         # Speicher-Adapter, nur Feature demo (Tests, make run)
+  adapter/web/               # axum, Askama, Bootstrap lokal, PWA, CSP, /system
+  adapter/umwelt-*/          # Uhr, Zeitzone, Zufall (echt bzw. fest für Tests)
+  app/                       # Konfiguration aus der Umgebung, Verdrahtung, `karteikarten --health`
+  tests/szenarien/           # Domänen-Szenarien (features/domaene) und Vertragstests der Ports
+  scripts/                   # docker-bau, image_rauchtest, release, szenarien, arch, Stempel
+  docs/                      # Bauplan, Stand, Entscheidungen, Widersprüche, Betrieb, Messwerte
+features/                  # domaene/ (gegen Rust in cargo) und http/ (HTTP-Szenarien)
+tests/bdd/http/            # pytest-bdd-Schritte der HTTP-Szenarien, laufen gegen Rust
+tests/js/                  # node --test für die PWA-Skripte (Rust-Test pwa_js)
 docs/                      # Fachliche Beschreibung, KI-Import, JSON-Schema unter input/json/schema/
-scripts/                   # Seed-Skripte
-tests/                     # pytest
+Dockerfile, .dockerignore  # Image der Rust-Fassung, Kontext Wurzel
+scripts/image_rauchtest.sh # Einstieg für deploy-lokal.sh
+src/, manage.py, tests/test_*.py, scripts/seed_*.py
+                           # Archiv: Django-Fassung bis Ende des Rückwegs, nicht gebaut, nicht im Gate
 ```
 
-Kern-Entitäten: Schulfach, Jahrgangsstufe, Lehrwerk/LehrwerkUnit, Lernblock, Karteikarte,
-Test, ImportLog, Lernergebnis, Tages-/Globale-/BenutzerStatistik, BenutzerLernblock,
-BenutzerKarteStatus.
+Kern-Entitäten (Schema der Django-Fassung, unverändert): Schulfach, Jahrgangsstufe,
+Lehrwerk/LehrwerkUnit, Lernblock, Karteikarte, Test, ImportLog, Lernergebnis,
+Tages-/Globale-/BenutzerStatistik, BenutzerLernblock, BenutzerKarteStatus.
 
 ## Make-Targets
 
 | Befehl | Zweck |
 |---|---|
-| `make setup` | venv mit `python3.15` + Abhängigkeiten inkl. Dev-Werkzeuge |
-| `make run` | Dev-Server, Port 8000 |
-| `make migrate` | Migrationen erstellen + ausführen |
-| `make init` | idempotent: `migrate --noinput` + `collectstatic` (auch im Docker-Entrypoint) |
-| `make seed` | Beispieldaten laden |
-| `make dod` (= `make check`) | Gate: Python-Version, Django-Check, ruff lint + format, pyright, Migrations-Check, pytest |
-| `make release-dry-run` | nächste Version ausgeben, ändert nichts |
-| `make release` | lokal: Version, CHANGELOG, Commit, Tag, Push — kein Image, kein Deploy |
+| `make setup` | venv (`python3.15`, Szenarien, ruff, pre-commit) und gepinnte Rust-Werkzeuge |
+| `make run` | Entwicklungsserver mit Speicher-Adapter (Feature `demo`) |
+| `make test` | Rust-Tests ohne Datenbank |
+| `make dod` (= `make check`) | Gate: ruff, `rust-dod` (fmt, clippy, Tests, arch, deny, machete) |
+| `make szenarien` | voller Lauf: ignorierte Tests, HTTP-Szenarien gegen Rust, UI-Wächter; schreibt den Stempel |
+| `make docker-build` | Image bauen (`rust/scripts/docker-bau.sh`), letzte Zeile = Etikett |
+| `make image-rauchtest IMAGE=…` | Rauchtest gegen das gebaute Image |
+| `make release-dry-run` | nächste Version (git-cliff), ändert nichts |
+| `make release` | lokal: Version in `rust/Cargo.toml`, CHANGELOG, Commit, Tag, Push — kein Image, kein Deploy |
 | `make deploy` | Hinweis auf den Weg live: `infrastruktur/scripts/ship.sh ~/git/karteikarten` |
-| `make docker-build` / `docker-run` | Image lokal bauen / starten |
+| `make django-dod` | Archiv: altes Python-Gate, nur für einen Fix am Rückweg |
 
-Das Gate läuft als pre-push-Hook (`.pre-commit-config.yaml`); beim Commit nur schnelle
-Autofixes und gitleaks. Release und Deploy laufen lokal (Actions ist aus): `ship.sh` ruft
-`make release-dry-run` und `make release` in einem frischen Klon von `origin/main` und rollt
-dann über `deploy-lokal.sh` nach Unraid aus (Image lokal gebaut, per ssh geladen).
-`release-local` / `release-dry-run-local` sind nur noch Aliase.
-
-`make python-check`: Das Gate läuft nur mit der Python-Version des Images (`PYTHON_VERSION` im
-Makefile). Fehlt `python3.15`: `uv python install 3.15`. Ein venv mit anderer Version vor
-`make setup` entfernen.
+Das Gate läuft als pre-push-Hook (`.pre-commit-config.yaml`); beim Commit `rust-schnell`,
+Autofixes und gitleaks, beim Push `make dod` und der Stempel von `make szenarien`. Release und
+Deploy laufen lokal (Actions ist aus): `ship.sh` ruft `make release-dry-run` und `make release`
+in einem frischen Klon von `origin/main` und rollt dann über `deploy-lokal.sh` nach Unraid aus
+(Image lokal gebaut, Rauchtest, per ssh geladen). `release-local` / `release-dry-run-local` sind
+nur noch Aliase.
 
 ## Tests
 
-pytest unter `tests/`. Fachlogik (Antwortprüfung, Statistik) hat eigene Tests, die Seiten einen
-Rauchtest (`tests/test_seiten.py`). Das Offline-JavaScript (`js/sync.js`) prüft `node --test`
-unter `tests/js/`; `tests/test_sync_js.py` ruft es im Gate auf, deshalb braucht `make dod` Node.js
-(>= 20).
+- Domäne: cucumber über `features/domaene/` und Unit-Tests, Vertragsfälle je Port gegen Speicher
+  und SQLite (`rust/tests/szenarien/`).
+- HTTP: `features/http/` mit den Schritten unter `tests/bdd/http/`, gegen das Rust-Programm
+  (`rust/scripts/http-szenarien.sh`, Saat `rust/tests/szenarien/http/saat_rust.py`); Szenarien
+  mit `@nur_django` laufen nicht.
+- PWA-JavaScript: `node --test` unter `tests/js/` (Rust-Test `pwa_js`), braucht Node.js (>= 20).
 
 ## Version und Health
 
-- Version: Single Source `src/karteikarten/__version__`, angezeigt über
-  `config.context_processors.version_context` im Footer. Bumpt python-semantic-release
-  (`pyproject.toml` → `[tool.semantic_release]`), nie von Hand.
-- `GET /health/`: JSON-Contract ohne Auth, prüft Datenbank + Speicher
-  (`src/karteikarten/health.py`, `checks.py`).
+- Version: eine Quelle, `[workspace.package] version` in `rust/Cargo.toml`, gesetzt von
+  `make release`, nie von Hand; sichtbar in `/health/`, im Fuß und unter `/system`.
+- `GET /health/`: JSON-Contract ohne Auth, prüft Datenbank + Speicher; Docker-`HEALTHCHECK`
+  über `karteikarten --health`.
 
-## Daten-Import
+## Lerninhalte einspielen
 
-- **JSON (bevorzugt):** `python manage.py import_json <datei.json>` — Schema
+- **JSON:** Verwaltung → „Lerninhalte hochladen“ (`/lerninhalte/hochladen/`, nur Mitarbeiter):
+  Vorschau, Bestätigung, Ergebnis; Abgleich per Begriff, der Lernstand bleibt (KK-40). Schema
   `docs/input/json/schema/lerninhalt_schema.json`, Beispiele daneben, Struktur
-  `meta → inhalt → units → bloecke → karten`. Inhalte per KI erzeugen:
-  `docs/KI_IMPORT_ANLEITUNG.md`.
-- **CSV:** `python manage.py import_csv <datei.csv> --block "Name"` — Spalten
-  `vorne;hinten;beispiel;tags`.
-- **Auto-Import:** Dateien in `data/import` (`KARTEIKARTEN_IMPORT_DIR`, im Container
-  `/app/data/import`) werden periodisch eingelesen (`KARTEIKARTEN_IMPORT_INTERVAL`, Default
-  60 s) und nach `data/archive` (`KARTEIKARTEN_ARCHIVE_DIR`) verschoben.
+  `meta → inhalt → units → bloecke → karten`. Inhalte per KI erzeugen: `docs/KI_IMPORT_ANLEITUNG.md`.
+- **CSV:** in der Verwaltung beim Lernblock (Spalten `vorne;hinten;beispiel;tags`).
+- Kein Import-Ordner und kein Auto-Import mehr (KK-18).

@@ -1,0 +1,29 @@
+[package]
+name = "karteikarten-szenarien"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Domänen-Szenarien aus features/domaene/ und Vertragstests der Ports gegen Speicher- und SQLite-Adapter. Kein Ziel von app."
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+karteikarten-domain = { workspace = true }
+karteikarten-db-memory = { workspace = true }
+karteikarten-db-sqlite = { workspace = true }
+karteikarten-umwelt-test = { workspace = true }
+chrono = { workspace = true }
+cucumber = { workspace = true }
+serde_json = { workspace = true }
+sqlx = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[[test]]
+name = "domaene"
+path = "domaene.rs"
+harness = false
+
+[[test]]
+name = "vertraege"
+path = "vertraege.rs"

@@ -1,0 +1,43 @@
+# cargo deny: Lizenzen, bekannte Sicherheitslücken, erlaubte Quellen (L2-rust-hex „Gate“).
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+# chrono gilt als nicht mehr gepflegt (kein Sicherheitsfehler), Stand wie SwimManager. Der Ersatz
+# (jiff oder time) wäre eine eigene Etappe der Flotte; bis dahin bewusst zugelassen.
+ignore = [
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, Ablösung ist eine eigene Etappe der Flotte" },
+]
+
+[licenses]
+version = 2
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "Unicode-3.0",
+    "Zlib",
+    "ISC",
+    "0BSD",
+    "CDLA-Permissive-2.0",
+]
+
+# Eigene Pakete sind nicht veröffentlicht (publish = false) und brauchen keine Lizenzangabe.
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+# Chassis-Crates per Tag rust-v0.1.0 (ADR 0004, chassis/docs/rust-dienste-einbinden.md); gebraucht
+# ab Welle 3 (Anmeldung, CSRF, Sitzung).
+allow-git = ["https://github.com/mabaumga/chassis"]

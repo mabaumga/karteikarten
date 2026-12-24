@@ -1,0 +1,76 @@
+{% extends "basis.html" %}
+{% block titel %}Lernblock {{ aktion }} - Karteikarten{% endblock %}
+{% block kopf_titel %}Lernblock{% endblock %}
+{% block kopf_zurueck %}
+<a href="/" class="text-white" aria-label="Zur&uuml;ck">
+    <i class="bi bi-chevron-left fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+<h1 class="h4 mb-4">Lernblock {{ aktion }}</h1>
+
+<form method="post">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="mb-3">
+                <label for="name" class="form-label">Name *</label>
+                <input type="text" class="form-control" id="name" name="name"
+                       value="{{ name }}" required
+                       placeholder="z.B. Deutsch - Fremdw&ouml;rter">
+            </div>
+
+            <div class="mb-3">
+                <label for="beschreibung" class="form-label">Beschreibung</label>
+                <textarea class="form-control" id="beschreibung" name="beschreibung"
+                          rows="2" placeholder="Optionale Beschreibung">{{ beschreibung }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="lehrwerk_unit" class="form-label">Kapitel</label>
+                <select class="form-select" id="lehrwerk_unit" name="lehrwerk_unit">
+                    <option value="">Ohne Buch</option>
+                    {% for (buch, kapitel) in buecher %}
+                    <optgroup label="{{ buch.lehrwerk.anzeige() }}">
+                        {% for k in kapitel %}
+                        <option value="{{ k.einheit.id }}" {% if einheit == k.einheit.id.to_string() %}selected{% endif %}>{{ k.einheit.name }}</option>
+                        {% endfor %}
+                    </optgroup>
+                    {% endfor %}
+                </select>
+                <div class="form-text">
+                    Ordnet den Block in ein Buch ein &mdash; das gliedert Auswahl und Fortschritt.
+                    <a href="/buecher/">B&uuml;cher verwalten</a>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="lehrbuch" class="form-label">Lehrbuch als Freitext <span class="text-body-secondary">(optional)</span></label>
+                <input type="text" class="form-control" id="lehrbuch" name="lehrbuch"
+                       value="{{ lehrbuch }}"
+                       placeholder="z.B. Deutschbuch 7, Cornelsen">
+                <div class="form-text">Nur f&uuml;r Bl&ouml;cke ohne Buch; sonst reicht das Kapitel oben.</div>
+            </div>
+
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="bidirektional"
+                       name="bidirektional" {% if bidirektional %}checked{% endif %}>
+                <label class="form-check-label" for="bidirektional">
+                    <i class="bi bi-arrow-left-right me-1"></i>
+                    Beide Richtungen (auch r&uuml;ckw&auml;rts abfragen)
+                </label>
+                <div class="form-text">
+                    Aktiviere diese Option, um auch von Definition zu Begriff zu lernen.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-grid gap-2">
+        <button type="submit" class="btn btn-primary btn-lg">
+            <i class="bi bi-check-lg me-1"></i>Speichern
+        </button>
+    </div>
+</form>
+{% endblock %}

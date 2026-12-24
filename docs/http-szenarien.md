@@ -19,10 +19,18 @@ steht als `@befund`-Szenario (Soll, erwarteter Fehlschlag) mit Ticket, bis er be
 
 ## Ausführen
 
+Seit 2.0.0 (Rust-Dienst) laufen die Szenarien gegen das Rust-Programm:
+
 ```bash
-make szenarien                    # eigene Instanz, Wegwerf-SQLite; läuft auch in make dod
-make szenarien ARGS="-k kombiniert"
+make szenarien                                        # voller Lauf, schreibt den Stempel
+rust/scripts/http-szenarien.sh test_kombiniert.py     # einzelne Dateien
+rust/scripts/http-szenarien.sh 'test_lernen.py:antwort'
 ```
+
+`rust/scripts/http-szenarien.sh` baut das Programm, legt eine Wegwerf-SQLite aus dem Schema-Abzug
+an und setzt `KK_BASIS_URL`, `KK_DATENBANK_URL` und die Saat `saat_rust:RustTestdaten`; Szenarien
+mit `@nur_django` laufen dort nicht. Der folgende Absatz beschreibt den Lauf ohne `KK_BASIS_URL`
+gegen die Archiv-Fassung (Django), der nur noch über `make django-dod` läuft.
 
 Die Anwendung läuft wie im Betrieb unter gunicorn mit `DEBUG=False` und gesammelter Statik
 (Manifest-Speicher). Datenbank, Import-, Archiv- und Sicherungsordner liegen in einem

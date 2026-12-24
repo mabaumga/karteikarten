@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE karteikarten_tagesstatistik\n             SET gelernt = gelernt + 1, richtig = richtig + ?, falsch = falsch + ?\n             WHERE benutzer_id = ? AND lernblock_id = ? AND datum = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "88a01a2b025db9876dc1da79cff191cfb74715a729bec2bb08198df33236f162"
+}

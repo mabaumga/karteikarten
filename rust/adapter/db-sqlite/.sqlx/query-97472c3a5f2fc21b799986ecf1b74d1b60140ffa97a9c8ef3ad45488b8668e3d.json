@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO karteikarten_karteikarte\n               (lernblock_id, begriff, definition, beispiele, beispiel_json, zusatz_label,\n                zusatz_wert, zusatz_json, tags, seite, fach, naechste_wiederholung, erstellt_am,\n                aktualisiert_am)\n               VALUES (?, ?, ?, ?, '{}', ?, ?, '{}', '[]', '', 1, ?, ?, ?) RETURNING id AS \"id!\"",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 9
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "97472c3a5f2fc21b799986ecf1b74d1b60140ffa97a9c8ef3ad45488b8668e3d"
+}

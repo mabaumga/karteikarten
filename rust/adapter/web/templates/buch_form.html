@@ -1,0 +1,75 @@
+{% extends "basis.html" %}
+{% block titel %}Buch {{ aktion }} - Karteikarten{% endblock %}
+{% block kopf_titel %}Buch {{ aktion }}{% endblock %}
+{% block kopf_zurueck %}
+<a href="{% if let Some(id) = id %}/buecher/{{ id }}/{% else %}/buecher/{% endif %}"
+   class="text-white" aria-label="Zur&uuml;ck">
+    <i class="bi bi-chevron-left fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+{% if !r.meldungen.is_empty() %}
+<div class="mb-3">
+    {% for m in r.meldungen %}
+    <div class="alert alert-{{ m.stufe }}">{{ m.text }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<form method="post">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+    <div class="card mb-3">
+        <div class="card-body d-flex flex-column gap-3">
+            <div>
+                <label for="name" class="form-label">Name</label>
+                <input type="text" class="form-control" id="name" name="name" required
+                       value="{{ d.name }}" placeholder="z. B. &Agrave; plus ! Nouvelle &eacute;dition">
+            </div>
+            <div>
+                <label for="band" class="form-label">Band <span class="text-body-secondary">(optional)</span></label>
+                <input type="text" class="form-control" id="band" name="band"
+                       value="{{ d.band }}" placeholder="z. B. 4">
+                <div class="form-text">Name und Band zusammen m&uuml;ssen eindeutig sein.</div>
+            </div>
+            <div>
+                <label for="schulfach" class="form-label">Schulfach</label>
+                <select class="form-select" id="schulfach" name="schulfach">
+                    <option value="">&mdash;</option>
+                    {% for f in schulfaecher %}
+                    <option value="{{ f.id }}" {% if d.schulfach == f.id.to_string() %}selected{% endif %}>{{ f.name }}</option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">Bestimmt, unter welchem Fach der Fortschritt zusammengez&auml;hlt wird.</div>
+            </div>
+            <div>
+                <label for="jahrgangsstufe" class="form-label">Jahrgangsstufe</label>
+                <select class="form-select" id="jahrgangsstufe" name="jahrgangsstufe">
+                    <option value="">&mdash;</option>
+                    {% for s in jahrgangsstufen %}
+                    <option value="{{ s.id }}" {% if d.jahrgangsstufe == s.id.to_string() %}selected{% endif %}>{{ s.anzeige() }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="verlag" class="form-label">Verlag <span class="text-body-secondary">(optional)</span></label>
+                <input type="text" class="form-control" id="verlag" name="verlag"
+                       value="{{ d.verlag }}">
+            </div>
+        </div>
+    </div>
+
+    <div class="aktionsleiste">
+        <button type="submit" class="btn btn-primary btn-lg w-100">{{ aktion }}</button>
+    </div>
+</form>
+
+{% if let Some(id) = id %}
+<form method="post" action="/buecher/{{ id }}/loeschen/" class="mt-3"
+      data-bestaetigen="Buch wirklich löschen?">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+    <button type="submit" class="btn btn-outline-danger w-100">
+        <i class="bi bi-trash me-1"></i>Buch l&ouml;schen
+    </button>
+</form>
+{% endif %}
+{% endblock %}

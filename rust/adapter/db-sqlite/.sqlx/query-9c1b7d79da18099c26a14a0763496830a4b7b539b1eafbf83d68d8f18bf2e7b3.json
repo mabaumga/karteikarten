@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO karteikarten_karteikarte\n                         (lernblock_id, begriff, definition, beispiele, beispiel_json, zusatz_label,\n                          zusatz_wert, zusatz_json, tags, seite, fach, naechste_wiederholung,\n                          erstellt_am, aktualisiert_am)\n                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 13
+    },
+    "nullable": []
+  },
+  "hash": "9c1b7d79da18099c26a14a0763496830a4b7b539b1eafbf83d68d8f18bf2e7b3"
+}

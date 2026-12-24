@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO karteikarten_lernergebnis (modus, richtig, zeitstempel, karte_id, benutzer_id)\n             VALUES (?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "bda04d819b2ce78ad1ff07f7aff79e774235aae41b084ff9aeac56761926b33c"
+}

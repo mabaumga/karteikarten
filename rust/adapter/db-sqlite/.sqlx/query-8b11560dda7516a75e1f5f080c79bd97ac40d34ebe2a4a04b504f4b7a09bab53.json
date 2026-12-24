@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT karte_id, modus, richtig, zeitstempel FROM karteikarten_lernergebnis\n             WHERE benutzer_id = ? AND karte_id IN (SELECT value FROM json_each(?))\n             ORDER BY zeitstempel, id",
+  "describe": {
+    "columns": [
+      {
+        "name": "karte_id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernergebnis",
+            "name": "karte_id"
+          }
+        }
+      },
+      {
+        "name": "modus",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernergebnis",
+            "name": "modus"
+          }
+        }
+      },
+      {
+        "name": "richtig",
+        "ordinal": 2,
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernergebnis",
+            "name": "richtig"
+          }
+        }
+      },
+      {
+        "name": "zeitstempel",
+        "ordinal": 3,
+        "type_info": "Datetime",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernergebnis",
+            "name": "zeitstempel"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "8b11560dda7516a75e1f5f080c79bd97ac40d34ebe2a4a04b504f4b7a09bab53"
+}

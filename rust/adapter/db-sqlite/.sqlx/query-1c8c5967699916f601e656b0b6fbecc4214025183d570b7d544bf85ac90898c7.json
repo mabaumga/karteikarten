@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO karteikarten_benutzerkartestatus\n                (fach, naechste_wiederholung, benutzer_id, karte_id)\n             SELECT 1, ?1, ?2, j.value FROM json_each(?3) j\n             WHERE NOT EXISTS (SELECT 1 FROM karteikarten_benutzerkartestatus s\n                               WHERE s.benutzer_id = ?2 AND s.karte_id = j.value)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "1c8c5967699916f601e656b0b6fbecc4214025183d570b7d544bf85ac90898c7"
+}

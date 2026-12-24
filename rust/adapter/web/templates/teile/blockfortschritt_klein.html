@@ -1,0 +1,19 @@
+{#
+Wie weit der Block insgesamt ist, waehrend man ihn uebt (_blockfortschritt_klein.html). Bewusst
+leise: ein Wert am Rand, der Zuversicht gibt, ohne von der Karte abzulenken.
+Erwartet: a.bf
+#}
+{% if a.bf.anzahl > 0 %}
+<div class="mx-auto mt-3 schmal-320">
+    <div class="d-flex justify-content-between small text-body-secondary mb-1">
+        <span class="text-truncate">{{ a.bf.name }}</span>
+        <span class="flex-shrink-0 ms-2">{{ a.bf.sitzt }} von {{ a.bf.anzahl }} sitzen</span>
+    </div>
+    <div class="progress hoehe-4px"
+         role="progressbar" aria-label="Fortschritt in diesem Lernblock"
+         aria-valuenow="{{ a.bf.sitzt }}" aria-valuemin="0"
+         aria-valuemax="{{ a.bf.anzahl }}">
+        <div class="progress-bar bg-success breite-{{ a.bf.prozent }}"></div>
+    </div>
+</div>
+{% endif %}

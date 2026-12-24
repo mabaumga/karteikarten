@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO rs_sitzung (token_hash, benutzer_id, ablauf) VALUES (?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "9d647662da317ab7d7d7611218b0d5bc0dc66b0141ca101b1f930f3b52dde0c0"
+}

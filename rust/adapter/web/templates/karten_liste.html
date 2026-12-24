@@ -1,0 +1,84 @@
+{% extends "basis.html" %}
+{% block titel %}Karten - {{ block_name }}{% endblock %}
+{% block kopf_titel %}Karten{% endblock %}
+{% block kopf_zurueck %}
+<a href="/lernblock/{{ block_id }}/" class="text-white" aria-label="Zur&uuml;ck">
+    <i class="bi bi-chevron-left fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 mb-0">{{ block_name }}</h1>
+    <a href="/lernblock/{{ block_id }}/karten/neu/" class="btn btn-primary btn-sm" aria-label="Neue Karte">
+        <i class="bi bi-plus-lg"></i>
+    </a>
+</div>
+
+<!-- Search -->
+<form method="get" class="mb-4">
+    <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" class="form-control" name="suche" aria-label="Suchen"
+               value="{{ suche }}" placeholder="Suchen...">
+        {% if !suche.is_empty() %}
+        <a href="/lernblock/{{ block_id }}/karten/" class="btn btn-outline-secondary" aria-label="Suche aufheben">
+            <i class="bi bi-x-lg"></i>
+        </a>
+        {% endif %}
+    </div>
+</form>
+
+<!-- Cards List -->
+{% for z in karten %}
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <div class="flex-grow-1">
+                <h2 class="h6 card-title mb-1">{{ z.begriff }}</h2>
+                <p class="card-text text-muted small mb-0">{{ z.definition }}</p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-{% if z.stufe == 5 %}success{% elif z.stufe >= 3 %}info{% else %}secondary{% endif %}">
+                    Stufe {{ z.stufe }}
+                </span>
+                <div class="dropdown">
+                    <button class="btn btn-link text-muted p-0" data-bs-toggle="dropdown" aria-label="Aktionen">
+                        <i class="bi bi-three-dots-vertical"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/karte/{{ z.id }}/bearbeiten/">
+                            <i class="bi bi-pencil me-2"></i>Bearbeiten
+                        </a></li>
+                        <li>
+                            <form method="post" action="/karte/{{ z.id }}/loeschen/"
+                                  data-bestaetigen="Karte wirklich löschen?">
+                                <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="bi bi-trash me-2"></i>L&ouml;schen
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-card-text display-1 text-muted"></i>
+    <p class="text-muted mt-3">
+        {% if !suche.is_empty() %}
+        Keine Karten gefunden f&uuml;r "{{ suche }}"
+        {% else %}
+        Noch keine Karten vorhanden.
+        {% endif %}
+    </p>
+    {% if suche.is_empty() %}
+    <a href="/lernblock/{{ block_id }}/karten/neu/" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Erste Karte erstellen
+    </a>
+    {% endif %}
+</div>
+{% endfor %}
+{% endblock %}
