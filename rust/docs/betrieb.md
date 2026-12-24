@@ -1,8 +1,9 @@
 # Betrieb der Rust-Fassung
 
 Stand 24.12.2026 (W6, KK-37, KK-41). **Vorbereitet, nicht ausgeführt:** Es gibt kein Rust-Release,
-keinen Tag, kein gepushtes Image und keine Änderung auf Unraid oder im infrastruktur-Repo. Den
-Termin legt Marc fest (KK-37). Vorbild: SwimManager `rust/docs/betrieb.md`, FinanceHub
+keinen Tag, kein gepushtes Image und keine Änderung auf Unraid. Der Umschalt-PR liegt als Entwurf
+gegen `main` (Zweig `feat/rust-umschalten`), `deploy-lokal.sh` ist für Rust vorbereitet (INFRA-515).
+Den Termin legt Marc fest (KK-37). Vorbild: SwimManager `rust/docs/betrieb.md`, FinanceHub
 `rust/docs/release-weg.md`.
 
 ## Umgebung
@@ -57,7 +58,7 @@ Nr. 30). Die Uptime-Kuma-Monitore lesen nur `status`.
 
 | Was | Wert |
 |---|---|
-| Dockerfile | `rust/Dockerfile`, Kontext **Wurzel** des Repos (`rust/Dockerfile.dockerignore`: nur `rust/` und `CHANGELOG.md`) |
+| Dockerfile | `Dockerfile` an der Wurzel (bis zum Umschalt-PR `rust/Dockerfile`), Kontext **Wurzel** des Repos (`.dockerignore`: nur `rust/` und `CHANGELOG.md`) |
 | Bau | `rust/scripts/docker-bau.sh` (Toolchain aus `rust-toolchain.toml`, cargo-chef aus `werkzeuge.env`, Chassis-Token aus `gh auth token` als BuildKit-Secret `gh_token`) |
 | Etikett vor dem Umschalten | `ghcr.io/mabaumga/karteikarten:rust-<version>-probe`: fällt mit keinem Django-Etikett zusammen und wird **nie gepusht** |
 | Nutzer | 10001, nicht root; `HEALTHCHECK` über `karteikarten --health` |
@@ -75,13 +76,21 @@ Nr. 30). Die Uptime-Kuma-Monitore lesen nur `status`.
 | Sperre | – | `release.sh` bricht ab (Exit 2), solange `pyproject.toml` `[tool.semantic_release]` enthält. Zwei Werkzeuge an einer Reihe würden Versionen doppelt vergeben |
 | `CHANGELOG.md` | semantic-release | git-cliff setzt den neuen Abschnitt vor den Bestand; der Changelog ist ins Binary eingebettet (Systemseite) |
 
-### Was am Umschalt-PR zu tun ist (außerhalb `rust/`, deshalb noch nicht gemacht)
+### Was am Umschalt-PR zu tun ist (außerhalb `rust/`)
+
+Umgesetzt im Entwurfs-PR `feat/rust-umschalten` (24.12.2026), Punkte 1 bis 7. Dazu: `entrypoint.sh`,
+`requirements-release.txt` und `.github/workflows/release.yml` (semantic-release) entfernt,
+Dependabot um `cargo` ergänzt, pre-commit lässt Bootstrap und Icons unverändert, Doku (`AGENTS.md`,
+`docs/STACK.md`, `docs/KI_IMPORT_ANLEITUNG.md`). Die Django-Fassung (`src/`, `manage.py`,
+`tests/test_*.py`) bleibt als Archiv bis zum Ende des Rückwegs: Der Schema-Wächter
+(`adapter/db-sqlite/tests/schema_waechter.rs`) liest ihre Migrationen, `pwa_js` ihre JS-Dateien,
+und `uebernahme_probe.py` startet sie. Entfernen ist ein eigenes Ticket nach dem Umschalten.
 
 1. `pyproject.toml`: `[tool.semantic_release]` entfernen (bzw. die Python-Fassung ganz). Damit fällt
    die Sperre in `release.sh`.
 2. Wurzel-`Makefile`: `release` → `rust/scripts/release.sh`, `release-dry-run` →
-   `rust/scripts/release.sh --dry-run`. Dazu `rust-docker-build` → `rust/scripts/docker-bau.sh`
-   und `rust-image-rauchtest`. `ship.sh` verlangt beide Release-Ziele.
+   `rust/scripts/release.sh --dry-run`. Dazu `docker-build` → `rust/scripts/docker-bau.sh`
+   und `image-rauchtest`. `ship.sh` verlangt beide Release-Ziele.
 3. Image an die Wurzel: `Dockerfile` an der Wurzel durch `rust/Dockerfile` ersetzen (der Kontext ist
    schon die Wurzel) und `rust/Dockerfile.dockerignore` als `.dockerignore` übernehmen. Sonst baut
    `deploy-lokal.sh` weiter das Django-Image.
@@ -93,10 +102,10 @@ Nr. 30). Die Uptime-Kuma-Monitore lesen nur `status`.
 6. `docker-compose.yml` (Beispiel im Repo) auf die Variablen oben umstellen.
 7. Titel des Squash-Commits `feat!: Karteikarten läuft als Rust-Dienst` → `ship.sh` erzeugt `v2.0.0`.
 
-### Was `ship.sh` / `deploy-lokal.sh` für Rust brauchen (INFRA-515, nur Text)
+### Was `ship.sh` / `deploy-lokal.sh` für Rust brauchen (INFRA-515)
 
-Gelesen auf dem heutigen Stand von `infrastruktur/scripts/`. Ohne diese Punkte scheitert der erste
-Rust-Deploy:
+A bis C und E sind im infrastruktur-Repo umgesetzt (INFRA-515, 24.12.2026); D bleibt offen, weil
+der Umschalt-PR das Dockerfile an die Wurzel legt. Ohne diese Punkte scheiterte der erste Rust-Deploy:
 
 - **A. Token für privates Cargo-Git.** `deploy-lokal.sh` reicht `--secret id=gh_token` nur weiter,
   wenn `requirements*.txt` oder `pyproject.toml` `git+https://github.com` enthält. Für Rust muss
@@ -110,6 +119,9 @@ Rust-Deploy:
   A), sonst fehlt die Prüfung beim Rust-Dienst.
 - **D. Optional:** `deployment.dockerfile` / `deployment.build_context` in `app-info.yml`
   auswerten. Dann kann `rust/Dockerfile` bleiben, wo es ist (statt Punkt 3 oben).
+- **E. Werkzeug-Argumente.** Das Dockerfile hat `RUST_TOOLCHAIN` und `CARGO_CHEF_VERSION` bewusst
+  ohne Vorgabe. `deploy-lokal.sh` liest sie aus `rust-toolchain.toml` bzw. `werkzeuge.env` (an der
+  Wurzel oder unter `rust/`), sonst bricht schon `FROM rust:-slim-bookworm` ab.
 
 ## Umschalt-Checkliste (Django → Rust)
 
@@ -122,9 +134,11 @@ Rust-Deploy:
   `--kopie` (die Saat-Namen fehlen in echten Daten; zu bauen, sobald die Kopie da ist).
 - [ ] PWA-Probe an einem echten Gerät (installierte PWA gegen Django, offline antworten, umschalten,
   online gehen; `uebernahme-probe.md` Schritt 5).
-- [ ] INFRA-515: Punkte A bis C oben im infrastruktur-Repo.
-- [ ] Umschalt-PR vorbereitet (Liste „Was am Umschalt-PR zu tun ist“), Gate grün, `feat/rust`
-  nach `main` (Marc und Claude gemeinsam).
+- [x] INFRA-515: Punkte A bis C (und E) im infrastruktur-Repo.
+- [x] Umschalt-PR vorbereitet (Entwurf, Zweig `feat/rust-umschalten`), Gate, Image-Bau und
+  Rauchtest grün.
+- [ ] Umschalt-PR nach `main` (Marc und Claude gemeinsam, Squash-Titel mit `feat!:`); vorher
+  `feat/rust` (etwa `chassis-logs`) in den Zweig nachziehen und das Gate wiederholen.
 - [ ] `.env` des Compose-Projekts `Karteikarten` auf Unraid: `KK_DATENBANK_URL`, `KK_GEHEIMNIS`
   (neu erzeugt), `KK_HINTER_PROXY=ja`, `KK_LOGDATEI` und `KK_SICHERUNG` wie oben.
 - [ ] Termin mit Marc. Alle Konten melden sich danach einmal neu an (eigene Sitzungen
@@ -141,7 +155,9 @@ Rust-Deploy:
    der Compose-Datei). Ohne diesen Schritt startet Rust, kann aber nicht schreiben. Der
    `HEALTHCHECK` bleibt dabei grün, weil er nur liest. Django als root liest und schreibt danach
    weiter (Rückweg).
-4. Compose auf das Rust-Image und die Variablen oben umstellen, `ship.sh ~/git/karteikarten`
+4. Compose auf die Variablen oben umstellen (`KK_DATENBANK_URL`, `KK_GEHEIMNIS`, `KK_HINTER_PROXY`;
+   `command:`/`entrypoint:` und die Volumes `import`/`archive` aus dem Dienst nehmen), dann
+   `ship.sh ~/git/karteikarten`
    (Release `v2.0.0`, Bau, Rauchtest, Laden, `up -d`, `/health/.version` = `2.0.0`).
 5. Prüfen: `/health/` von außen 200. Anmelden als Mitarbeiter: `/system` zeigt Version `2.0.0`,
    die Datenbank ist „healthy“, und unter `/system/logs` steht die Startzeile. Eine Lernende meldet

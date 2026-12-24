@@ -16,8 +16,13 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
+      # Fremddateien unverändert lassen: Bootstrap und Icons liegen byteweise wie im npm-Paket
+      # (Prüfsummen gegen die Registry, rust/docs/stand.md W4/W5); ein Autofix daran bräche die
+      # SRI-Prüfsummen und den Vergleich.
       - id: trailing-whitespace
+        exclude: &fremd ^rust/adapter/web/static/(bootstrap|bootstrap-icons)/
       - id: end-of-file-fixer
+        exclude: *fremd
       - id: check-yaml
       - id: check-added-large-files
       - id: check-merge-conflict
@@ -60,9 +65,9 @@ repos:
         types_or: [python, pyi]
         require_serial: true
 
-  # Rust-Fassung (KK-25, L2-rust-dod): beim Commit die schnelle Stufe (fmt, clippy), beim Push das
-  # Gate `make dod` (ruft rust-dod mit) und die Prüfung, ob `make rust-szenarien` für diesen Stand
-  # gelaufen ist (Stempel, nur bei Änderung an rust/, features/ oder tests/bdd/).
+  # Rust-Dienst (L2-rust-dod): beim Commit die schnelle Stufe (fmt, clippy), beim Push das Gate
+  # `make dod` (ruff, rust-dod) und die Prüfung, ob `make szenarien` für diesen Stand gelaufen ist
+  # (Stempel, nur bei Änderung an rust/, features/ oder tests/bdd/).
   - repo: local
     hooks:
       - id: rust-schnell

@@ -1,57 +1,8 @@
-# Git
-.git
-.gitignore
-
-# Python
-__pycache__
-*.pyc
-*.pyo
-*.pyd
-.Python
-venv
-.venv
-# Release-Werkzeug: ship.sh baut es im frischen Klon, aus dem auch das Image entsteht.
-.venv-release
-*.egg-info
-
-# IDE
-.idea
-.vscode
-*.swp
-*.swo
-
-# Test/Dev
-.coverage
-htmlcov
-.pytest_cache
-.tox
-
-# Docs - exclude images but keep JSON
-docs/input/**/*.jpg
-docs/input/**/*.jpeg
-docs/input/**/*.png
-docs/input/**/*.pdf
-
-# Local data
-data/
-*.sqlite3
-
-# Docker
-Dockerfile
-docker-compose.yml
-.dockerignore
-
-# Misc
-*.md
-*.log
-Makefile
-
-# Testcode gehoert nicht ins Produktions-Image (INFRA-336): Doubles, Fixtures,
-# Feature-Dateien und Schrittdefinitionen sind Angriffsflaeche ohne Gegenwert,
-# und wer sie im Image findet, haelt sie fuer Produktionscode.
-# Zwei Muster fuer src/, nicht eines: Nicht jede Testdatei liegt in einem
-# `tests/`-Verzeichnis — genau diese Luecke hat in kvb-admin2 KVB-33 verursacht.
-# Wortgleich mit kvb-admin2 und vermietung.
-src/**/tests/
-src/**/test_*.py
-tests/
+# Bau-Kontext der Rust-Fassung ist die Wurzel des Repos (CHANGELOG.md wird eingebettet); nur
+# rust/ und der Changelog kommen mit.
+*
+!rust
+!CHANGELOG.md
+rust/target
+rust/.werkzeuge
+rust/docs
