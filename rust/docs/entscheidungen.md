@@ -126,3 +126,30 @@ neu an (`create_or_update_lernblock`, Lernstand weg; `test_json_import.py` hält
 - Prüfung **streng** (Marc: „JSON streng validieren“): Djangos Pflichtfeld-Meldungen in Djangos
   Reihenfolge, dazu Typen nach dem Schema, Längen der Spalten, doppelte Unit- und Blocknamen; die
   Meldung nennt nur die Stelle, nie den Inhalt (`widersprueche.md` Nr. 23 bis 27).
+
+## E11: Systemseiten aus dem Chassis, `/health/` bleibt eigen (W6, KK-41, 24.12.2026)
+
+**Entscheidung:** Die Systemseiten kommen aus `chassis-system-web` (Tag `rust-v0.2.0`, A-95) unter
+`/system`; einen Eigenbau gibt es nicht. Die Django-Fassung hatte keine (`app-info.yml`:
+`system_menu: missing`), die Seiten sind eine bewusste Ergänzung (`widersprueche.md` Nr. 29).
+
+- **Zugang:** angemeldet und Mitarbeiter (`Wirt::zugang` liest das Konto der Sitzung). Anonym:
+  Umleitung `/login/?next=…`; Lernende: 403 (Regel des Chassis; Djangos `staff_required` leitet auf `/`,
+  aber für diese Seiten gab es kein Django-Verhalten).
+- **Rahmen:** `templates/system.html` erbt `basis.html` (Reiter „Mehr“, Navigation, CSRF-Cookie); mit
+  `HX-Request` nur das Fragment. Die Fragmente tragen Tailwind-Klassen; karteikarten hat Bootstrap und
+  kein Tailwind (ADR 0005). Statt eines Tailwind-Baus gibt `static/karteikarten.css` die rund 50
+  benutzten Klassen unter `.systemseiten` nach (Liste aus den Vorlagen des Tags; beim Heben des Pins neu
+  abgleichen). Eingang im Menü: „Mehr“ → Verwaltung → System.
+- **`/health/` bleibt der eigene Handler** (Django-Vertrag: Pflicht-Weiche, CSRF bei POST, `/health` mit
+  301). `chassis_system_web::health` hätte beides nicht und wird nicht eingehängt. Dieselbe
+  Datenbankprüfung speist Übersicht, Status und `status.json`.
+- **Logs:** Django schrieb nur auf die Konsole. Die Rust-Fassung schreibt jede Zeile auf stderr und als
+  JSON-Zeile an `KK_LOGDATEI` (Vorgabe `logs/karteikarten.log` neben der Datenbankdatei, im Image also
+  unter dem Datenvolumen); die Seite „Logs“ liest sie mit `DateiTail`. Keine Rotation: Das Volumen
+  wächst nur mit Start- und Fehlerzeilen (Kandidat für später, falls es mehr werden).
+- **`status.json`** nur mit `HEALTH_DEEP_TOKEN` (Bearer); ohne gesetztes Token immer 403.
+- Commit und Bauzeit zeigt die Übersicht aus `KK_GIT_SHA` und `KK_BUILD_TIMESTAMP` (setzt das Image aus
+  den Build-Argumenten `GIT_SHA`, `BUILD_TIMESTAMP` von `deploy-lokal.sh`).
+- `/system/` (mit Schrägstrich) leitet mit 302 auf `/system`: Unter `nest` liegt die Übersicht ohne
+  Schrägstrich; alle Unterseiten gelten mit und ohne.

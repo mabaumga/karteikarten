@@ -5,7 +5,10 @@
 //! `KK_ADRESSE` (Vorgabe `0.0.0.0:8000`), `KK_GEHEIMNIS` (CSRF-Ableitung, sonst zufällig je Start),
 //! `KK_HINTER_PROXY` (`nein` schaltet `Secure` und `X-Forwarded-For` ab, Vorgabe `ja`),
 //! `KK_KENNWORT_RUNDEN` (Runden neuer Hashes, Vorgabe wie Django 1.500.000),
-//! `KK_SICHERUNG` (Verzeichnis der Sicherungsdateien, Vorgabe `backup` neben der Datenbankdatei).
+//! `KK_SICHERUNG` (Verzeichnis der Sicherungsdateien, Vorgabe `backup` neben der Datenbankdatei),
+//! `KK_LOGDATEI` (Protokoll als JSON-Zeilen für die Systemseite „Logs“, Vorgabe
+//! `logs/karteikarten.log` neben der Datenbankdatei), `HEALTH_DEEP_TOKEN` (Bearer-Token für
+//! `/system/status.json`, ohne bleibt er zu), `KK_GIT_SHA` und `KK_BUILD_TIMESTAMP` (setzt das Image).
 //! `karteikarten --health` fragt `/health/` der laufenden Instanz ab (für Docker).
 
 use std::net::SocketAddr;
@@ -15,7 +18,7 @@ use std::sync::Arc;
 use karteikarten_domain::anwendung::fassade::Anwendung;
 use karteikarten_domain::ports::Bestaende;
 use karteikarten_umwelt_system::SystemUmwelt;
-use karteikarten_web::{Einstellungen, Pruefung};
+use karteikarten_web::{Einstellungen, Pruefung, protokoll};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -28,9 +31,9 @@ fn adresse() -> String {
     umgebung("KK_ADRESSE").unwrap_or_else(|| "0.0.0.0:8000".to_string())
 }
 
-/// `KK_SICHERUNG`, sonst `backup` neben der Datenbankdatei (Django: `data/backup` neben `data/db`).
-fn sicherungsordner() -> std::path::PathBuf {
-    if let Some(p) = umgebung("KK_SICHERUNG") {
+/// Ein Pfad aus der Umgebung, sonst `name` neben der Datenbankdatei (wie Djangos `data/…`).
+fn neben_datenbank(variable: &str, name: &str) -> std::path::PathBuf {
+    if let Some(p) = umgebung(variable) {
         return p.into();
     }
     let datei = umgebung("KK_DATENBANK_URL")
@@ -39,10 +42,7 @@ fn sicherungsordner() -> std::path::PathBuf {
     datei
         .as_deref()
         .and_then(|p| std::path::Path::new(p).parent())
-        .map_or_else(
-            || std::path::PathBuf::from("data/backup"),
-            |d| d.join("backup"),
-        )
+        .map_or_else(|| std::path::Path::new("data").join(name), |d| d.join(name))
 }
 
 fn einstellungen(datenbank: Pruefung) -> Result<Einstellungen, String> {
@@ -52,9 +52,15 @@ fn einstellungen(datenbank: Pruefung) -> Result<Einstellungen, String> {
         .map(String::into_bytes)
         .unwrap_or_default();
     if e.geheimnis.is_empty() {
-        eprintln!("karteikarten: KK_GEHEIMNIS fehlt, CSRF-Geheimnis gilt nur bis zum Neustart.");
+        protokoll::warnung(
+            "start",
+            "KK_GEHEIMNIS fehlt, CSRF-Geheimnis gilt nur bis zum Neustart.",
+        );
     }
-    e.sicherung = sicherungsordner();
+    e.sicherung = neben_datenbank("KK_SICHERUNG", "backup");
+    e.commit = umgebung("KK_GIT_SHA").unwrap_or_default();
+    e.gebaut = umgebung("KK_BUILD_TIMESTAMP").unwrap_or_default();
+    e.tiefen_token = umgebung("HEALTH_DEEP_TOKEN");
     if let Some(r) = umgebung("KK_KENNWORT_RUNDEN") {
         e.kennwort_runden = r
             .parse()
@@ -70,7 +76,10 @@ async fn bedienen<B: Bestaende>(bestand: Arc<B>, e: Einstellungen) -> Result<(),
     let horcher = tokio::net::TcpListener::bind(&ziel)
         .await
         .map_err(|f| format!("{ziel}: {f}"))?;
-    eprintln!("karteikarten {VERSION}: horcht auf {ziel}");
+    protokoll::info(
+        "start",
+        &format!("karteikarten {VERSION}: horcht auf {ziel}"),
+    );
     axum::serve(
         horcher,
         app.into_make_service_with_connect_info::<SocketAddr>(),
@@ -139,12 +148,15 @@ async fn main() -> ExitCode {
             Ok(())
         }
         Some("--health") => gesund().await,
-        _ => starten().await,
+        _ => {
+            protokoll::datei_setzen(neben_datenbank("KK_LOGDATEI", "logs/karteikarten.log"));
+            starten().await
+        }
     };
     match ergebnis {
         Ok(()) => ExitCode::SUCCESS,
         Err(f) => {
-            eprintln!("karteikarten {VERSION}: {f}");
+            protokoll::fehler("start", &format!("karteikarten {VERSION}: {f}"));
             ExitCode::FAILURE
         }
     }

@@ -70,7 +70,7 @@ pub fn nur_post() -> Response {
 }
 
 pub fn fehler_500(e: &Fehler) -> Response {
-    eprintln!("Fehler: {e}");
+    crate::protokoll::fehler("web", &format!("Fehler: {e}"));
     fehlerseite(
         StatusCode::INTERNAL_SERVER_ERROR,
         "Serverfehler",

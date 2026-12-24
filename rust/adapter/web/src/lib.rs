@@ -42,12 +42,14 @@ mod hochladen;
 mod huellen;
 mod konten;
 mod lernen;
+pub mod protokoll;
 mod pwa;
 #[allow(dead_code)] // Teile nutzen erst die Pakete 5b bis 5e.
 mod rahmen;
 mod schutz;
 mod seiten;
 mod startseite;
+mod system;
 mod uebungssets;
 mod verwaltung;
 
@@ -96,6 +98,12 @@ pub struct Einstellungen {
     pub datenbank: Pruefung,
     /// Verzeichnis der Sicherungsdateien (Paket 5e, `KK_SICHERUNG`).
     pub sicherung: std::path::PathBuf,
+    /// Kurzer Commit des Builds für die Systemübersicht (`KK_GIT_SHA`, im Image gesetzt).
+    pub commit: String,
+    /// Bauzeit für die Systemübersicht (`KK_BUILD_TIMESTAMP`, im Image gesetzt).
+    pub gebaut: String,
+    /// Bearer-Token für `/system/status.json` (`HEALTH_DEEP_TOKEN`); `None`: der Endpunkt bleibt zu.
+    pub tiefen_token: Option<String>,
 }
 
 impl Einstellungen {
@@ -108,6 +116,9 @@ impl Einstellungen {
             version: version.to_string(),
             datenbank,
             sicherung: std::path::PathBuf::from("data/backup"),
+            commit: String::new(),
+            gebaut: String::new(),
+            tiefen_token: None,
         }
     }
 }
@@ -411,7 +422,9 @@ pub fn router<B: Bestaende, U: Umwelt>(
             any(abgleich::karte_antwort::<B, U>),
         )
         .route("/api/sync/pull/", any(abgleich::sync_pull::<B, U>))
-        .route("/api/sync/push/", any(abgleich::sync_push::<B, U>));
+        .route("/api/sync/push/", any(abgleich::sync_push::<B, U>))
+        .nest(system::BASIS, system::router(&z))
+        .route("/system/", any(system::mit_schraegstrich));
     let eigene = eigene_routen::<B, U>();
     let belegt: Vec<&str> = eigene.iter().map(|(m, _)| *m).collect();
     let mut alle: Vec<&'static str> = FESTE_ROUTEN.to_vec();

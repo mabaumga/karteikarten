@@ -367,26 +367,38 @@ impl<'a, B: Bestaende, U: Umwelt> Seite<'a, B, U> {
         let a = self.a;
         let reiter = self.reiter;
         html_mit_token(z, self.kopf, self.status, |csrf| {
-            let b = a.map(|a| &a.konto.benutzer);
-            let vorname = b.map(|b| b.vorname.clone()).unwrap_or_default();
-            let benutzername = b.map(|b| b.benutzername.clone()).unwrap_or_default();
-            rendern(Rahmen {
-                angemeldet: a.is_some(),
-                name: if vorname.is_empty() {
-                    benutzername.clone()
-                } else {
-                    vorname.clone()
-                },
-                benutzername,
-                vorname,
-                nachname: b.map(|b| b.nachname.clone()).unwrap_or_default(),
-                mitarbeiter: b.is_some_and(|b| b.ist_mitarbeiter),
-                reiter,
-                csrf: csrf.to_string(),
-                version: z.einstellungen.version.clone(),
-                meldungen,
-            })
+            rendern(rahmen_fuer(z, a, reiter, csrf, meldungen))
         })
+    }
+}
+
+/// Der Rahmen für ein Konto (oder keins), ohne Sitzungswerte zu speichern (auch für die
+/// Systemseiten aus dem Chassis, deren Rahmen synchron ist).
+pub fn rahmen_fuer<B, U>(
+    z: &Zustand<B, U>,
+    a: Option<&Angemeldet>,
+    reiter: &'static str,
+    csrf: &str,
+    meldungen: Vec<Meldung>,
+) -> Rahmen {
+    let b = a.map(|a| &a.konto.benutzer);
+    let vorname = b.map(|b| b.vorname.clone()).unwrap_or_default();
+    let benutzername = b.map(|b| b.benutzername.clone()).unwrap_or_default();
+    Rahmen {
+        angemeldet: a.is_some(),
+        name: if vorname.is_empty() {
+            benutzername.clone()
+        } else {
+            vorname.clone()
+        },
+        benutzername,
+        vorname,
+        nachname: b.map(|b| b.nachname.clone()).unwrap_or_default(),
+        mitarbeiter: b.is_some_and(|b| b.ist_mitarbeiter),
+        reiter,
+        csrf: csrf.to_string(),
+        version: z.einstellungen.version.clone(),
+        meldungen,
     }
 }
 

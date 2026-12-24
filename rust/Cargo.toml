@@ -19,10 +19,12 @@ karteikarten-umwelt-test = { path = "adapter/umwelt-test" }
 karteikarten-web = { path = "adapter/web" }
 
 # Chassis per Tag (ADR 0004, chassis/docs/rust-dienste-einbinden.md): alle auf denselben Tag.
-chassis-csrf = { git = "https://github.com/mabaumga/chassis", tag = "rust-v0.1.0" }
-chassis-sitzung = { git = "https://github.com/mabaumga/chassis", tag = "rust-v0.1.0" }
-chassis-web = { git = "https://github.com/mabaumga/chassis", tag = "rust-v0.1.0" }
-chassis-zugang = { git = "https://github.com/mabaumga/chassis", tag = "rust-v0.1.0" }
+chassis-system = { git = "https://github.com/mabaumga/chassis", tag = "rust-v0.2.0" }
+chassis-system-web = { git = "https://github.com/mabaumga/chassis", tag = "rust-v0.2.0" }
+chassis-csrf = { git = "https://github.com/mabaumga/chassis", tag = "rust-v0.2.0" }
+chassis-sitzung = { git = "https://github.com/mabaumga/chassis", tag = "rust-v0.2.0" }
+chassis-web = { git = "https://github.com/mabaumga/chassis", tag = "rust-v0.2.0" }
+chassis-zugang = { git = "https://github.com/mabaumga/chassis", tag = "rust-v0.2.0" }
 
 # Fremde Pakete (einzige Stelle für Versionen; Pakete ergänzen nur zusätzliche Features)
 askama = { version = "0.16", default-features = false, features = ["derive", "std"] }
