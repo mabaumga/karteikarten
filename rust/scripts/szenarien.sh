@@ -7,7 +7,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH"
 
-echo "== Rust: alle Tests, auch ignorierte"
-cargo test --workspace --all-features -- --include-ignored
+echo "== Rust: alle Tests"
+cargo test --workspace --all-features
+# Die ignorierten (Datenbank) stehen in den Vertragstests; das cucumber-Programm der
+# Domänen-Szenarien kennt den Schalter --include-ignored nicht.
+echo "== Rust: Vertragstests einschließlich der ignorierten"
+cargo test -p karteikarten-szenarien --test vertraege -- --include-ignored
 
 scripts/szenarien-stempel.sh schreiben
