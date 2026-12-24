@@ -8,7 +8,7 @@ from datetime import date
 from functools import wraps
 
 from django.db.models import Count
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.views.decorators.http import require_POST
@@ -220,27 +220,35 @@ def profil(request):
     user = request.user
     stats = BenutzerStatistik.get_or_create_for_user(user)
 
+    fehler = None
     if request.method == "POST":
-        # Update user name
-        user.first_name = request.POST.get("first_name", "").strip()
-        user.last_name = request.POST.get("last_name", "").strip()
-        user.save()
-
-        # Update preferred Jahrgangsstufe
         stufe_id = request.POST.get("jahrgangsstufe", "")
-        if stufe_id:
-            stats.bevorzugte_jahrgangsstufe_id = int(stufe_id)
+        if stufe_id and not (
+            stufe_id.isdigit()
+            and Jahrgangsstufe.objects.filter(pk=int(stufe_id)).exists()
+        ):
+            fehler = "Diese Jahrgangsstufe gibt es nicht."
         else:
-            stats.bevorzugte_jahrgangsstufe = None
-        stats.save()
+            # Update user name
+            user.first_name = request.POST.get("first_name", "").strip()
+            user.last_name = request.POST.get("last_name", "").strip()
+            user.save()
 
-        return redirect("profil")
+            # Update preferred Jahrgangsstufe
+            if stufe_id:
+                stats.bevorzugte_jahrgangsstufe_id = int(stufe_id)
+            else:
+                stats.bevorzugte_jahrgangsstufe = None
+            stats.save()
+
+            return redirect("profil")
 
     jahrgangsstufen = Jahrgangsstufe.objects.all()
 
     context = {
         "jahrgangsstufen": jahrgangsstufen,
         "stats": stats,
+        "fehler": fehler,
     }
     return render(request, "karteikarten/profil.html", context)
 
@@ -516,6 +524,7 @@ def karten_liste(request, pk):
 def karte_create(request, pk):
     """Create a new flashcard."""
     lernblock = get_object_or_404(Lernblock, pk=pk)
+    fehler = None
 
     if request.method == "POST":
         begriff = request.POST.get("begriff", "").strip()
@@ -524,7 +533,14 @@ def karte_create(request, pk):
         zusatz_label = request.POST.get("zusatz_label", "").strip()
         zusatz_wert = request.POST.get("zusatz_wert", "").strip()
 
-        if begriff and definition:
+        if (
+            begriff
+            and Karteikarte.objects.filter(
+                lernblock=lernblock, begriff=begriff
+            ).exists()
+        ):
+            fehler = f"„{begriff}“ gibt es in diesem Block schon."
+        elif begriff and definition:
             Karteikarte.objects.create(
                 lernblock=lernblock,
                 begriff=begriff,
@@ -541,7 +557,7 @@ def karte_create(request, pk):
     return render(
         request,
         "karteikarten/karte_form.html",
-        {"lernblock": lernblock, "action": "Erstellen"},
+        {"lernblock": lernblock, "action": "Erstellen", "fehler": fehler},
     )
 
 
@@ -549,22 +565,37 @@ def karte_create(request, pk):
 def karte_edit(request, pk):
     """Edit a flashcard."""
     karte = get_object_or_404(Karteikarte, pk=pk)
+    fehler = None
 
     if request.method == "POST":
-        karte.begriff = request.POST.get("begriff", "").strip() or karte.begriff
-        karte.definition = (
-            request.POST.get("definition", "").strip() or karte.definition
-        )
-        karte.beispiele = request.POST.get("beispiele", "").strip()
-        karte.zusatz_label = request.POST.get("zusatz_label", "").strip()
-        karte.zusatz_wert = request.POST.get("zusatz_wert", "").strip()
-        karte.save()
-        return redirect("karten_liste", pk=karte.lernblock.pk)
+        begriff = request.POST.get("begriff", "").strip() or karte.begriff
+        if (
+            Karteikarte.objects.filter(lernblock=karte.lernblock, begriff=begriff)
+            .exclude(pk=karte.pk)
+            .exists()
+        ):
+            fehler = f"„{begriff}“ gibt es in diesem Block schon."
+            karte.refresh_from_db()
+        else:
+            karte.begriff = begriff
+            karte.definition = (
+                request.POST.get("definition", "").strip() or karte.definition
+            )
+            karte.beispiele = request.POST.get("beispiele", "").strip()
+            karte.zusatz_label = request.POST.get("zusatz_label", "").strip()
+            karte.zusatz_wert = request.POST.get("zusatz_wert", "").strip()
+            karte.save()
+            return redirect("karten_liste", pk=karte.lernblock.pk)
 
     return render(
         request,
         "karteikarten/karte_form.html",
-        {"karte": karte, "lernblock": karte.lernblock, "action": "Bearbeiten"},
+        {
+            "karte": karte,
+            "lernblock": karte.lernblock,
+            "action": "Bearbeiten",
+            "fehler": fehler,
+        },
     )
 
 
@@ -1386,7 +1417,9 @@ def test_karten_uebernehmen(request, pk):
             return redirect("kartenauswahl", pk=lernblock.pk)
         test, _ = Test.objects.get_or_create(benutzer=request.user, name=name)
     else:
-        test = get_object_or_404(Test, pk=ziel, benutzer=request.user)
+        if not ziel.isdigit():
+            raise Http404("Test nicht gefunden")
+        test = get_object_or_404(Test, pk=int(ziel), benutzer=request.user)
 
     vorher = test.anzahl_karten
     test.karten.add(*karten)
@@ -2249,6 +2282,8 @@ def sync_push(request):
         data = json.loads(request.body)
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
+    if not isinstance(data, dict):
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
 
     if data.get("type") == "antwort":
         karte_id = data.get("karte_id")
@@ -2259,6 +2294,8 @@ def sync_push(request):
             karte = Karteikarte.objects.get(pk=karte_id)
         except Karteikarte.DoesNotExist:
             return JsonResponse({"error": "Karte not found"}, status=404)
+        except TypeError, ValueError:
+            return JsonResponse({"error": "Invalid karte_id"}, status=400)
 
         # Status aktualisieren
         status = BenutzerKarteStatus.get_or_create_for_user(user, karte)
@@ -2290,7 +2327,7 @@ def sync_push(request):
         benutzer_stats.gesamt_gelernt += 1
         if richtig:
             benutzer_stats.gesamt_richtig += 1
-        benutzer_stats.update_streak()
+            benutzer_stats.update_streak()
         benutzer_stats.save()
 
         return JsonResponse(

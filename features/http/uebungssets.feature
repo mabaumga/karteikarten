@@ -197,7 +197,6 @@ Funktionalität: Tests (frei zusammengestellte Übungssets)
     Und der Test "Fremdtest" von "tom" enthält 1 Karten
 
   # Befund KK-23: Heute HTTP 500.
-  @befund
   Szenario: Ein Ziel, das keine Zahl ist, ist 404
     Wenn ich an "/lernblock/{block:Vokabeln}/in-test/" sende:
       | Feld   | Wert         |
@@ -206,7 +205,6 @@ Funktionalität: Tests (frei zusammengestellte Übungssets)
     Dann antwortet der Dienst mit Status 404
 
   # Befund KK-23: Heute HTTP 500.
-  @befund
   Szenario: Ein fehlendes Ziel ist 404 oder eine Rückkehr zur Auswahl
     Wenn ich an "/lernblock/{block:Vokabeln}/in-test/" sende:
       | Feld   | Wert         |

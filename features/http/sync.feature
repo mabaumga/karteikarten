@@ -101,7 +101,6 @@ Funktionalität: Offline-Abgleich (api/sync/pull und api/sync/push)
     Dann das Feld "neuer_status.fach" ist "1"
 
   # Befund KK-24: Heute HTTP 500 bzw. Serie auch bei falscher Antwort.
-  @befund
   Szenario: Eine falsche Offline-Antwort setzt die Serie nicht (wie online)
     Wenn ich an "/api/sync/push/" das JSON sende:
       """
@@ -148,7 +147,6 @@ Funktionalität: Offline-Abgleich (api/sync/pull und api/sync/push)
     Dann antwortet der Dienst mit Status 403
 
   # Befund KK-24: Heute HTTP 500 bzw. Serie auch bei falscher Antwort.
-  @befund
   Szenario: Eine Karte-Nummer, die keine Zahl ist, ist 404 oder 400 mit JSON
     Wenn ich an "/api/sync/push/" das JSON sende:
       """
@@ -157,7 +155,6 @@ Funktionalität: Offline-Abgleich (api/sync/pull und api/sync/push)
     Dann antwortet der Dienst mit Status 400
 
   # Befund KK-24: Heute HTTP 500 bzw. Serie auch bei falscher Antwort.
-  @befund
   Szenario: Ein JSON, das kein Objekt ist, ist 400 mit JSON
     Wenn ich an "/api/sync/push/" das JSON sende:
       """

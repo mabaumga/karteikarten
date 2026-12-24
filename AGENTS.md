@@ -7,7 +7,7 @@ Maschinenlesbare Fakten (Deployment, Backup, Monitoring, Plane-Projekt): `app-in
 ## Zweck und Status
 
 Mobile Web-App zum Lernen mit digitalen Karteikarten nach dem Leitner-System (5 Stufen,
-Intervalle 1/3/7/14/30 Tage), bidirektional, in Lernblöcken, als PWA offline nutzbar. Login
+Intervalle 1/2/4/7/14 Tage), bidirektional, in Lernblöcken, als PWA offline nutzbar. Login
 über Django-Auth; Verwaltung nur für `is_staff`. Bastelprojekt: einfach halten.
 
 ## Stack und Einstieg
