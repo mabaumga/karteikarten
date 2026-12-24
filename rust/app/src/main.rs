@@ -91,6 +91,29 @@ async fn bedienen<B: Bestaende>(bestand: Arc<B>, e: Einstellungen) -> Result<(),
     .map_err(|f| f.to_string())
 }
 
+/// Hängt `tracing` an: Logdatei (JSON-Zeilen, `KK_LOGDATEI`, sonst `logs/karteikarten.log` neben der
+/// Datenbank; dazu `KK_LOG_STUFE`, `KK_LOG_HOECHSTENS_MB`, `KK_LOG_AUFBEWAHREN`) und stderr (Docker-Log).
+fn protokoll_einrichten() -> chassis_logs::Wache {
+    use tracing_subscriber::layer::SubscriberExt as _;
+    use tracing_subscriber::util::SubscriberInitExt as _;
+    let mut einstellungen = chassis_logs::Einstellungen::aus_umgebung("KK");
+    if einstellungen.datei.is_none() {
+        einstellungen.datei = Some(neben_datenbank("KK_LOGDATEI", "logs/karteikarten.log"));
+    }
+    if let Some(pfad) = &einstellungen.datei {
+        protokoll::datei_setzen(pfad.clone());
+    }
+    let (schicht, wache, ziel) = chassis_logs::einrichten(&einstellungen);
+    // Fällt die Datei auf stderr zurück, schreibt `chassis_logs` selbst nach stderr; dann keine zweite Schicht.
+    let stderr = matches!(ziel, chassis_logs::Ziel::Datei(_))
+        .then(|| tracing_subscriber::fmt::layer().with_writer(std::io::stderr));
+    tracing_subscriber::registry()
+        .with(schicht)
+        .with(stderr)
+        .init();
+    wache
+}
+
 #[cfg(not(feature = "demo"))]
 async fn starten() -> Result<(), String> {
     // Pflichtvariable ohne stillen Standardwert: fehlt sie, bricht der Start laut ab.
@@ -111,7 +134,7 @@ async fn starten() -> Result<(), String> {
 #[cfg(feature = "demo")]
 async fn starten() -> Result<(), String> {
     let datenbank: Pruefung = Arc::new(|| Box::pin(async { Ok(()) }));
-    eprintln!("karteikarten {VERSION}: Demo mit Speicher-Adapter, nichts wird gespeichert.");
+    tracing::info!("karteikarten {VERSION}: Demo mit Speicher-Adapter, nichts wird gespeichert.");
     bedienen(
         Arc::new(karteikarten_db_memory::Speicher::neu()),
         einstellungen(datenbank)?,
@@ -142,6 +165,9 @@ async fn gesund() -> Result<(), String> {
 
 #[tokio::main]
 async fn main() -> ExitCode {
+    // Die Wache bis zum Ende halten: Beim Fallenlassen leert sie die Warteschlange der Logdatei,
+    // auch die Fehlerzeile unten.
+    let mut wache = None;
     let ergebnis = match std::env::args().nth(1).as_deref() {
         Some("--version") => {
             println!("karteikarten {VERSION}");
@@ -149,7 +175,7 @@ async fn main() -> ExitCode {
         }
         Some("--health") => gesund().await,
         _ => {
-            protokoll::datei_setzen(neben_datenbank("KK_LOGDATEI", "logs/karteikarten.log"));
+            wache = Some(protokoll_einrichten());
             starten().await
         }
     };
@@ -157,6 +183,7 @@ async fn main() -> ExitCode {
         Ok(()) => ExitCode::SUCCESS,
         Err(f) => {
             protokoll::fehler("start", &format!("karteikarten {VERSION}: {f}"));
+            drop(wache);
             ExitCode::FAILURE
         }
     }

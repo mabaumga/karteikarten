@@ -15,6 +15,9 @@ karteikarten-domain = { workspace = true }
 karteikarten-umwelt-system = { workspace = true }
 karteikarten-web = { workspace = true }
 axum = { workspace = true }
+chassis-logs = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "signal", "io-util"] }
 
 [features]

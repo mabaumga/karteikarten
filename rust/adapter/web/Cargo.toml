@@ -23,8 +23,11 @@ getrandom = { workspace = true }
 serde_json = { workspace = true }
 hmac = { workspace = true }
 sha2 = { workspace = true }
+tracing = { workspace = true }
 
 [dev-dependencies]
+chassis-logs = { workspace = true }
+tracing-subscriber = { workspace = true }
 karteikarten-db-memory = { workspace = true }
 karteikarten-umwelt-test = { workspace = true }
 http-body-util = { workspace = true }

@@ -32,10 +32,17 @@ sein), `karteikarten --version`.
 
 ## Protokoll
 
-- Jede Zeile geht auf stderr (`docker logs`) und, mit `KK_LOGDATEI`, als JSON-Zeile
-  (`timestamp`, `level`, `target`, `message`) in die Datei. Heute schreibt der Dienst Start, Warnungen
-  beim Start und jeden Fehler 500. Keine Zeile je Anfrage, keine Rotation (bei dem Umfang unnötig;
-  Kandidat für später). Die Seite „Logs“ unter `/system/logs` liest die Datei.
+- Seit KK-42 schreibt `chassis-logs` (Chassis `rust-v0.4.0`) über `tracing`: jede Zeile geht auf stderr
+  (`docker logs`) und als JSON-Zeile (`timestamp`, `level`, `target`, `fields.message`, UTC) in
+  `KK_LOGDATEI`. Nicht blockierend (Schreibfaden, beschränkte Warteschlange; bei Überlauf wird gezählt
+  und gewarnt), rotiert bei `KK_LOG_HOECHSTENS_MB` (Vorgabe 10) und beim Tageswechsel, `KK_LOG_AUFBEWAHREN`
+  Dateien (Vorgabe 5, `karteikarten.log.1` …), Stufe `KK_LOG_STUFE` (Vorgabe `info`). Geheimnisse
+  (Bearer, Zugangs-URLs, Felder wie `token`) sind geschwärzt. Ist die Datei nicht beschreibbar, geht alles
+  nach stderr, mit einer Meldung, warum. Heute schreibt der Dienst Start, Warnungen beim Start und jeden
+  Fehler 500; keine Zeile je Anfrage. Die Seite „Logs“ unter `/system/logs` liest die Datei
+  (`DateiTail`); der Test `protokoll::tests` schreibt über `tracing` und liest so.
+- Rechte: `/app/data` gehört im Image dem Nutzer 10001; liegt das Datenvolumen als Bind-Mount auf dem
+  Host, muss `data/logs` (oder `data`) diesem Nutzer gehören: `chown -R 10001 <data>`.
 - Die Datei liegt im Datenvolumen (`/app/data/logs/`). Damit bleibt sie bei einer Neuanlage des
   Containers erhalten (Regel der Flotte).
 
