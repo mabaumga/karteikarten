@@ -9,3 +9,6 @@ description = "Fachdomäne von karteikarten: Regeln, Anwendungsfälle und Ports.
 workspace = true
 
 [dependencies]
+caseless = { workspace = true }
+chrono = { workspace = true }
+unicode-normalization = { workspace = true }

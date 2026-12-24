@@ -9,7 +9,17 @@ description = "Domänen-Szenarien aus features/domaene/ und Vertragstests gegen 
 workspace = true
 
 [dev-dependencies]
+karteikarten-domain = { workspace = true }
 karteikarten-db-memory = { workspace = true }
+karteikarten-umwelt-test = { workspace = true }
+chrono = { workspace = true }
+cucumber = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[[test]]
+name = "domaene"
+path = "domaene.rs"
+harness = false
 
 [[test]]
 name = "vertraege"

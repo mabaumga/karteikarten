@@ -10,3 +10,4 @@ workspace = true
 
 [dependencies]
 karteikarten-domain = { workspace = true }
+chrono = { workspace = true }

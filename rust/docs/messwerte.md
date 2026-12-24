@@ -70,3 +70,15 @@ docker run -d --name kk-messung -p 127.0.0.1:18765:8000 -e DEBUG=false \
   -e ALLOWED_HOSTS=127.0.0.1,localhost -e SECRET_KEY=<wegwerf> karteikarten:messung-<sha>
 # 15 s warten, dann Last und docker stats wie oben; danach: docker rm -f kk-messung
 ```
+
+## Zwischenstand Rust (Welle 1, 24.12.2026)
+
+Nur Gate und Code, noch kein Server und kein Image. Gemessen auf demselben Desktop, nichts sonst lief.
+
+| Größe | Rust (Stand W1, Zweig `feat/rust`) | Wie |
+|---|---|---|
+| Rust-Code unter `rust/` | 6.141 Zeilen (Domain 3.795, Speicher 667, Test-Umwelt 87, Szenarien und Verträge 1.555, app 37) | `find rust -name '*.rs' \| xargs wc -l` |
+| Domänen-Szenarien | 7 Feature-Dateien, 540 Zeilen, 89 Szenarien, 824 Schritte | `features/domaene/` |
+| Tests | 20 Unit-Tests der Domain, 7 Vertragsfälle (alle 28 Port-Methoden) | `cargo test` |
+| `make rust-dod` frisch | **29 s** Wanduhr, Spitze 565 MiB RSS | leeres `CARGO_TARGET_DIR` |
+| `make rust-dod` warm | **2,0 s** | zweiter Lauf |

@@ -1,0 +1,21 @@
+# Widersprüche und Befunde beim Neubau (Liste, Django gilt)
+
+Gesammelt beim Schreiben der Domäne (Welle 1, KK-32), nicht still entschieden. Die älteren
+Widersprüche Doku gegen Code stehen in `docs/http-szenarien.md` (Abschnitt „Widersprüche“).
+Spalte „Rust“: was die Rust-Fassung heute tut. Offene Fragen an Marc sind markiert.
+
+| Nr. | Befund | Django | Rust | Stand |
+|---|---|---|---|---|
+| 1 | Schulfach-Filter uneinheitlich: Startseite `/?fach=` filtert nach dem **angezeigten** Schulfach (Lehrwerk der Einheit vor dem direkten Feld), Blockauswahl `/meine-lernbloecke/?fach=` nach dem **direkten** Feld `Lernblock.schulfach_id` | so | 1:1 (`startseite`, `blockauswahl`) | Kandidat für `verbesserungen.md` |
+| 2 | `/meine-lernbloecke/?fach=abc` bzw. `?stufe=abc`: Django filtert ungeprüft mit dem Text (`schulfach_id=fach_id`) | vermutlich 500 (`ValueError`), nicht gemessen | Domäne nimmt nur Nummern; was die Web-Grenze bei Text tut, entscheidet Welle 5 nach Messung | in W5 gegen Django messen |
+| 3 | `/meine-lernbloecke/speichern/` mit der Nummer eines Blocks, den es nicht gibt | `bulk_create` verletzt den Fremdschlüssel, vermutlich 500 | Port übergeht unbekannte Blöcke | **Frage an Marc:** übergehen (empfohlen) oder 500 nachbilden? |
+| 4 | Tipp-Antwort `richtung=rueckwaerts` an einer Karte aus einem einseitigen Block | Lösung ist trotzdem der Begriff | 1:1 (`tipp_antwort`) | hingenommen |
+| 5 | Lesende Seiten schreiben: Startseite, Blockseite, Kartenauswahl, Testliste und Testseite legen für jede Karte einen Lernstand an (`get_or_create_for_user`) | so | 1:1 (Port `kartenstaende_sichern`) | Kandidat für `verbesserungen.md` |
+| 6 | Fällige Karten eines Tests zählt Django über die Abfrage mit `limit=999` | höchstens 999 | 1:1 | hingenommen |
+| 7 | Problemkarten bei gleicher Fehlerzahl: Reihenfolge hängt an `GROUP BY karte_id` in SQLite | kleinere Nummer zuerst (gemessen nicht, SQLite-Verhalten) | kleinere Kartennummer zuerst, Vertrag in Welle 2 prüfen | in W2 per Vertragsfall gegen SQLite |
+| 8 | Totes Django-Gut: `Karteikarte.fach`, `Karteikarte.naechste_wiederholung`, `Karteikarte.richtig_beantwortet/falsch_beantwortet`, `Lernblock.faellige_karten`, `karten_pro_fach`, `GlobaleStatistik` werden von keiner Ansicht benutzt (gilt nur `BenutzerKarteStatus`) | vorhanden, unbenutzt | nicht abgebildet | DoR 16; Spalten bleiben im Schema (Django besitzt es) |
+| 9 | `Lernergebnis.benutzer` ist nullbar (Altbestand ohne Konto) | Zeilen ohne Konto zählen nirgends | Port liefert nur Zeilen des Kontos | in W2 beim Lesen beachten |
+| 10 | `round()` in Python rundet ,5 zur geraden Zahl (12,5 → 12) | so | `round_ties_even`, Unit-Test | 1:1 |
+| 11 | `\w` in der Antwortprüfung: Python „alphanumerisch oder `_`“, Rust `char::is_alphanumeric` | — | gleich für alle geprüften Fälle (24 Fälle gegen Python 3.15 abgeglichen); Abweichung nur bei exotischen Zeichen möglich | hingenommen |
+| 12 | „Heute“ ist der Tag in `Europe/Berlin` (`TIME_ZONE`, `date.today()`), Antworten des Tages zählen über `zeitstempel__date` in derselben Zone | so | Port `Umwelt::heute`/`tagesgrenzen`; Test-Umwelt fest UTC+1, echte Umwelt mit Zeitzonen-Regeln in W3 | Sommerzeit in W3 testen |
+| 13 | JSON-Import (Etappe 1f): Bauplan sagt „Ersetzen samt Lernstand 1:1“, Marc hat mit KK-40 beschlossen: Abgleich per Schlüssel, Lernstand bleibt | Ersetzen, Lernstand weg | noch nicht gebaut | gehört in die Import-Welle; Bauplan dort anpassen |

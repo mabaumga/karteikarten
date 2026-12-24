@@ -1,0 +1,12 @@
+# Verbesserungen für nach dem Umschalten (Liste)
+
+Der Neubau bildet die Django-Fassung 1:1 ab. Was beim Bauen besser ginge, steht hier und wird erst
+nach dem Umschalten umgesetzt (Skill `rust-migration`). Ausnahme: von Marc beschlossene Punkte.
+
+| Nr. | Vorschlag | Herkunft | Stand |
+|---|---|---|---|
+| 1 | Lernende auf Verwaltungsrouten mit 403 statt 302 auf `/` | Entscheidung 2 vom 24.12.2026 | nach dem Umschalten |
+| 2 | JSON-Import gleicht Karten per Schlüssel ab, der Lernstand bleibt | KK-40, **von Marc beschlossen** | in der Import-Welle bauen (nicht 1:1) |
+| 3 | Ein Schulfach-Filter für Startseite und Blockauswahl (angezeigtes Schulfach) | `widersprueche.md` Nr. 1 | offen |
+| 4 | Lesende Seiten legen keinen Lernstand an; fehlender Stand gilt als Stufe 1, heute fällig | `widersprueche.md` Nr. 5 | offen |
+| 5 | Fällige Karten eines Tests ohne Grenze 999 zählen | `widersprueche.md` Nr. 6 | offen |

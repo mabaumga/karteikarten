@@ -16,6 +16,11 @@ karteikarten-domain = { path = "domain" }
 karteikarten-umwelt-test = { path = "adapter/umwelt-test" }
 
 # Fremde Pakete (einzige Stelle für Versionen; Pakete ergänzen nur zusätzliche Features)
+caseless = "0.2"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+cucumber = "0.21"
+tokio = "1.54.2"
+unicode-normalization = "0.1"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
