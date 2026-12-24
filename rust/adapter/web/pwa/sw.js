@@ -1,38 +1,27 @@
-const CACHE_NAME = 'karteikarten-v3';
+// Eigener Name der Rust-Fassung (KK-35): Beim Wechsel von Django raeumt "activate" den alten
+// Cache (karteikarten-v3) ab, statt Seiten der alten Fassung weiter auszuliefern.
+const CACHE_NAME = 'karteikarten-rs-v1';
 
-// Eigene Seiten und Skripte: die muessen liegen, sonst gibt es keinen Offline-Betrieb.
+// Eigene Seiten, Skripte und Bootstrap (seit KK-35 unter /static/, nicht mehr von fremdem
+// Server). Alles kommt vom eigenen Ursprung; ohne diese Dateien gibt es keinen Offline-Betrieb.
 const EIGENE_ASSETS = [
     '/',
     '/lernen/offline/',
     '/js/db.js',
     '/js/sync.js',
-    '/js/offline-learning.js'
+    '/js/offline-learning.js',
+    '/static/bootstrap/5.3.2/bootstrap.min.css',
+    '/static/bootstrap/5.3.2/bootstrap.bundle.min.js',
+    '/static/bootstrap-icons/1.11.1/bootstrap-icons.css',
+    '/static/bootstrap-icons/1.11.1/fonts/bootstrap-icons.woff2',
+    '/static/symbole/symbol-192.png'
 ];
-
-// Bootstrap kommt vom CDN. Frueher steckte es mit im selben addAll() -- und weil
-// addAll atomar ist, riss ein einziger fehlschlagender CDN-Request die komplette
-// Installation mit sich, also den ganzen Offline-Betrieb. Jetzt wird jede
-// CDN-Datei einzeln versucht und ein Fehlschlag nur notiert.
-const CDN_ASSETS = [
-    'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css',
-    'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css',
-    'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js'
-];
-
-const STATIC_ASSETS = EIGENE_ASSETS.concat(CDN_ASSETS);
 
 // Install: Cache static assets
 self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then(async cache => {
-                await cache.addAll(EIGENE_ASSETS);
-                await Promise.all(CDN_ASSETS.map(url =>
-                    cache.add(url).catch(err =>
-                        console.warn('CDN-Asset nicht vorab gecacht:', url, err)
-                    )
-                ));
-            })
+            .then(cache => cache.addAll(EIGENE_ASSETS))
             .then(() => self.skipWaiting())
     );
 });
@@ -91,12 +80,10 @@ self.addEventListener('fetch', event => {
         return;
     }
 
-    // Handle static assets - Cache first, fallback to network.
-    // Der ganze CDN-Host zaehlt dazu, nicht nur die drei vorab gecachten Dateien:
-    // bootstrap-icons.css laedt seine Schriftdateien nach, und ohne die zeigt die
-    // App offline nur leere Kaesten statt Symbole.
-    const istCdnAsset = url.origin === 'https://cdn.jsdelivr.net';
-    if (istCdnAsset || STATIC_ASSETS.some(asset => url.pathname === asset || url.href === asset)) {
+    // Handle static assets - Cache first, fallback to network. Alles unter /static/ zaehlt
+    // dazu, nicht nur die vorab gecachten Dateien: bootstrap-icons.css laedt seine Schriften nach.
+    const istStatisch = url.origin === self.location.origin && url.pathname.startsWith('/static/');
+    if (istStatisch || EIGENE_ASSETS.includes(url.pathname)) {
         event.respondWith(
             caches.match(event.request)
                 .then(cached => {

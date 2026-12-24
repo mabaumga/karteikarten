@@ -295,6 +295,8 @@ pub fn router<B: Bestaende, U: Umwelt>(
         .route_layer(middleware::from_fn(pflicht))
         .route_layer(middleware::from_fn_with_state(z.clone(), sitzung::<B, U>))
         .route_layer(middleware::from_fn(aufloesen))
+        // Statische Dateien wie whitenoise vor jeder Middleware: ohne Sitzung, Pflicht und CSRF.
+        .route("/static/{*pfad}", axum::routing::get(pwa::statisch))
         .fallback(|| async { seiten::nicht_gefunden() })
         .layer(middleware::from_fn(sicherheitsheader))
         .with_state(z)

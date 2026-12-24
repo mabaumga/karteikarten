@@ -120,28 +120,28 @@ class OfflineLearningUI {
                 <span class="text-muted">${verbleibend} Karte${verbleibend !== 1 ? 'n' : ''} übrig</span>
             </div>
 
-            <div class="flashcard mb-4" id="flashcard" onclick="offlineLearningUI.flipCard()">
+            <div class="flashcard mb-4" id="flashcard">
                 <div class="card-front">
                     <div class="begriff">${this.escapeHtml(vorderseite)}</div>
                     <small class="text-muted mt-3">Tippen zum Umdrehen</small>
                 </div>
-                <div class="card-back" style="display: none;">
+                <div class="card-back d-none">
                     <div class="definition">${this.escapeHtml(rueckseite)}</div>
                     ${karte.beispiele ? `<div class="beispiele"><i class="bi bi-chat-quote me-1"></i>${this.escapeHtml(karte.beispiele)}</div>` : ''}
                     ${karte.zusatz_label && karte.zusatz_wert ? `<div class="zusatz"><span class="zusatz-label">${this.escapeHtml(karte.zusatz_label)}:</span> ${this.escapeHtml(karte.zusatz_wert)}</div>` : ''}
                 </div>
             </div>
 
-            <div class="answer-buttons" style="display: none;">
+            <div class="answer-buttons d-none">
                 <div class="d-grid gap-3">
                     <div class="row g-3">
                         <div class="col-6">
-                            <button class="btn btn-danger btn-lg w-100" onclick="offlineLearningUI.antworten(false)">
+                            <button type="button" class="btn btn-danger btn-lg w-100" data-richtig="false">
                                 <i class="bi bi-x-lg me-2"></i>Falsch
                             </button>
                         </div>
                         <div class="col-6">
-                            <button class="btn btn-success btn-lg w-100" onclick="offlineLearningUI.antworten(true)">
+                            <button type="button" class="btn btn-success btn-lg w-100" data-richtig="true">
                                 <i class="bi bi-check-lg me-2"></i>Richtig
                             </button>
                         </div>
@@ -149,6 +149,13 @@ class OfflineLearningUI {
                 </div>
             </div>
         `;
+
+        // Keine Inline-Handler (CSP script-src 'self', KK-35): Ereignisse hier anhaengen.
+        this.container.querySelector('#flashcard')
+            .addEventListener('click', () => this.flipCard());
+        this.container.querySelectorAll('[data-richtig]').forEach(knopf => {
+            knopf.addEventListener('click', () => this.antworten(knopf.dataset.richtig === 'true'));
+        });
     }
 
     flipCard() {
@@ -157,9 +164,9 @@ class OfflineLearningUI {
         const buttons = this.container.querySelector('.answer-buttons');
 
         if (front && back && buttons) {
-            front.style.display = 'none';
-            back.style.display = 'block';
-            buttons.style.display = 'block';
+            front.classList.add('d-none');
+            back.classList.remove('d-none');
+            buttons.classList.remove('d-none');
         }
     }
 
@@ -182,7 +189,7 @@ class OfflineLearningUI {
         this.container.innerHTML = `
             <div class="text-center py-5">
                 <div class="mb-4">
-                    <i class="bi bi-trophy-fill text-warning" style="font-size: 4rem;"></i>
+                    <i class="bi bi-trophy-fill text-warning" id="offline-pokal"></i>
                 </div>
                 <h2 class="mb-4">Fertig!</h2>
 
@@ -213,8 +220,8 @@ class OfflineLearningUI {
                     </div>
                 </div>
 
-                <div class="progress mb-4" style="height: 20px;">
-                    <div class="progress-bar bg-success" style="width: ${quote}%">${quote}%</div>
+                <div class="progress mb-4" id="offline-quote">
+                    <div class="progress-bar bg-success">${quote}%</div>
                 </div>
 
                 <div class="d-grid gap-2">
@@ -224,6 +231,11 @@ class OfflineLearningUI {
                 </div>
             </div>
         `;
+
+        // Keine style-Attribute im HTML (CSP style-src 'self'); ueber das CSSOM ist es erlaubt.
+        this.container.querySelector('#offline-pokal').style.fontSize = '4rem';
+        this.container.querySelector('#offline-quote').style.height = '20px';
+        this.container.querySelector('#offline-quote .progress-bar').style.width = `${quote}%`;
     }
 
     escapeHtml(text) {

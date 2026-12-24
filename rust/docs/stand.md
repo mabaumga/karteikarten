@@ -8,7 +8,7 @@ Zweig `feat/rust`, kein Merge nach `main` vor dem Umschalten (`bauplan.md`). Gem
 | W1 Domäne (KK-32) | 1a bis 1e grün, 1f offen | Begriffe und Ids, Leitner, Antwortprüfung, Lernmodi, Abfrage, Kartenauswahl, kombiniertes Lernen, Übungssets, Statistik, Startseite, Blockauswahl, Profil; 89 Domänen-Szenarien, Vertragsfälle für alle Port-Methoden gegen den Speicher |
 | W2 SQLite (KK-33) | 2a bis 2d grün (24.12.2026) | Schema-Abzug `adapter/db-sqlite/schema/django.sql` (25 Tabellen, 10 Migrationen) mit Wächter; `db-sqlite` setzt alle Ports um (`query!` gegen Cache, E1); eigene Tabelle `rs_sitzung`; 10 Vertragsfälle je Adapter (Speicher und SQLite, 36 Port-Methoden), Django-Formate eigens geprüft |
 | W3 Web (KK-34) | 3a bis 3d grün (24.12.2026) | `adapter/web` (axum, Askama): `/health/`, Fehlseiten, Sicherheits-Header mit CSP, Anmelden/Abmelden mit `rs_sitzung`, Login-Sperre (5/30 min, 429), Kennwortwechsel mit Pflicht-Weiche, CSRF wie Django, Hüllen aller 70 Routen; echte Umwelt `adapter/umwelt-system` (Europe/Berlin); HTTP-Szenarien `oeffentlich`, `anmeldung`, `rollen`, `sicherheit` gegen Rust: 235 grün, 6 `@nur_django` (Admin, keine CSP, Version 1.x) |
-| W4 Sync, PWA (KK-35) | 4a grün (24.12.2026) | `api/karte/<id>/antwort/`, `api/sync/pull/`, `api/sync/push/` (Web-Adapter `abgleich`); neuer Port `Offline` (Blöcke und Karten mit allen Feldern der Offline-Nutzung) in Speicher und SQLite samt Vertragsfall; HTTP-Szenarien `sync` (ohne die Seite `/lernen/offline/`, Welle 5) und die Antwort-Szenarien aus `lernen`: 32 grün gegen Rust |
+| W4 Sync, PWA (KK-35) | 4a und 4b grün (24.12.2026) | `api/karte/<id>/antwort/`, `api/sync/pull/`, `api/sync/push/` (Web-Adapter `abgleich`); neuer Port `Offline` (Blöcke und Karten mit allen Feldern der Offline-Nutzung) in Speicher und SQLite samt Vertragsfall; `/sw.js` mit Cache `karteikarten-rs-v1` und `no-cache`, Bootstrap 5.3.2 und Icons 1.11.1 unter `/static/` (aus dem npm-Paket, Prüfsumme wie Registry), Symbole als Dateien im Manifest, `offline-learning.js` ohne Inline-Handler und `style=`; `tests/js/` läuft gegen `pwa/` (Test `pwa_js`); HTTP-Szenarien `sync` (ohne die Seite `/lernen/offline/`, Welle 5) und die Antwort-Szenarien aus `lernen`: 32 grün gegen Rust |
 
 ## Offen in Welle 1
 
@@ -27,6 +27,17 @@ Zweig `feat/rust`, kein Merge nach `main` vor dem Umschalten (`bauplan.md`). Gem
 - Setzt ein Mitarbeiter in Welle 5 ein Kennwort zurück, müssen die Sitzungen des Kontos enden (in
   Django entwertet der geänderte Hash sie).
 
+## Offen aus Welle 4
+
+- Die Seite `/lernen/offline/` (Vorlage, Handler, Szenario am Ende von `sync.feature`) baut Welle 5;
+  KK-35 zählt sie zu Welle 4. Der Läufer nimmt das Szenario bis dahin aus (`not offlinelernen`).
+- Für die Vorlagen von Welle 5: Bootstrap unter `/static/bootstrap/5.3.2/bootstrap.min.css` und
+  `…/bootstrap.bundle.min.js`, Icons unter `/static/bootstrap-icons/1.11.1/bootstrap-icons.css`,
+  Symbol `/static/symbole/symbol-192.png` (etwa für `apple-touch-icon`). Die Anmeldung des Service
+  Workers kommt mit `static/js/seite.js` (`vorlagen-csp.md`). Die Karten-Klassen der Offline-Seite
+  (`flashcard`, `card-front`, `card-back`) stellt deren Stylesheet.
+- Der Wechsel des Service Workers an einem echten Gerät ist erst in Welle 6 geprobt (PWA-Probe).
+
 ## Aufbau
 
 - `domain/`: `id`, `lernstoff`, `leitner`, `antwortpruefung`, `lernmodus`, `abfrage`, `statistik`,
@@ -37,7 +48,7 @@ Zweig `feat/rust`, kein Merge nach `main` vor dem Umschalten (`bauplan.md`). Gem
   `rs.sql`), `.sqlx` (Abfrage-Cache). Neu erzeugen: `rust/scripts/schema-abzug.sh`,
   `rust/scripts/sqlx-cache.sh` (Entscheidungen E1 bis E4 in `entscheidungen.md`).
 - `adapter/web`: Router, Schichten (auflösen, Sitzung, Pflicht, CSRF), Anmeldung, Hüllen, PWA-Dateien
-  (`pwa/`, unverändert aus Django bis Welle 4); `adapter/umwelt-system`: Uhr, Zeitzone, Zufall.
+  (`pwa/`, für Rust angepasst in Welle 4), statische Dateien `static/` unter `/static/`, eingebaut ins Programm; `adapter/umwelt-system`: Uhr, Zeitzone, Zufall.
 - `app`: liest `KK_DATENBANK_URL`, `KK_ADRESSE`, `KK_GEHEIMNIS`, `KK_HINTER_PROXY`,
   `KK_KENNWORT_RUNDEN`; `karteikarten --health` für Docker.
 - HTTP-Szenarien gegen Rust: `rust/scripts/http-szenarien.sh` (Teil von `make rust-szenarien`), Saat
