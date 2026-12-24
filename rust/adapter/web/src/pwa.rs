@@ -123,6 +123,24 @@ static STATISCH: &[(&str, &str, &str, &[u8])] = &[
         EINE_STUNDE,
         include_bytes!("../static/js/meine-lernbloecke.js"),
     ),
+    (
+        "js/test-lernen-karte.js",
+        "application/javascript; charset=utf-8",
+        EINE_STUNDE,
+        include_bytes!("../static/js/test-lernen-karte.js"),
+    ),
+    (
+        "js/test-lernen-mc.js",
+        "application/javascript; charset=utf-8",
+        EINE_STUNDE,
+        include_bytes!("../static/js/test-lernen-mc.js"),
+    ),
+    (
+        "js/test-lernen-tippen.js",
+        "application/javascript; charset=utf-8",
+        EINE_STUNDE,
+        include_bytes!("../static/js/test-lernen-tippen.js"),
+    ),
 ];
 
 /// `/static/<pfad>`: eine der eingebauten Dateien, sonst 404.

@@ -1,0 +1,90 @@
+{% extends "basis.html" %}
+{% block titel %}{{ s.test.name }} - Karteikarten{% endblock %}
+{% block kopf_titel %}{{ s.test.name }}{% endblock %}
+{% block kopf_zurueck %}
+<a href="/tests/" class="text-white" aria-label="Zur&uuml;ck">
+    <i class="bi bi-chevron-left fs-5"></i>
+</a>
+{% endblock %}
+{% block kopf_aktion %}
+<a href="/tests/{{ s.test.id }}/bearbeiten/" class="text-white" aria-label="Test bearbeiten">
+    <i class="bi bi-pencil fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+{% include "_meldungen.html" %}
+
+{% if !s.test.beschreibung.is_empty() %}
+<p class="text-body-secondary">{{ s.test.beschreibung }}</p>
+{% endif %}
+
+<div class="row g-3 mb-3">
+    <div class="col-6">
+        <div class="card h-100">
+            <div class="card-body text-center py-3">
+                <div class="h4 mb-0 text-primary">{{ s.faellig }}</div>
+                <div class="small text-body-secondary">heute f&auml;llig</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6">
+        <a href="/tests/{{ s.test.id }}/fortschritt/" class="card h-100 text-decoration-none text-body">
+            <div class="card-body text-center py-3">
+                <i class="bi bi-bar-chart schrift-1-5rem"></i>
+                <div class="small text-body-secondary mt-1">Fortschritt</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="d-flex align-items-baseline justify-content-between mb-2">
+    <h2 class="h6 mb-0">{{ s.anzahl }} Karten</h2>
+    <span class="small text-body-secondary">Modus: {{ modus_name }}</span>
+</div>
+
+{% for gruppe in s.gruppen %}
+<details class="card mb-2" open>
+    <summary class="card-body py-2 d-flex align-items-center gap-2 zeiger">
+        <i class="bi bi-folder2 text-body-secondary flex-shrink-0"></i>
+        <span class="flex-grow-1 text-truncate">{{ gruppe.block.block.name }}</span>
+        <span class="small text-body-secondary flex-shrink-0">{{ gruppe.karten.len() }}</span>
+    </summary>
+    <div class="list-group list-group-flush border-top">
+        {% for karte in gruppe.karten %}
+        <div class="list-group-item d-flex align-items-center gap-2 py-2">
+            <span class="flex-grow-1 overflow-hidden">
+                <span class="d-block text-truncate">{{ karte.begriff }}</span>
+                <span class="d-block small text-body-secondary text-truncate">{{ karte.definition }}</span>
+            </span>
+            <form method="post" action="/tests/{{ s.test.id }}/karte/{{ karte.id }}/entfernen/" class="flex-shrink-0">
+                <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+                <button type="submit" class="btn btn-link btn-sm text-body-secondary p-1"
+                        aria-label="Karte aus dem Test nehmen" title="Aus dem Test nehmen">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+</details>
+{% endfor %}
+{% if s.gruppen.is_empty() %}
+<div class="text-center py-4">
+    <i class="bi bi-inbox display-4 text-body-secondary"></i>
+    <p class="text-body-secondary mt-3 mb-1">Dieser Test hat noch keine Karten.</p>
+    <p class="small text-body-secondary">
+        Lernblock &ouml;ffnen &rarr; <em>Karten</em> &rarr; W&ouml;rter w&auml;hlen &rarr;
+        <em>In Test &uuml;bernehmen</em>.
+    </p>
+</div>
+{% endif %}
+
+{% if s.anzahl > 0 %}
+<div class="aktionsleiste">
+    <a href="/tests/{{ s.test.id }}/lernen/" class="btn btn-primary btn-lg w-100">
+        <i class="bi bi-play-fill me-1"></i>
+        {% if s.faellig > 0 %}Test &uuml;ben ({{ s.faellig }}){% else %}Nichts f&auml;llig &ndash; trotzdem &uuml;ben{% endif %}
+    </a>
+</div>
+{% endif %}
+{% endblock %}
