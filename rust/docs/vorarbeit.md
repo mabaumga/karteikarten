@@ -118,6 +118,39 @@ Alle elf Fragen **entschieden 24.12.2026 (Marc: ja)**, jeweils wie empfohlen. Wo
 - Folge für den Probe-Plan: Rust startet keinen Import; das Verbot doppelter Schreiber betrifft nur noch
   den Webprozess.
 
+## Ergebnis der Vorarbeit-Tickets (24.12.2026)
+
+| Ticket | Ergebnis | Wo |
+|---|---|---|
+| KK-26 | ADR 0001 akzeptiert, echte Kopie für die Probe freigegeben (gezogen erst in Welle 6) | ADR 0001, `uebernahme-probe.md` |
+| KK-27 | ADR 0002 akzeptiert (Fragen 1, 2, 3, 6, 7) | ADR 0002 |
+| KK-28 | ADR 0003 akzeptiert; KK-38 in Django behoben (PR #89, ausgerollt noch nicht) | ADR 0003 |
+| KK-29 | ADR 0004 akzeptiert; Tag `rust-v0.1.0` und Anleitung liegen vor, kein Vendoring | ADR 0004 |
+| KK-30 | ADR 0006 akzeptiert; `.dockerignore` der Django-Fassung bleibt (1,5 MB JSON, kein Blocker) | ADR 0006 |
+| KK-31 | Doku-PR #88 gemergt | diese Datei, `messwerte.md` |
+| KK-32 | Fachregeln Doku gegen Code: Liste in `docs/http-szenarien.md` („Widersprüche“), Intervalle 1/2/4/7/14 gelten; JSON-Import neu als Tests | `tests/test_json_import.py` |
+| KK-33 | nichts vorab möglich außer dem Schema-Abzug, der laut ADR 0001 erst beim Bau entsteht | – |
+| KK-34 | Routenliste mit Rollen und Statuscodes liegt vor | `docs/http-szenarien.md` („Routentabelle“) |
+| KK-35 | Vertrag in `sync.feature`; KK-38 behoben, JS-Test unter `tests/js/` | ADR 0003 |
+| KK-36 | CSP-Funde je Vorlage | `rust/docs/vorlagen-csp.md` |
+| KK-37 | Import per Upload (KK-18), Fachregeln des Imports als Tests; Befehle und Cron: kein Cron, `import_lerninhalte` nur in `entrypoint.sh`, `backup_lerninhalte` von nichts aufgerufen | Abschnitt „Import (KK-18)“ |
+
+### Fachregeln des JSON-Imports (Maßstab für den Upload)
+
+Festgehalten in `tests/test_json_import.py` (Django gilt):
+
+- Lehrwerk über Name und Band, Einheit über Lehrwerk und Name, Block über Einheit und Name; vorhandene
+  werden aktualisiert, nicht verdoppelt.
+- Dieselbe Datei (gleicher SHA-256) ein zweites Mal: übersprungen. Ungültige Datei: nichts angelegt,
+  Meldung aus `validate_json`.
+- **Erneuter Import eines Blocks löscht alle seine Karten und legt sie neu an.** Per CASCADE fallen
+  damit der persönliche Leitner-Stand, Lernergebnisse und Übungstest-Zuordnungen dieser Karten weg,
+  auch wenn sich der Inhalt nicht ändert. Rust bildet das 1:1 ab; ein schonender Abgleich über den
+  Begriff ist Kandidat für `rust/docs/verbesserungen.md` (Frage an Marc).
+- Doppelter Begriff in einer Datei: eine Karte mit dem letzten Inhalt, gezählt werden beide.
+- Archiv und `ImportLog` gehören zum Ordner-Import; beim Upload entfällt das Verschieben, das Protokoll
+  bleibt als Anzeige des Ergebnisses.
+
 ## Funde dieser Vorarbeit
 
 - **KK-38:** `sync.js` wertet die Umleitung zur Anmeldeseite als erfolgreiches Hochladen und löscht die

@@ -48,7 +48,8 @@ damit).
 **483 Szenarien** (plus ein Wächter) (Beispielzeilen einzeln gezählt), alle grün gegen die
 Django-Fassung. Kein Lauf trägt mehr `@befund`: die 21 Läufe aus KK-20 bis KK-24 sind mit PR #87
 behoben und regulär. Ausgeschlossen ist nichts außer dem Import-Scheduler und den Management-Befehlen
-(KK-18) sowie dem Verhalten des Service Workers im Browser (JavaScript, kein HTTP-Vertrag).
+(KK-18; die Fachregeln des Imports prüft `tests/test_json_import.py`, die Rust-Fassung nimmt Dateien per
+Upload an) sowie dem Verhalten des Service Workers im Browser (JavaScript, kein HTTP-Vertrag).
 
 | Datei | Szenarien | Thema |
 |---|---|---|
