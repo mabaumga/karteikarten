@@ -1,0 +1,17 @@
+[package]
+name = "karteikarten"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Verdrahtung: Umgebung, Adapter und Server. Enthält keine Fachlichkeit."
+
+[lints]
+workspace = true
+
+[dependencies]
+karteikarten-db-memory = { workspace = true, optional = true }
+
+[features]
+# Start ohne Datenbank mit dem Speicher-Adapter, nur zum Ausprobieren. Das Release baut ohne
+# dieses Feature; dann fehlt der Speicher-Adapter im Binary ganz.
+demo = ["dep:karteikarten-db-memory"]

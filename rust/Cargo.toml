@@ -1,0 +1,29 @@
+[workspace]
+resolver = "3"
+members = ["domain", "adapter/*", "app", "tests/*"]
+
+[workspace.package]
+# Platzhalter bis zum Umschalten: Die erste Rust-Version ist 2.0.0 (Umschalt-PR mit `feat!:`),
+# vorher gibt es kein Rust-Release (rust/docs/bauplan.md, L2-rust-dod).
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+# Eigene Pakete
+karteikarten-db-memory = { path = "adapter/db-memory" }
+karteikarten-domain = { path = "domain" }
+karteikarten-umwelt-test = { path = "adapter/umwelt-test" }
+
+# Fremde Pakete (einzige Stelle für Versionen; Pakete ergänzen nur zusätzliche Features)
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+
+[profile.dev]
+debug = "line-tables-only"

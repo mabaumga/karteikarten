@@ -93,7 +93,17 @@ python-check:  ## Gate nur mit der Python-Version des Images
 # STACK.md, Skills); `check` bleibt als Alias.
 #
 # Siehe software/L0-entwicklungsphilosophie, Abschnitt Qualitaets-Gate.
-dod: python-check ## Definition of Done — DAS Gate (CI == lokal)
+#
+# Auf dem Migrationszweig `feat/rust` (KK-25, rust/docs/bauplan.md) ist das Python-Gate aus: Die
+# Django-Fassung bleibt dort unverändert, geprüft wird die Rust-Fassung. Wer ausserhalb von rust/
+# und features/domaene/ etwas ändert, schaltet es gezielt ein:
+#   make dod PYTHON_GATE=an
+# Szenario-Änderungen an features/http/ und tests/bdd/ prüft man gezielt mit `make szenarien`.
+PYTHON_GATE ?= aus
+
+dod: ## Definition of Done — DAS Gate (CI == lokal); Python-Teil nur mit PYTHON_GATE=an
+ifeq ($(PYTHON_GATE),an)
+	$(MAKE) python-check
 	DJANGO_SETTINGS_MODULE=config.settings $(PYTHON) manage.py check
 	$(MAKE) lint
 	$(MAKE) format-check
@@ -101,8 +111,85 @@ dod: python-check ## Definition of Done — DAS Gate (CI == lokal)
 	$(MAKE) migrations-check
 	$(MAKE) test
 	$(MAKE) szenarien
+else
+	@echo "Python-Gate aus (PYTHON_GATE=an schaltet es ein), nur die Rust-Prüfung läuft."
+endif
+	$(MAKE) rust-dod
 
 check: dod ## Alias, weil der Name in Doku und Fingern verankert ist
+
+# =============================================================================
+# Rust-Fassung (KK-25, rust/docs/bauplan.md) — Ziele mit Präfix rust-
+# =============================================================================
+# Ohne Verzeichnis rust/ (etwa auf main) melden die Ziele das und enden grün. Eigenes
+# Build-Verzeichnis je Worktree über CARGO_TARGET_DIR (L2-rust-hex „Parallele Aufträge“).
+
+.PHONY: rust-schnell rust-dod rust-szenarien rust-run rust-sqlx-cache rust-setup rust-arch \
+	rust-deny rust-machete rust-abdeckung
+
+RUST_MANIFEST = rust/Cargo.toml
+RUST_CARGO = export PATH="$$HOME/.cargo/bin:$$PATH"; command -v cargo >/dev/null || { echo "cargo fehlt (rustup)"; exit 1; };
+
+rust-schnell: ## Rust: nur fmt und clippy (Commit-Hook, wenige Sekunden)
+	@if [ -f $(RUST_MANIFEST) ]; then \
+		$(RUST_CARGO) \
+		cargo fmt --all --manifest-path $(RUST_MANIFEST) --check && \
+		cargo clippy --manifest-path $(RUST_MANIFEST) --workspace --all-targets --all-features -- -D warnings; \
+	else echo "kein rust/-Verzeichnis, Rust-Prüfung entfällt"; fi
+
+rust-dod: ## Rust: fmt, clippy (mit und ohne demo), Tests ohne Datenbank, arch, deny, machete
+	@if [ -f $(RUST_MANIFEST) ]; then \
+		$(RUST_CARGO) \
+		cargo fmt --all --manifest-path $(RUST_MANIFEST) --check && \
+		cargo clippy --manifest-path $(RUST_MANIFEST) --workspace --all-targets --all-features -- -D warnings && \
+		cargo clippy --manifest-path $(RUST_MANIFEST) -p karteikarten --all-targets -- -D warnings && \
+		cargo test --manifest-path $(RUST_MANIFEST) --workspace --all-features && \
+		rust/scripts/arch.sh && \
+		cargo deny --manifest-path $(RUST_MANIFEST) check && \
+		$(MAKE) --no-print-directory rust-machete; \
+	else echo "kein rust/-Verzeichnis, Rust-Prüfung entfällt"; fi
+
+rust-szenarien: ## Rust: VOLLER Lauf (auch ignorierte Tests; ab Welle 3 die HTTP-Szenarien gegen Rust), schreibt den Stempel für den Push-Hook
+	@if [ -f $(RUST_MANIFEST) ]; then rust/scripts/szenarien.sh; \
+	else echo "kein rust/-Verzeichnis, Rust-Prüfung entfällt"; fi
+
+rust-run: ## Rust: Programm mit Speicher-Adapter starten (Feature demo); der Server folgt in Welle 3
+	@$(RUST_CARGO) cargo run --manifest-path $(RUST_MANIFEST) -p karteikarten --features demo
+
+rust-sqlx-cache: ## Rust: Abfrage-Cache rust/.sqlx neu erzeugen (entsteht mit db-sqlite in Welle 2)
+	@echo "rust-sqlx-cache: noch kein db-sqlite-Adapter (Welle 2, KK-33), nichts zu tun."
+
+rust-arch: ## Rust: Schichtregeln aus den Abhängigkeiten prüfen
+	rust/scripts/arch.sh
+
+rust-deny: ## Rust: Lizenzen, Advisories und Quellen (cargo deny)
+	@$(RUST_CARGO) cargo deny --manifest-path $(RUST_MANIFEST) check
+
+rust-machete: ## Rust: ungenutzte Abhängigkeiten finden (cargo-machete)
+	@$(RUST_CARGO) command -v cargo-machete >/dev/null || { echo "cargo-machete fehlt: make rust-setup"; exit 1; }; \
+	cd rust && cargo machete
+
+rust-abdeckung: ## Rust: Zeilenabdeckung von Domain und Speicher-Adapter (nicht im Gate)
+	@$(RUST_CARGO) command -v cargo-llvm-cov >/dev/null || { echo "cargo-llvm-cov fehlt: make rust-setup"; exit 1; }; \
+	cargo llvm-cov --manifest-path $(RUST_MANIFEST) --workspace --all-features --ignore-filename-regex '(app/|tests/)'
+
+# Werkzeug-Versionen stehen allein in rust/werkzeuge.env, die Toolchain in rust/rust-toolchain.toml.
+-include rust/werkzeuge.env
+# cargo install nur, wenn genau diese Version fehlt. $(1) Paket, $(2) Version, $(3) Zusätze
+SQLX_CLI_OPTIONEN = --no-default-features --features rustls,sqlite
+define rust_install
+cargo install --list | grep -q '^$(1) v$(2):' || cargo install $(1) --locked --version =$(2) $(3)
+endef
+
+rust-setup: ## Rust: gepinnte Werkzeuge holen (cargo-deny, git-cliff, cargo-edit, machete, llvm-cov, sqlx-cli)
+	@$(RUST_CARGO) true
+	$(call rust_install,cargo-deny,$(CARGO_DENY_VERSION),)
+	$(call rust_install,git-cliff,$(GIT_CLIFF_VERSION),)
+	$(call rust_install,cargo-edit,$(CARGO_EDIT_VERSION),)
+	$(call rust_install,cargo-machete,$(CARGO_MACHETE_VERSION),)
+	$(call rust_install,sqlx-cli,$(SQLX_CLI_VERSION),$(SQLX_CLI_OPTIONEN))
+	$(call rust_install,cargo-llvm-cov,$(CARGO_LLVM_COV_VERSION),)
+	rustup component add llvm-tools-preview
 
 # --- Release (lokal) -----------------------------------------------------------
 # GitHub Actions ist flottenweit aus (INFRA-267). Das Release laeuft deshalb

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Voller Lauf der Rust-Fassung (`make rust-szenarien`): alle Tests einschließlich der ignorierten
+# (Datenbank, ab Welle 2 gegen eine Wegwerf-SQLite-Datei, kein Docker nötig). Ab Welle 3 kommen
+# die HTTP-Szenarien unter features/http/ gegen das Rust-Programm dazu (KK_BASIS_URL,
+# tests/bdd/http/instanz.py). Nach grünem Lauf schreibt er den Stempel für den Push-Hook.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="$HOME/.cargo/bin:$PATH"
+
+echo "== Rust: alle Tests, auch ignorierte"
+cargo test --workspace --all-features -- --include-ignored
+
+scripts/szenarien-stempel.sh schreiben

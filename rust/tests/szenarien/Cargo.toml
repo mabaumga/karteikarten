@@ -1,0 +1,16 @@
+[package]
+name = "karteikarten-szenarien"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Domänen-Szenarien aus features/domaene/ und Vertragstests gegen die Domain mit dem Speicher-Adapter. Kein Ziel von app."
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+karteikarten-db-memory = { workspace = true }
+
+[[test]]
+name = "vertraege"
+path = "vertraege.rs"

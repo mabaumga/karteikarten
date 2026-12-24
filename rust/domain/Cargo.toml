@@ -1,0 +1,11 @@
+[package]
+name = "karteikarten-domain"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Fachdomäne von karteikarten: Regeln, Anwendungsfälle und Ports. Kennt weder Datenbank noch HTTP."
+
+[lints]
+workspace = true
+
+[dependencies]

@@ -60,11 +60,30 @@ repos:
         types_or: [python, pyi]
         require_serial: true
 
+  # Rust-Fassung (KK-25, L2-rust-dod): beim Commit die schnelle Stufe (fmt, clippy), beim Push das
+  # Gate `make dod` (ruft rust-dod mit) und die Prüfung, ob `make rust-szenarien` für diesen Stand
+  # gelaufen ist (Stempel, nur bei Änderung an rust/, features/ oder tests/bdd/).
   - repo: local
     hooks:
+      - id: rust-schnell
+        name: rust schnell (fmt, clippy)
+        entry: make rust-schnell
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
       - id: make-check
-        name: make check (Django-Checks + Lint + Tests)
+        name: make dod (Gate, Rust-Teil eingeschlossen)
         entry: make dod
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+
+      - id: rust-szenarien-stempel
+        name: rust-szenarien gelaufen? (Stempel, nur bei Änderung an Code/Szenarien)
+        entry: rust/scripts/szenarien-stempel.sh pruefen
         language: system
         pass_filenames: false
         always_run: true
