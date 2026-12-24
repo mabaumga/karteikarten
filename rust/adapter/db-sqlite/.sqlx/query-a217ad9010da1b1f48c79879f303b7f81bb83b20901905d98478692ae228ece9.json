@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE karteikarten_test SET name = ?, beschreibung = ?, aktualisiert_am = ?\n             WHERE id = ? AND benutzer_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "a217ad9010da1b1f48c79879f303b7f81bb83b20901905d98478692ae228ece9"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE karteikarten_benutzerstatistik SET bevorzugter_modus = ? WHERE benutzer_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "65b87322a81a14d2c40bd658de1cc02a9c2657dc45354e5e8a52c55b9d363b41"
+}

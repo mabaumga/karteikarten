@@ -1,22 +1,26 @@
 //! Vertragstests der Bestands-Ports: Jede Port-Methode steckt in mindestens einem Fall. Ein Fall
 //! ist eine generische Funktion über `Bestaende + Vorbereiten`; das Makro `faelle!` macht daraus
-//! je Adapter einen eigenen Test (`speicher::<fall>`, ab Welle 2 `sqlite::<fall>`). Ein Fall legt
-//! seine Daten selbst an (eindeutige Namen) und prüft nur diese.
+//! je Adapter einen eigenen Test (`speicher::<fall>`, `sqlite::<fall>`). Ein Fall legt seine Daten
+//! selbst an (eindeutige Namen) und prüft nur diese. Der SQLite-Adapter läuft je Fall auf einer
+//! eigenen Wegwerf-Datei aus dem Schema-Abzug (kein Docker, deshalb auch in `make rust-dod`).
 //!
-//! Was kein Port anlegen kann (Lernstoff, Konten), legt `Vorbereiten` je Adapter an.
+//! Was kein Port anlegen kann (Lernstoff, Konten), legt `Vorbereiten` je Adapter an: im Speicher
+//! über dessen Methoden, in SQLite per SQL in den Formaten der Django-Fassung (wie die Saat der
+//! HTTP-Szenarien, `tests/bdd/http/testdaten.py`).
 
 use std::future::Future;
 
 use chrono::{NaiveDate, NaiveDateTime};
 use karteikarten_db_memory::Speicher;
+use karteikarten_db_sqlite::Sqlite;
 use karteikarten_domain::id::{
-    BenutzerId, JahrgangsstufeId, KarteId, LernblockId, SchulfachId, TestId,
+    BenutzerId, EinheitId, JahrgangsstufeId, KarteId, LehrwerkId, LernblockId, SchulfachId, TestId,
 };
 use karteikarten_domain::leitner::{Kartenstand, Stufe};
 use karteikarten_domain::lernmodus::Lernmodus;
 use karteikarten_domain::lernstoff::Lernblock;
 use karteikarten_domain::ports::{
-    Antwortbuchung, Benennung, Bestaende, Ergebnis, Lernergebnis, Tagesstatistik,
+    Antwortbuchung, Benennung, Bestaende, Ergebnis, Fehler, Lernergebnis, Tagesstatistik,
 };
 
 /// Was ein Fall anlegt, ohne dass es einen Port dafür gibt.
@@ -34,6 +38,30 @@ trait Vorbereiten {
         begriff: &str,
     ) -> impl Future<Output = Ergebnis<KarteId>>;
     fn neu_konto(&self, name: &str) -> impl Future<Output = Ergebnis<BenutzerId>>;
+    fn neu_buch(
+        &self,
+        name: &str,
+        schulfach: Option<SchulfachId>,
+    ) -> impl Future<Output = Ergebnis<LehrwerkId>>;
+    fn neu_kapitel(
+        &self,
+        buch: LehrwerkId,
+        name: &str,
+    ) -> impl Future<Output = Ergebnis<EinheitId>>;
+    fn neu_block_im_kapitel(
+        &self,
+        name: &str,
+        kapitel: EinheitId,
+        schulfach: Option<SchulfachId>,
+    ) -> impl Future<Output = Ergebnis<LernblockId>>;
+    /// Konto mit Kennwort-Hash, `is_active` und Pflicht zum Kennwortwechsel.
+    fn neu_zugang(
+        &self,
+        name: &str,
+        hash: &str,
+        aktiv: bool,
+        pflicht: bool,
+    ) -> impl Future<Output = Ergebnis<BenutzerId>>;
 }
 
 impl Vorbereiten for Speicher {
@@ -61,6 +89,195 @@ impl Vorbereiten for Speicher {
     async fn neu_konto(&self, name: &str) -> Ergebnis<BenutzerId> {
         self.benutzer_anlegen(name, false)
     }
+    async fn neu_buch(&self, name: &str, schulfach: Option<SchulfachId>) -> Ergebnis<LehrwerkId> {
+        self.lehrwerk_anlegen(name, "", schulfach)
+    }
+    async fn neu_kapitel(&self, buch: LehrwerkId, name: &str) -> Ergebnis<EinheitId> {
+        self.einheit_anlegen(buch, name, 1)
+    }
+    async fn neu_block_im_kapitel(
+        &self,
+        name: &str,
+        kapitel: EinheitId,
+        schulfach: Option<SchulfachId>,
+    ) -> Ergebnis<LernblockId> {
+        self.lernblock_anlegen(Lernblock {
+            id: LernblockId::from_trusted(0),
+            name: name.into(),
+            schulfach,
+            jahrgangsstufe: None,
+            einheit: Some(kapitel),
+            bidirektional: false,
+            vorderseite: None,
+            rueckseite: None,
+        })
+    }
+    async fn neu_zugang(
+        &self,
+        name: &str,
+        hash: &str,
+        aktiv: bool,
+        pflicht: bool,
+    ) -> Ergebnis<BenutzerId> {
+        let id = self.benutzer_anlegen(name, false)?;
+        self.zugang_setzen(id, hash, aktiv)?;
+        self.pflicht_setzen(id, pflicht)?;
+        Ok(id)
+    }
+}
+
+/// Wegwerf-Datei je Fall, im Build-Verzeichnis des Tests (nicht in `/tmp`).
+async fn wegwerf() -> Sqlite {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static NUMMER: AtomicUsize = AtomicUsize::new(0);
+    let verzeichnis = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
+    let pfad = verzeichnis.join(format!(
+        "vertrag-{}-{}.sqlite3",
+        std::process::id(),
+        NUMMER.fetch_add(1, Ordering::Relaxed)
+    ));
+    match Sqlite::neu_aus_schema(&pfad).await {
+        Ok(s) => s,
+        Err(e) => panic!("Wegwerf-Datenbank: {e}"),
+    }
+}
+
+fn sql(e: sqlx::Error) -> Fehler {
+    Fehler(format!("Vorbereiten: {e}"))
+}
+
+const JETZT: &str = "2026-12-24 08:00:00.123456";
+
+impl Vorbereiten for Sqlite {
+    async fn neu_schulfach(&self, name: &str) -> Ergebnis<SchulfachId> {
+        let r =
+            sqlx::query("INSERT INTO karteikarten_schulfach (name, beschreibung) VALUES (?, '')")
+                .bind(name)
+                .execute(self.pool())
+                .await
+                .map_err(sql)?;
+        Ok(SchulfachId::from_trusted(r.last_insert_rowid()))
+    }
+    async fn neu_stufe(&self, stufe: i64) -> Ergebnis<JahrgangsstufeId> {
+        let r = sqlx::query(
+            "INSERT INTO karteikarten_jahrgangsstufe (stufe, bezeichnung) VALUES (?, '')",
+        )
+        .bind(stufe)
+        .execute(self.pool())
+        .await
+        .map_err(sql)?;
+        Ok(JahrgangsstufeId::from_trusted(r.last_insert_rowid()))
+    }
+    async fn neu_block(&self, name: &str, schulfach: Option<SchulfachId>) -> Ergebnis<LernblockId> {
+        block_einfuegen(self, name, None, schulfach).await
+    }
+    async fn neu_karte(&self, block: LernblockId, begriff: &str) -> Ergebnis<KarteId> {
+        let r = sqlx::query(
+            "INSERT INTO karteikarten_karteikarte (lernblock_id, begriff, definition, beispiele,
+                beispiel_json, zusatz_label, zusatz_wert, zusatz_json, tags, seite, fach,
+                naechste_wiederholung, erstellt_am, aktualisiert_am)
+             VALUES (?, ?, ?, '', '{}', '', '', '{}', '[]', '', 1, '2026-12-24', ?, ?)",
+        )
+        .bind(block.get())
+        .bind(begriff)
+        .bind(format!("{begriff}-def"))
+        .bind(JETZT)
+        .bind(JETZT)
+        .execute(self.pool())
+        .await
+        .map_err(sql)?;
+        Ok(KarteId::from_trusted(r.last_insert_rowid()))
+    }
+    async fn neu_konto(&self, name: &str) -> Ergebnis<BenutzerId> {
+        self.neu_zugang(name, "", true, false).await
+    }
+    async fn neu_buch(&self, name: &str, schulfach: Option<SchulfachId>) -> Ergebnis<LehrwerkId> {
+        let r = sqlx::query(
+            "INSERT INTO karteikarten_lehrwerk (name, band, verlag, sprachen, erstellt_am,
+                jahrgangsstufe_id, schulfach_id) VALUES (?, '', '', '[]', ?, NULL, ?)",
+        )
+        .bind(name)
+        .bind(JETZT)
+        .bind(schulfach.map(SchulfachId::get))
+        .execute(self.pool())
+        .await
+        .map_err(sql)?;
+        Ok(LehrwerkId::from_trusted(r.last_insert_rowid()))
+    }
+    async fn neu_kapitel(&self, buch: LehrwerkId, name: &str) -> Ergebnis<EinheitId> {
+        let r = sqlx::query(
+            "INSERT INTO karteikarten_lehrwerkunit (name, beschreibung, reihenfolge, lehrwerk_id)
+             VALUES (?, '', 1, ?)",
+        )
+        .bind(name)
+        .bind(buch.get())
+        .execute(self.pool())
+        .await
+        .map_err(sql)?;
+        Ok(EinheitId::from_trusted(r.last_insert_rowid()))
+    }
+    async fn neu_block_im_kapitel(
+        &self,
+        name: &str,
+        kapitel: EinheitId,
+        schulfach: Option<SchulfachId>,
+    ) -> Ergebnis<LernblockId> {
+        block_einfuegen(self, name, Some(kapitel), schulfach).await
+    }
+    async fn neu_zugang(
+        &self,
+        name: &str,
+        hash: &str,
+        aktiv: bool,
+        pflicht: bool,
+    ) -> Ergebnis<BenutzerId> {
+        let r = sqlx::query(
+            "INSERT INTO auth_user (password, is_superuser, username, first_name, last_name,
+                email, is_staff, is_active, date_joined) VALUES (?, 0, ?, '', '', '', 0, ?, ?)",
+        )
+        .bind(hash)
+        .bind(name)
+        .bind(aktiv)
+        .bind(JETZT)
+        .execute(self.pool())
+        .await
+        .map_err(sql)?;
+        let id = r.last_insert_rowid();
+        sqlx::query(
+            "INSERT INTO karteikarten_benutzerstatistik (benutzer_id, muss_passwort_aendern,
+                letzter_lerntag, streak, gesamt_gelernt, gesamt_richtig, bevorzugter_modus,
+                bevorzugte_jahrgangsstufe_id) VALUES (?, ?, NULL, 0, 0, 0, 'klassisch', NULL)",
+        )
+        .bind(id)
+        .bind(pflicht)
+        .execute(self.pool())
+        .await
+        .map_err(sql)?;
+        Ok(BenutzerId::from_trusted(id))
+    }
+}
+
+async fn block_einfuegen(
+    s: &Sqlite,
+    name: &str,
+    kapitel: Option<EinheitId>,
+    schulfach: Option<SchulfachId>,
+) -> Ergebnis<LernblockId> {
+    let r = sqlx::query(
+        "INSERT INTO karteikarten_lernblock (name, beschreibung, bidirektional, thema, lehrbuch,
+            feld_konfiguration, import_quelle, import_hash, erstellt_am, aktualisiert_am,
+            jahrgangsstufe_id, schulfach_id, lehrwerk_unit_id)
+         VALUES (?, '', 0, '', '', '{}', '', '', ?, ?, NULL, ?, ?)",
+    )
+    .bind(name)
+    .bind(JETZT)
+    .bind(JETZT)
+    .bind(schulfach.map(SchulfachId::get))
+    .bind(kapitel.map(EinheitId::get))
+    .execute(s.pool())
+    .await
+    .map_err(sql)?;
+    Ok(LernblockId::from_trusted(r.last_insert_rowid()))
 }
 
 fn tag(t: u32) -> NaiveDate {
@@ -399,24 +616,159 @@ async fn uebungssets<B: Bestaende + Vorbereiten>(b: &B) {
     );
 }
 
+/// Lehrwerk und Einheit lesen; das Schulfach des Lehrwerks geht dem des Blocks vor.
+async fn lehrwerk_und_einheit<B: Bestaende + Vorbereiten>(b: &B) {
+    let englisch = b.neu_schulfach("Vertrag-Englisch").await.unwrap();
+    let anderes = b.neu_schulfach("Vertrag-Anderes").await.unwrap();
+    let buch = b.neu_buch("Vertrag-Buch", Some(englisch)).await.unwrap();
+    let kapitel = b.neu_kapitel(buch, "Vertrag-Kapitel").await.unwrap();
+    let block = b
+        .neu_block_im_kapitel("Vertrag-Im-Kapitel", kapitel, Some(anderes))
+        .await
+        .unwrap();
+
+    let lw = b.lehrwerk(buch).await.unwrap().unwrap();
+    assert_eq!(
+        (lw.name.as_str(), lw.schulfach),
+        ("Vertrag-Buch", Some(englisch))
+    );
+    let e = b.einheit(kapitel).await.unwrap().unwrap();
+    assert_eq!((e.lehrwerk, e.name.as_str()), (buch, "Vertrag-Kapitel"));
+    assert!(
+        b.lehrwerk(LehrwerkId::from_trusted(987_654))
+            .await
+            .unwrap()
+            .is_none()
+    );
+    assert!(
+        b.einheit(EinheitId::from_trusted(987_654))
+            .await
+            .unwrap()
+            .is_none()
+    );
+
+    let eb = b.lernblock(block).await.unwrap().unwrap();
+    assert_eq!(eb.block.einheit, Some(kapitel));
+    assert_eq!(eb.einordnung.lehrwerk.map(|l| l.id), Some(buch));
+    assert_eq!(eb.einordnung.einheit.map(|e| e.id), Some(kapitel));
+    assert_eq!(eb.einordnung.schulfach.map(|f| f.id), Some(englisch));
+}
+
+/// Texte sortieren byteweise wie SQLite ohne Collation: Großbuchstaben vor kleinen, Umlaute hinten.
+async fn sortierung_byteweise<B: Bestaende + Vorbereiten>(b: &B) {
+    let namen = ["Vertrag-Ä", "Vertrag-b", "Vertrag-Z", "Vertrag-a"];
+    for n in namen {
+        b.neu_block(n, None).await.unwrap();
+    }
+    let reihe: Vec<String> = b
+        .lernbloecke()
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|e| e.block.name)
+        .filter(|n| namen.contains(&n.as_str()))
+        .collect();
+    assert_eq!(
+        reihe,
+        vec!["Vertrag-Z", "Vertrag-a", "Vertrag-b", "Vertrag-Ä"]
+    );
+}
+
+/// Anmeldung und Sitzungen: aktive Konten, Ablauf, Pflicht zum Wechsel, Kennwortwechsel beendet
+/// die anderen Sitzungen.
+async fn zugang<B: Bestaende + Vorbereiten>(b: &B) {
+    let lena = b
+        .neu_zugang("vertrag-lena", "pbkdf2_sha256$1$salz$alt", true, true)
+        .await
+        .unwrap();
+    let gesperrt = b
+        .neu_zugang("vertrag-gesperrt", "pbkdf2_sha256$1$salz$x", false, false)
+        .await
+        .unwrap();
+    assert!(b.anmeldekonto("vertrag-niemand").await.unwrap().is_none());
+    assert!(
+        b.anmeldekonto("VERTRAG-LENA").await.unwrap().is_none(),
+        "genau wie Django"
+    );
+    let k = b.anmeldekonto("vertrag-lena").await.unwrap().unwrap();
+    assert_eq!(
+        (k.id, k.kennwort_hash.as_str(), k.aktiv),
+        (lena, "pbkdf2_sha256$1$salz$alt", true)
+    );
+    assert!(
+        !b.anmeldekonto("vertrag-gesperrt")
+            .await
+            .unwrap()
+            .unwrap()
+            .aktiv
+    );
+
+    let (jetzt, ablauf) = (zeit(24, 8), zeit(24, 9));
+    b.sitzung_eroeffnen(lena, "hash-a", ablauf, jetzt)
+        .await
+        .unwrap();
+    b.sitzung_eroeffnen(lena, "hash-b", ablauf, jetzt)
+        .await
+        .unwrap();
+    b.sitzung_eroeffnen(gesperrt, "hash-g", ablauf, jetzt)
+        .await
+        .unwrap();
+    let s = b.sitzungskonto("hash-a", jetzt).await.unwrap().unwrap();
+    assert_eq!((s.benutzer.id, s.muss_passwort_aendern), (lena, true));
+    assert!(
+        b.sitzungskonto("hash-a", ablauf).await.unwrap().is_none(),
+        "abgelaufen"
+    );
+    assert!(b.sitzungskonto("hash-x", jetzt).await.unwrap().is_none());
+    assert!(
+        b.sitzungskonto("hash-g", jetzt).await.unwrap().is_none(),
+        "gesperrt"
+    );
+
+    b.kennwort_setzen(lena, "pbkdf2_sha256$1$salz$neu", "hash-a")
+        .await
+        .unwrap();
+    assert_eq!(
+        b.kennwort_hash(lena).await.unwrap().as_deref(),
+        Some("pbkdf2_sha256$1$salz$neu")
+    );
+    let s = b.sitzungskonto("hash-a", jetzt).await.unwrap().unwrap();
+    assert!(!s.muss_passwort_aendern);
+    assert!(
+        b.sitzungskonto("hash-b", jetzt).await.unwrap().is_none(),
+        "andere enden"
+    );
+    b.sitzung_beenden("hash-a").await.unwrap();
+    b.sitzung_beenden("hash-a").await.unwrap();
+    assert!(b.sitzungskonto("hash-a", jetzt).await.unwrap().is_none());
+    assert!(
+        b.kennwort_hash(BenutzerId::from_trusted(987_654))
+            .await
+            .unwrap()
+            .is_none()
+    );
+}
+
 macro_rules! faelle {
     ($modul:ident, $neu:expr) => {
         mod $modul {
             use super::*;
 
             faelle!(@fall $neu, lernstoff_lesen, kartenstaende, antwort_buchen,
-                lernergebnisse_zwischen, statistik_und_profil, blockwahl, uebungssets);
+                lernergebnisse_zwischen, statistik_und_profil, blockwahl, uebungssets,
+                lehrwerk_und_einheit, sortierung_byteweise, zugang);
         }
     };
     (@fall $neu:expr, $($fall:ident),+) => {
         $(
             #[tokio::test]
             async fn $fall() {
-                let b = $neu;
+                let b = $neu.await;
                 super::$fall(&b).await;
             }
         )+
     };
 }
 
-faelle!(speicher, Speicher::neu());
+faelle!(speicher, async { Speicher::neu() });
+faelle!(sqlite, wegwerf());

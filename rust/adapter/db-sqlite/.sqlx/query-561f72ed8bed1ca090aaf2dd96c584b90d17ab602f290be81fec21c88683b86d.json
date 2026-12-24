@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE karteikarten_benutzerstatistik\n             SET gesamt_gelernt = gesamt_gelernt + 1, gesamt_richtig = gesamt_richtig + ?\n             WHERE benutzer_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "561f72ed8bed1ca090aaf2dd96c584b90d17ab602f290be81fec21c88683b86d"
+}

@@ -13,10 +13,12 @@ use std::future::Future;
 
 use chrono::{NaiveDate, NaiveDateTime};
 
-use crate::id::{BenutzerId, JahrgangsstufeId, KarteId, LernblockId, TestId};
+use crate::id::{
+    BenutzerId, EinheitId, JahrgangsstufeId, KarteId, LehrwerkId, LernblockId, TestId,
+};
 use crate::leitner::Kartenstand;
 use crate::lernmodus::Lernmodus;
-use crate::lernstoff::{EingeordneterBlock, Jahrgangsstufe, Karte, Schulfach};
+use crate::lernstoff::{EingeordneterBlock, Einheit, Jahrgangsstufe, Karte, Lehrwerk, Schulfach};
 
 /// Ein Fehler der Außenwelt (Datenbank nicht erreichbar o. ä.). Fachliche Ablehnungen sind
 /// keine Fehler, sondern Ergebnisse der Anwendungsfälle.
@@ -154,6 +156,10 @@ pub trait Lernstoff: Send + Sync + 'static {
     fn schulfaecher(&self) -> impl Future<Output = Ergebnis<Vec<Schulfach>>> + Send;
     /// Alle Jahrgangsstufen, nach Stufe sortiert.
     fn jahrgangsstufen(&self) -> impl Future<Output = Ergebnis<Vec<Jahrgangsstufe>>> + Send;
+    /// Ein Lehrwerk („Buch“), `None`, wenn es es nicht gibt.
+    fn lehrwerk(&self, id: LehrwerkId) -> impl Future<Output = Ergebnis<Option<Lehrwerk>>> + Send;
+    /// Eine Einheit („Kapitel“), `None`, wenn es sie nicht gibt.
+    fn einheit(&self, id: EinheitId) -> impl Future<Output = Ergebnis<Option<Einheit>>> + Send;
 }
 
 /// Der persönliche Lernstand: Kartenstände, Antworten, Statistik, gewählte Blöcke.
@@ -290,10 +296,67 @@ pub trait Uebungssets: Send + Sync + 'static {
     ) -> impl Future<Output = Ergebnis<()>> + Send;
 }
 
-/// Alle Bestands-Ports zusammen; Vertragstests laufen je Gruppe gegen jeden Adapter.
-pub trait Bestaende: Lernstoff + Lernstand + Konten + Uebungssets {}
+/// Was die Anmeldung über ein Konto wissen muss (`auth_user`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Anmeldekonto {
+    pub id: BenutzerId,
+    /// Der gespeicherte Wert im Django-Format (`pbkdf2_sha256$…`).
+    pub kennwort_hash: String,
+    /// `is_active`: Gesperrte Konten kommen nicht hinein (Djangos `ModelBackend`).
+    pub aktiv: bool,
+}
 
-impl<T: Lernstoff + Lernstand + Konten + Uebungssets> Bestaende for T {}
+/// Das Konto einer gültigen Sitzung samt der Pflicht zum Kennwortwechsel.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Sitzungskonto {
+    pub benutzer: Benutzer,
+    pub muss_passwort_aendern: bool,
+}
+
+/// Anmeldung und Sitzungen (ADR 0002). Gespeichert wird nur der SHA-256 des Sitzungs-Tokens; den
+/// rechnet der Web-Adapter (`chassis-sitzung`). Kennwörter prüft und hasht der Web-Adapter
+/// (`chassis-zugang`); hier liegen nur die gespeicherten Werte.
+pub trait Zugang: Send + Sync + 'static {
+    /// Das Konto zum Benutzernamen (genau, wie Djangos `ModelBackend`), auch ein gesperrtes.
+    fn anmeldekonto(
+        &self,
+        benutzername: &str,
+    ) -> impl Future<Output = Ergebnis<Option<Anmeldekonto>>> + Send;
+    /// Eine Sitzung anlegen und `last_login` setzen, in einem Zug.
+    fn sitzung_eroeffnen(
+        &self,
+        benutzer: BenutzerId,
+        token_hash: &str,
+        ablauf: Zeitpunkt,
+        jetzt: Zeitpunkt,
+    ) -> impl Future<Output = Ergebnis<()>> + Send;
+    /// Das Konto der Sitzung, wenn sie zu `jetzt` gilt und das Konto aktiv ist; sonst `None`.
+    fn sitzungskonto(
+        &self,
+        token_hash: &str,
+        jetzt: Zeitpunkt,
+    ) -> impl Future<Output = Ergebnis<Option<Sitzungskonto>>> + Send;
+    /// Die Sitzung beenden; eine unbekannte ist kein Fehler.
+    fn sitzung_beenden(&self, token_hash: &str) -> impl Future<Output = Ergebnis<()>> + Send;
+    /// Der gespeicherte Kennwort-Wert eines Kontos.
+    fn kennwort_hash(
+        &self,
+        benutzer: BenutzerId,
+    ) -> impl Future<Output = Ergebnis<Option<String>>> + Send;
+    /// Neues Kennwort setzen, die Pflicht zum Wechsel aufheben und alle anderen Sitzungen des
+    /// Kontos beenden (Djangos `update_session_auth_hash`: nur die eigene bleibt), in einem Zug.
+    fn kennwort_setzen(
+        &self,
+        benutzer: BenutzerId,
+        kennwort_hash: &str,
+        behalten: &str,
+    ) -> impl Future<Output = Ergebnis<()>> + Send;
+}
+
+/// Alle Bestands-Ports zusammen; Vertragstests laufen je Gruppe gegen jeden Adapter.
+pub trait Bestaende: Lernstoff + Lernstand + Konten + Uebungssets + Zugang {}
+
+impl<T: Lernstoff + Lernstand + Konten + Uebungssets + Zugang> Bestaende for T {}
 
 /// Alles Unreine: Uhr und Zufall. `umwelt-test` setzt beides fest, `app` echt um.
 pub trait Umwelt: Send + Sync + 'static {

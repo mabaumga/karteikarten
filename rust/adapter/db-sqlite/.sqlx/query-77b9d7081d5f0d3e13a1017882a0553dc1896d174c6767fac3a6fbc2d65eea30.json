@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE karteikarten_benutzerstatistik SET streak = ?, letzter_lerntag = ?\n                 WHERE benutzer_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "77b9d7081d5f0d3e13a1017882a0553dc1896d174c6767fac3a6fbc2d65eea30"
+}

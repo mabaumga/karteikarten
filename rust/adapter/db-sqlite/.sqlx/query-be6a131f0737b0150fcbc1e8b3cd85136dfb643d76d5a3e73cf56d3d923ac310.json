@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO karteikarten_test_karten (test_id, karteikarte_id)\n             SELECT ?1, j.value FROM json_each(?2) j\n             WHERE EXISTS (SELECT 1 FROM karteikarten_karteikarte k WHERE k.id = j.value)\n               AND NOT EXISTS (SELECT 1 FROM karteikarten_test_karten tk\n                               WHERE tk.test_id = ?1 AND tk.karteikarte_id = j.value)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "be6a131f0737b0150fcbc1e8b3cd85136dfb643d76d5a3e73cf56d3d923ac310"
+}

@@ -8,6 +8,7 @@ pub mod blockauswahl;
 pub mod fassade;
 pub mod lernen;
 pub mod uebungssets;
+pub mod zugang;
 
 use crate::id::{BenutzerId, KarteId};
 use crate::leitner::Kartenstand;

@@ -19,8 +19,9 @@ use karteikarten_domain::lernstoff::{
     EingeordneterBlock, Einheit, Einordnung, Jahrgangsstufe, Karte, Lehrwerk, Lernblock, Schulfach,
 };
 use karteikarten_domain::ports::{
-    Antwortbuchung, Benennung, Benutzer, Benutzerstatistik, Ergebnis, Fehler, Konten, Lernergebnis,
-    Lernstand, Lernstoff, Tagesstatistik, Test, Uebungssets, Zeitpunkt,
+    Anmeldekonto, Antwortbuchung, Benennung, Benutzer, Benutzerstatistik, Ergebnis, Fehler, Konten,
+    Lernergebnis, Lernstand, Lernstoff, Sitzungskonto, Tagesstatistik, Test, Uebungssets,
+    Zeitpunkt, Zugang,
 };
 
 #[derive(Debug, Default)]
@@ -41,6 +42,11 @@ struct Inhalt {
     /// Gewählte Blöcke je Konto, in der Reihenfolge der Wahl.
     wahl: BTreeMap<BenutzerId, Vec<LernblockId>>,
     tests: BTreeMap<TestId, Test>,
+    /// Kennwort-Hash und `is_active` je Konto.
+    kennwoerter: BTreeMap<BenutzerId, (String, bool)>,
+    letzte_anmeldung: BTreeMap<BenutzerId, Zeitpunkt>,
+    /// Sitzungen je Token-Hash: Konto und Ablauf.
+    sitzungen: BTreeMap<String, (BenutzerId, Zeitpunkt)>,
 }
 
 impl Inhalt {
@@ -227,6 +233,25 @@ impl Speicher {
         Ok(id)
     }
 
+    /// Kennwort-Hash und `is_active` eines Kontos setzen (neue Konten: leerer Hash, aktiv).
+    pub fn zugang_setzen(&self, benutzer: BenutzerId, hash: &str, aktiv: bool) -> Ergebnis<()> {
+        self.sperren()?
+            .kennwoerter
+            .insert(benutzer, (hash.to_string(), aktiv));
+        Ok(())
+    }
+
+    /// Die Pflicht zum Kennwortwechsel setzen.
+    pub fn pflicht_setzen(&self, benutzer: BenutzerId, pflicht: bool) -> Ergebnis<()> {
+        self.sperren()?.statistik(benutzer).muss_passwort_aendern = pflicht;
+        Ok(())
+    }
+
+    /// `last_login` eines Kontos, falls gesetzt.
+    pub fn letzte_anmeldung(&self, benutzer: BenutzerId) -> Ergebnis<Option<Zeitpunkt>> {
+        Ok(self.sperren()?.letzte_anmeldung.get(&benutzer).copied())
+    }
+
     /// Eine Antwort mit beliebigem Zeitstempel eintragen, ohne Stand und Statistik zu ändern.
     pub fn lernergebnis_eintragen(
         &self,
@@ -317,6 +342,114 @@ impl Lernstoff for Speicher {
             self.sperren()?.jahrgangsstufen.values().cloned().collect();
         liste.sort_by_key(|j| (j.stufe, j.id));
         Ok(liste)
+    }
+
+    async fn lehrwerk(&self, id: LehrwerkId) -> Ergebnis<Option<Lehrwerk>> {
+        Ok(self.sperren()?.lehrwerke.get(&id).cloned())
+    }
+
+    async fn einheit(&self, id: EinheitId) -> Ergebnis<Option<Einheit>> {
+        Ok(self.sperren()?.einheiten.get(&id).cloned())
+    }
+}
+
+impl Zugang for Speicher {
+    async fn anmeldekonto(&self, benutzername: &str) -> Ergebnis<Option<Anmeldekonto>> {
+        let i = self.sperren()?;
+        Ok(i.benutzer
+            .values()
+            .find(|b| b.benutzername == benutzername)
+            .map(|b| {
+                let (hash, aktiv) = i
+                    .kennwoerter
+                    .get(&b.id)
+                    .cloned()
+                    .unwrap_or_else(|| (String::new(), true));
+                Anmeldekonto {
+                    id: b.id,
+                    kennwort_hash: hash,
+                    aktiv,
+                }
+            }))
+    }
+
+    async fn sitzung_eroeffnen(
+        &self,
+        benutzer: BenutzerId,
+        token_hash: &str,
+        ablauf: Zeitpunkt,
+        jetzt: Zeitpunkt,
+    ) -> Ergebnis<()> {
+        let mut i = self.sperren()?;
+        if !i.benutzer.contains_key(&benutzer) {
+            return Err(Fehler(format!("Konto {benutzer} gibt es nicht")));
+        }
+        i.sitzungen
+            .insert(token_hash.to_string(), (benutzer, ablauf));
+        i.letzte_anmeldung.insert(benutzer, jetzt);
+        Ok(())
+    }
+
+    async fn sitzungskonto(
+        &self,
+        token_hash: &str,
+        jetzt: Zeitpunkt,
+    ) -> Ergebnis<Option<Sitzungskonto>> {
+        let mut i = self.sperren()?;
+        let Some((benutzer, ablauf)) = i.sitzungen.get(token_hash).copied() else {
+            return Ok(None);
+        };
+        let aktiv = i.kennwoerter.get(&benutzer).is_none_or(|(_, a)| *a);
+        let Some(konto) = i
+            .benutzer
+            .get(&benutzer)
+            .cloned()
+            .filter(|_| aktiv && jetzt < ablauf)
+        else {
+            return Ok(None);
+        };
+        let muss_passwort_aendern = i.statistik(benutzer).muss_passwort_aendern;
+        Ok(Some(Sitzungskonto {
+            benutzer: konto,
+            muss_passwort_aendern,
+        }))
+    }
+
+    async fn sitzung_beenden(&self, token_hash: &str) -> Ergebnis<()> {
+        self.sperren()?.sitzungen.remove(token_hash);
+        Ok(())
+    }
+
+    async fn kennwort_hash(&self, benutzer: BenutzerId) -> Ergebnis<Option<String>> {
+        let i = self.sperren()?;
+        if !i.benutzer.contains_key(&benutzer) {
+            return Ok(None);
+        }
+        Ok(Some(
+            i.kennwoerter
+                .get(&benutzer)
+                .map(|(h, _)| h.clone())
+                .unwrap_or_default(),
+        ))
+    }
+
+    async fn kennwort_setzen(
+        &self,
+        benutzer: BenutzerId,
+        kennwort_hash: &str,
+        behalten: &str,
+    ) -> Ergebnis<()> {
+        let mut i = self.sperren()?;
+        if !i.benutzer.contains_key(&benutzer) {
+            return Err(Fehler(format!("Konto {benutzer} gibt es nicht")));
+        }
+        let aktiv = i.kennwoerter.get(&benutzer).is_none_or(|(_, a)| *a);
+        i.kennwoerter
+            .insert(benutzer, (kennwort_hash.to_string(), aktiv));
+        i.statistik(benutzer).muss_passwort_aendern = false;
+        i.sitzungen
+            .retain(|hash, (wer, _)| *wer != benutzer || hash == behalten);
+        Ok(())
     }
 }
 

@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id, lernblock_id, begriff, definition FROM karteikarten_karteikarte\n             WHERE id IN (SELECT value FROM json_each(?)) ORDER BY begriff, id",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "lernblock_id",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "lernblock_id"
+          }
+        }
+      },
+      {
+        "name": "begriff",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "begriff"
+          }
+        }
+      },
+      {
+        "name": "definition",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "definition"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "7387a90fc44f77136aa78bde162c7a0d3374a1e20468057248610e057b51b319"
+}

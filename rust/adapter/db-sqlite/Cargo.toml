@@ -1,0 +1,20 @@
+[package]
+name = "karteikarten-db-sqlite"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "SQLite-Adapter: setzt die Ports der Domain auf dem Schema der Django-Fassung um (sqlx, `query!` gegen den Cache in .sqlx). Eigene Tabellen nur mit Präfix rs_."
+
+[lints]
+workspace = true
+
+[dependencies]
+karteikarten-domain = { workspace = true }
+chrono = { workspace = true, features = ["clock"] }
+serde_json = { workspace = true }
+sqlx = { workspace = true }
+
+[dev-dependencies]
+chrono = { workspace = true }
+sha2 = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

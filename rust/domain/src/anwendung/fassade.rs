@@ -13,12 +13,15 @@ use super::lernen::{
     self, Blockabfrage, Blockseite, Kartenauswahl, Kombiniert, Moduswahl, Testabfrage, Tippergebnis,
 };
 use super::uebungssets::{self, Testeintrag, Testpflege, Testseite, Uebernahme, Ziel};
+use super::zugang;
 use crate::abfrage::{Auswahlergebnis, Lernsitzung};
-use crate::id::{BenutzerId, KarteId, LernblockId, SchulfachId, TestId};
+use crate::id::{BenutzerId, EinheitId, KarteId, LehrwerkId, LernblockId, SchulfachId, TestId};
 use crate::leitner::Kartenstand;
 use crate::lernmodus::Lernmodus;
-use crate::lernstoff::EingeordneterBlock;
-use crate::ports::{Bestaende, Ergebnis, Test, Umwelt};
+use crate::lernstoff::{EingeordneterBlock, Einheit, Karte, Lehrwerk};
+use crate::ports::{
+    Anmeldekonto, Benutzer, Bestaende, Ergebnis, Sitzungskonto, Test, Umwelt, Zeitpunkt,
+};
 use crate::statistik::Auswertung;
 
 /// Die Anwendungsfälle auf einem Bestand und einer Umwelt.
@@ -378,5 +381,77 @@ impl<B: Bestaende, U: Umwelt> Anwendung<B, U> {
         stufe: &str,
     ) -> Ergebnis<Profilergebnis> {
         blockauswahl::profil_speichern(&*self.bestand, benutzer, vorname, nachname, stufe).await
+    }
+
+    // --- Anmeldung und Sitzung (ADR 0002) -----------------------------------------------
+
+    /// Jetzt in UTC, aus der Umwelt (Ablauf von Sitzungen).
+    pub fn jetzt(&self) -> Zeitpunkt {
+        self.umwelt.jetzt()
+    }
+
+    /// Das aktive Konto zum Benutzernamen; gesperrte und unbekannte sind `None`.
+    pub async fn anmeldekonto(&self, benutzername: &str) -> Ergebnis<Option<Anmeldekonto>> {
+        zugang::anmeldekonto(&*self.bestand, benutzername).await
+    }
+
+    pub async fn sitzung_eroeffnen(
+        &self,
+        benutzer: BenutzerId,
+        token_hash: &str,
+        ablauf: Zeitpunkt,
+    ) -> Ergebnis<()> {
+        zugang::sitzung_eroeffnen(&*self.bestand, &*self.umwelt, benutzer, token_hash, ablauf).await
+    }
+
+    /// Das Konto der Sitzung, wenn sie gilt.
+    pub async fn angemeldet(&self, token_hash: &str) -> Ergebnis<Option<Sitzungskonto>> {
+        zugang::angemeldet(&*self.bestand, &*self.umwelt, token_hash).await
+    }
+
+    pub async fn abmelden(&self, token_hash: &str) -> Ergebnis<()> {
+        crate::ports::Zugang::sitzung_beenden(&*self.bestand, token_hash).await
+    }
+
+    pub async fn kennwort_hash(&self, benutzer: BenutzerId) -> Ergebnis<Option<String>> {
+        crate::ports::Zugang::kennwort_hash(&*self.bestand, benutzer).await
+    }
+
+    /// Neues Kennwort (schon gehasht) speichern; die eigene Sitzung bleibt, andere enden.
+    pub async fn kennwort_speichern(
+        &self,
+        benutzer: BenutzerId,
+        kennwort_hash: &str,
+        eigene_sitzung: &str,
+    ) -> Ergebnis<()> {
+        crate::ports::Zugang::kennwort_setzen(
+            &*self.bestand,
+            benutzer,
+            kennwort_hash,
+            eigene_sitzung,
+        )
+        .await
+    }
+
+    // --- Nachschlagen für die Seitenhüllen (404 je Objekt) ------------------------------
+
+    pub async fn lernblock(&self, id: LernblockId) -> Ergebnis<Option<EingeordneterBlock>> {
+        crate::ports::Lernstoff::lernblock(&*self.bestand, id).await
+    }
+
+    pub async fn karte(&self, id: KarteId) -> Ergebnis<Option<Karte>> {
+        crate::ports::Lernstoff::karte(&*self.bestand, id).await
+    }
+
+    pub async fn lehrwerk(&self, id: LehrwerkId) -> Ergebnis<Option<Lehrwerk>> {
+        crate::ports::Lernstoff::lehrwerk(&*self.bestand, id).await
+    }
+
+    pub async fn einheit(&self, id: EinheitId) -> Ergebnis<Option<Einheit>> {
+        crate::ports::Lernstoff::einheit(&*self.bestand, id).await
+    }
+
+    pub async fn konto(&self, id: BenutzerId) -> Ergebnis<Option<Benutzer>> {
+        crate::ports::Konten::benutzer(&*self.bestand, id).await
     }
 }

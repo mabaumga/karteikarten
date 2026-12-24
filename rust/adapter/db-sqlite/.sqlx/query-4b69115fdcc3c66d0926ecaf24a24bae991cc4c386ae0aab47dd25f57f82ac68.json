@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM rs_sitzung WHERE ablauf <= ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "4b69115fdcc3c66d0926ecaf24a24bae991cc4c386ae0aab47dd25f57f82ac68"
+}

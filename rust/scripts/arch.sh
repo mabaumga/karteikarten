@@ -28,8 +28,8 @@ verboten() {
 
 # Namensschema: adapter/<Port-Gruppe>-<Technologie>. Echte Adapter sprechen mit der Außenwelt,
 # Attrappen (Speicher, Test-Umwelt) gibt es nur für Tests und die Demo. Neue Adapter kommen hier
-# dazu (db-sqlite in Welle 2, web in Welle 3).
-ECHT=""
+# dazu (web und umwelt-system in Welle 3).
+ECHT="karteikarten-db-sqlite"
 ATTRAPPEN="karteikarten-db-memory karteikarten-umwelt-test"
 ADAPTER="$ECHT $ATTRAPPEN"
 

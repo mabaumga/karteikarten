@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO karteikarten_test (name, beschreibung, erstellt_am, aktualisiert_am, benutzer_id)\n         VALUES (?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "d0173b2b0aef26bf6cf369d24a7b66e5795b217a7a845d7301a236ec0efa6c39"
+}

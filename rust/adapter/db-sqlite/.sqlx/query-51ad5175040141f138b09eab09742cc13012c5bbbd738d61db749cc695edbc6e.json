@@ -1,0 +1,81 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT u.id, u.username, u.first_name, u.last_name, u.is_staff,\n                      COALESCE(st.muss_passwort_aendern, 0) AS \"muss!: bool\"\n               FROM rs_sitzung s\n               JOIN auth_user u ON u.id = s.benutzer_id\n               LEFT JOIN karteikarten_benutzerstatistik st ON st.benutzer_id = u.id\n               WHERE s.token_hash = ? AND s.ablauf > ? AND u.is_active",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "auth_user",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "username",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth_user",
+            "name": "username"
+          }
+        }
+      },
+      {
+        "name": "first_name",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth_user",
+            "name": "first_name"
+          }
+        }
+      },
+      {
+        "name": "last_name",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth_user",
+            "name": "last_name"
+          }
+        }
+      },
+      {
+        "name": "is_staff",
+        "ordinal": 4,
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "auth_user",
+            "name": "is_staff"
+          }
+        }
+      },
+      {
+        "name": "muss!: bool",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "51ad5175040141f138b09eab09742cc13012c5bbbd738d61db749cc695edbc6e"
+}
