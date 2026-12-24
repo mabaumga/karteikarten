@@ -9,6 +9,7 @@ pub mod antwortpruefung;
 pub mod anwendung;
 pub mod id;
 pub mod leitner;
+pub mod lerninhalt;
 pub mod lernmodus;
 pub mod lernstoff;
 pub mod ports;

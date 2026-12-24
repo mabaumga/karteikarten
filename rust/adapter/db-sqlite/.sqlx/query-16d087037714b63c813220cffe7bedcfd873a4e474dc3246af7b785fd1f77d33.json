@@ -1,0 +1,50 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT b.id, b.name, b.lehrwerk_unit_id AS \"kapitel!\"\n               FROM karteikarten_lernblock b\n               JOIN karteikarten_lehrwerkunit u ON u.id = b.lehrwerk_unit_id\n               WHERE u.lehrwerk_id = ? ORDER BY b.name, b.id",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "kapitel!",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "lehrwerk_unit_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "16d087037714b63c813220cffe7bedcfd873a4e474dc3246af7b785fd1f77d33"
+}

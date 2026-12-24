@@ -27,6 +27,9 @@ use karteikarten_domain::lernstoff::Lernblock;
 use karteikarten_domain::ports::{Konten, Lernstand, Lernstoff, Uebungssets, Umwelt};
 use karteikarten_umwelt_test::TestUmwelt;
 
+#[path = "domaene_einspielen.rs"]
+mod einspielen;
+
 /// „Heute“ der Szenarien.
 fn start() -> NaiveDate {
     NaiveDate::from_ymd_opt(2026, 12, 24).unwrap()
@@ -57,6 +60,7 @@ struct Welt {
     uebernahme: Option<Uebernahme>,
     startseite: Option<Startseite>,
     profil: Option<Profilergebnis>,
+    einspielen: einspielen::Zustand,
 }
 
 impl Welt {
@@ -84,6 +88,7 @@ impl Welt {
             uebernahme: None,
             startseite: None,
             profil: None,
+            einspielen: einspielen::Zustand::default(),
         }
     }
 

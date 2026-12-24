@@ -10,6 +10,7 @@ use std::sync::Arc;
 use super::abgleich::{self, Offlineabzug};
 use super::auswertung::{self, Blockauswertung, Fortschrittsseite, Startseite};
 use super::blockauswahl::{self, Auswahlfilter, Blockauswahl, Profilergebnis, Profilseite};
+use super::einspielen::{self, Einspielausgang, Herkunft, Vorschau};
 use super::kontenpflege::{self, Buchzeile, Kontoformular, Loeschung};
 use super::lernen::{
     self, Blockabfrage, Blockseite, Kartenauswahl, Kombiniert, Moduswahl, Offlineblock,
@@ -24,11 +25,12 @@ use super::zugang;
 use crate::abfrage::{Auswahlergebnis, Lernsitzung};
 use crate::id::{BenutzerId, EinheitId, KarteId, LehrwerkId, LernblockId, SchulfachId, TestId};
 use crate::leitner::Kartenstand;
+use crate::lerninhalt::Lerninhalt;
 use crate::lernmodus::Lernmodus;
 use crate::lernstoff::{EingeordneterBlock, Einheit, Karte, Lehrwerk};
 use crate::ports::{
-    Anmeldekonto, Benutzer, Bestaende, Buch, Ergebnis, Exportbuch, Kapitel, Kartendaten, Konto,
-    Kontoanlage, Sitzungskonto, Test, Umwelt, Zeitpunkt,
+    Anmeldekonto, Benutzer, Bestaende, Buch, Einspielplan, Ergebnis, Exportbuch, Kapitel,
+    Kartendaten, Konto, Kontoanlage, Sitzungskonto, Test, Umwelt, Zeitpunkt,
 };
 use crate::statistik::Auswertung;
 
@@ -667,6 +669,36 @@ impl<B: Bestaende, U: Umwelt> Anwendung<B, U> {
     /// Die Übersicht der Sicherungsseite: Bücher mit Karten und die Summe aller Karten.
     pub async fn sicherung_uebersicht(&self) -> Ergebnis<(Vec<Buchzeile>, usize)> {
         kontenpflege::uebersicht(&*self.bestand).await
+    }
+
+    // --- JSON-Upload (Paket 5f) -------------------------------------------------------------
+
+    /// Was das Einspielen einer geprüften Datei ändern würde; schreibt nichts.
+    pub async fn einspiel_vorschau(
+        &self,
+        inhalt: &Lerninhalt,
+        herkunft: &Herkunft,
+    ) -> Ergebnis<Vorschau> {
+        einspielen::vorschau(&*self.bestand, inhalt, herkunft).await
+    }
+
+    /// Die bestätigte Vorschau einspielen (`entfernen`: fehlende Karten ausdrücklich entfernen).
+    pub async fn einspielen(
+        &self,
+        inhalt: &Lerninhalt,
+        herkunft: &Herkunft,
+        gezeigt: &Einspielplan,
+        entfernen: bool,
+    ) -> Ergebnis<Einspielausgang> {
+        einspielen::einspielen(
+            &*self.bestand,
+            &*self.umwelt,
+            inhalt,
+            herkunft,
+            gezeigt,
+            entfernen,
+        )
+        .await
     }
 
     /// Die Bücher mit mindestens einer Karte, bereit zur Sicherung.

@@ -6,6 +6,7 @@
 //! Methoden unter „Vorbereiten“ an. Sortierungen bilden SQLite ohne Collation nach: Texte
 //! byteweise wie `String::cmp`, bei Gleichstand nach Nummer.
 
+mod einspielen;
 mod kontenpflege;
 mod pflege;
 
@@ -27,7 +28,7 @@ use karteikarten_domain::ports::{
     Tagesstatistik, Test, Uebungssets, Zeitpunkt, Zugang,
 };
 
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 struct Inhalt {
     naechste_nummer: i64,
     schulfaecher: BTreeMap<SchulfachId, Schulfach>,
@@ -61,6 +62,11 @@ struct Inhalt {
     kapiteltexte: BTreeMap<EinheitId, String>,
     /// E-Mail-Adresse je Konto (nur die Benutzerverwaltung liest sie).
     emails: BTreeMap<BenutzerId, String>,
+    /// Sprachen je Buch und `feld_konfiguration` je Block (JSON-Text, vom Upload).
+    sprachen: BTreeMap<LehrwerkId, String>,
+    blockfelder: BTreeMap<LernblockId, String>,
+    /// Das Importprotokoll (`ImportLog`), in der Reihenfolge der Anlage.
+    protokolle: Vec<karteikarten_domain::ports::Protokoll>,
 }
 
 impl Inhalt {

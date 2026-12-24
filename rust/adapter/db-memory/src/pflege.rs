@@ -29,7 +29,7 @@ impl Inhalt {
         }
     }
 
-    fn karten_weg(&mut self, weg: &[KarteId]) {
+    pub(crate) fn karten_weg(&mut self, weg: &[KarteId]) {
         self.karten.retain(|id, _| !weg.contains(id));
         self.staende.retain(|(_, k), _| !weg.contains(k));
         self.ergebnisse.retain(|(_, e)| !weg.contains(&e.karte));
@@ -134,6 +134,7 @@ impl Pflege for Speicher {
         i.karten_weg(&weg);
         i.bloecke.remove(&id);
         i.blocktexte.remove(&id);
+        i.blockfelder.remove(&id);
         i.tage.retain(|(_, b, _), _| *b != id);
         for liste in i.wahl.values_mut() {
             liste.retain(|b| *b != id);
@@ -240,6 +241,7 @@ impl Pflege for Speicher {
         i.kapiteltexte.retain(|e, _| !kapitel.contains(e));
         i.lehrwerke.remove(&id);
         i.verlage.remove(&id);
+        i.sprachen.remove(&id);
         Ok(())
     }
 

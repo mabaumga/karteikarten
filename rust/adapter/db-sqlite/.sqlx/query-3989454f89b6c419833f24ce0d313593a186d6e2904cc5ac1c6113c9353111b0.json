@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO karteikarten_lernblock\n                           (name, beschreibung, thema, lehrbuch, bidirektional, feld_konfiguration,\n                            import_hash, import_quelle, lehrwerk_unit_id, schulfach_id,\n                            jahrgangsstufe_id, erstellt_am, aktualisiert_am)\n                           VALUES (?, ?, '', '', ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id AS \"id!\"",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 11
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "3989454f89b6c419833f24ce0d313593a186d6e2904cc5ac1c6113c9353111b0"
+}

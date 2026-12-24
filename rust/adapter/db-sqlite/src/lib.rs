@@ -14,6 +14,7 @@
 //! - **Eine Port-Methode, eine Transaktion** (`BEGIN IMMEDIATE`, damit zwei Schreiber nicht erst
 //!   beim Hochstufen der Sperre scheitern).
 
+mod einspielen;
 mod konten;
 mod kontenpflege;
 mod lernstand;

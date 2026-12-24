@@ -1341,6 +1341,200 @@ async fn pflege<B: Bestaende + Vorbereiten>(b: &B) {
     assert!(b.kapitel(k2).await.unwrap().is_none());
 }
 
+/// Der JSON-Upload (Port `Einspielen`, Paket 5f): Anlegen, Abgleich per Begriff mit Lernstand,
+/// Entfernen nur mit `entfernen`, und ein scheiternder Plan ändert nichts (eine Transaktion).
+async fn einspielen<B: Bestaende + Vorbereiten>(b: &B) {
+    use karteikarten_domain::anwendung::einspielen::{Herkunft, vorschau, zaehlen};
+    use karteikarten_domain::lerninhalt;
+
+    let datei = |karten: &str| {
+        lerninhalt::lesen(
+            format!(
+                r#"{{"meta": {{"fach": "Vertrag-Fach-Ä", "lehrwerk": "Vertrag-Einspielen", "band": 3,
+                     "klasse": 7, "verlag": "Klett", "sprachen": ["Englisch", "Deutsch"]}},
+                   "felder": {{"vorderseite": "Englisch", "rueckseite": "Deutsch"}},
+                   "inhalt": [{{"name": "Vertrag-U1", "beschreibung": "erste",
+                     "bloecke": [{{"name": "Vertrag-B1", "bidirektional": false, "karten": {karten}}}]}}]}}"#
+            )
+            .as_bytes(),
+        )
+        .unwrap()
+    };
+    let herkunft = Herkunft {
+        dateiname: "vertrag.json".into(),
+        hash: "abc123".into(),
+    };
+    let jetzt = zeit(24, 9);
+    assert!(
+        b.einspielbestand("Vertrag-Einspielen", "3")
+            .await
+            .unwrap()
+            .is_none()
+    );
+
+    let v1 = datei(
+        r#"[{"vorne": "go", "hinten": "gehen", "beispiel": {"en": "I go", "de": "ich gehe"},
+            "zusatz": {"Simple Past": "went", "Partizip": "gone"}, "tags": "verb", "seite": 12},
+           {"vorne": "tree", "hinten": "Baum"}]"#,
+    );
+    let plan = vorschau(b, &v1, &herkunft).await.unwrap().plan;
+    let buch = b.einspielen(&plan, jetzt).await.unwrap();
+
+    let bestand = b
+        .einspielbestand("Vertrag-Einspielen", "3")
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(bestand.id, buch);
+    assert_eq!(bestand.verlag, "Klett");
+    assert_eq!(bestand.sprachen, r#"["Englisch", "Deutsch"]"#);
+    assert_eq!(bestand.kapitel.len(), 1);
+    let block = &bestand.kapitel[0].bloecke[0];
+    assert_eq!(block.name, "Vertrag-B1");
+    let go = &block.karten[0].felder;
+    assert_eq!(
+        (
+            go.begriff.as_str(),
+            go.beispiele.as_str(),
+            go.beispiel_json.as_str()
+        ),
+        (
+            "go",
+            "en: I go / de: ich gehe",
+            r#"{"en": "I go", "de": "ich gehe"}"#
+        )
+    );
+    assert_eq!(
+        (
+            go.zusatz_label.as_str(),
+            go.zusatz_wert.as_str(),
+            go.tags.as_str(),
+            go.seite.as_str()
+        ),
+        ("Simple Past", "went", r#"["verb"]"#, "12")
+    );
+    assert_eq!(block.karten[1].felder.tags, "[]");
+    let (block_id, go_id, tree_id) = (block.id, go.id, block.karten[1].felder.id);
+    let eingeordnet = b.lernblock(block_id).await.unwrap().unwrap();
+    assert!(!eingeordnet.block.bidirektional);
+    assert_eq!(
+        eingeordnet.einordnung.schulfach.map(|f| f.name),
+        Some("Vertrag-Fach-Ä".to_string())
+    );
+    let sicherung = b
+        .sicherungsinhalt()
+        .await
+        .unwrap()
+        .into_iter()
+        .find(|x| x.name == "Vertrag-Einspielen")
+        .unwrap();
+    assert_eq!(sicherung.jahrgangsstufe, Some(7));
+    assert_eq!(sicherung.kapitel[0].beschreibung, "erste");
+    assert_eq!(
+        sicherung.kapitel[0].bloecke[0].feld_konfiguration,
+        r#"{"vorderseite": "Englisch", "rueckseite": "Deutsch"}"#
+    );
+
+    // Lernstand an beiden Karten; die zweite Datei ändert „go“, lässt „tree“ weg, bringt „cat“.
+    let konto = b.neu_konto("vertrag-einspielen").await.unwrap();
+    let mut staende = b
+        .kartenstaende_sichern(konto, &[go_id, tree_id], tag(24))
+        .await
+        .unwrap();
+    for s in &mut staende {
+        s.stufe = Stufe::parse(4).unwrap();
+    }
+    b.kartenstaende_speichern(&staende).await.unwrap();
+    let v2 = datei(
+        r#"[{"vorne": "go", "hinten": "gehen, fahren"}, {"vorne": "cat", "hinten": "Katze"}]"#,
+    );
+    let wieder = vorschau(b, &v1, &herkunft).await.unwrap().plan;
+    assert_eq!(zaehlen(&wieder).karten_unveraendert, 2);
+    let plan = vorschau(b, &v2, &herkunft).await.unwrap().plan;
+    let z = zaehlen(&plan);
+    assert_eq!(
+        (
+            z.karten_neu,
+            z.karten_geaendert,
+            z.karten_fehlend,
+            z.lernstaende_fehlend
+        ),
+        (1, 1, 1, 1)
+    );
+    assert_eq!(plan.buch.id, Some(buch));
+    b.einspielen(&plan, jetzt).await.unwrap();
+    let go = b.karte(go_id).await.unwrap().unwrap();
+    assert_eq!(
+        (go.definition.as_str(), go.beispiele.as_str()),
+        ("gehen, fahren", "")
+    );
+    assert!(b.karte(tree_id).await.unwrap().is_some());
+    assert_eq!(
+        b.kartenstaende(konto, &[go_id, tree_id])
+            .await
+            .unwrap()
+            .len(),
+        2
+    );
+    assert_eq!(
+        b.karten_des_blocks(block_id)
+            .await
+            .unwrap()
+            .iter()
+            .map(|k| k.begriff.as_str())
+            .collect::<Vec<_>>(),
+        vec!["cat", "go", "tree"]
+    );
+
+    // Mit `entfernen`: „tree“ geht samt Lernstand, „go“ behält seinen.
+    let mut plan = vorschau(b, &v2, &herkunft).await.unwrap().plan;
+    plan.entfernen = true;
+    b.einspielen(&plan, jetzt).await.unwrap();
+    assert!(b.karte(tree_id).await.unwrap().is_none());
+    assert!(b.kartenstaende(konto, &[tree_id]).await.unwrap().is_empty());
+    let go_stand = b.kartenstaende(konto, &[go_id]).await.unwrap();
+    assert_eq!(go_stand[0].stufe.get(), 4);
+
+    // Ein Plan, dessen letzter Schritt scheitert, ändert nichts.
+    let v3 = datei(r#"[{"vorne": "go", "hinten": "X"}, {"vorne": "dog", "hinten": "Hund"}]"#);
+    let mut plan = vorschau(b, &v3, &herkunft).await.unwrap().plan;
+    let inhalt = plan.kapitel[0].bloecke[0].aendern[0].1.clone();
+    plan.kapitel[0].bloecke[0]
+        .aendern
+        .push((KarteId::from_trusted(999_999), inhalt));
+    assert!(b.einspielen(&plan, jetzt).await.is_err());
+    assert_eq!(
+        b.karte(go_id).await.unwrap().unwrap().definition,
+        "gehen, fahren"
+    );
+    assert_eq!(b.karten_des_blocks(block_id).await.unwrap().len(), 2);
+}
+
+/// Nur SQLite: das Importprotokoll hat je gelungenem Einspielen eine Zeile, ein gescheitertes keine.
+#[tokio::test]
+async fn sqlite_einspielen_protokolliert() {
+    let b = wegwerf().await;
+    einspielen(&b).await;
+    let zeilen: Vec<(String, String, String, i64, i64)> = sqlx::query_as(
+        "SELECT dateiname, datei_hash, status, anzahl_karten, anzahl_bloecke
+         FROM karteikarten_importlog ORDER BY id",
+    )
+    .fetch_all(b.pool())
+    .await
+    .unwrap();
+    assert_eq!(zeilen.len(), 3);
+    assert_eq!(
+        zeilen[0],
+        (
+            "vertrag.json".into(),
+            "abc123".into(),
+            "success".into(),
+            2,
+            1
+        )
+    );
+}
+
 macro_rules! faelle {
     ($modul:ident, $neu:expr) => {
         mod $modul {
@@ -1349,7 +1543,7 @@ macro_rules! faelle {
             faelle!(@fall $neu, lernstoff_lesen, kartenstaende, antwort_buchen,
                 lernergebnisse_zwischen, statistik_und_profil, blockwahl, uebungssets,
                 lehrwerk_und_einheit, sortierung_byteweise, zugang, offline_abgleich, pflege,
-                kontenpflege, sicherung);
+                kontenpflege, sicherung, einspielen);
         }
     };
     (@fall $neu:expr, $($fall:ident),+) => {

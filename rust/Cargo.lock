@@ -1382,6 +1382,8 @@ version = "0.1.0"
 dependencies = [
  "caseless",
  "chrono",
+ "serde",
+ "serde_json",
  "unicode-normalization",
 ]
 
@@ -1395,6 +1397,7 @@ dependencies = [
  "karteikarten-db-sqlite",
  "karteikarten-domain",
  "karteikarten-umwelt-test",
+ "serde_json",
  "sqlx",
  "tokio",
 ]

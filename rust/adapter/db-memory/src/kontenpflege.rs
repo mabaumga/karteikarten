@@ -165,7 +165,11 @@ impl Sicherung for Speicher {
                                     name: b.name.clone(),
                                     beschreibung: b.beschreibung.clone(),
                                     bidirektional: b.bidirektional,
-                                    feld_konfiguration: "{}".into(),
+                                    feld_konfiguration: i
+                                        .blockfelder
+                                        .get(&b.id)
+                                        .cloned()
+                                        .unwrap_or_else(|| "{}".into()),
                                     karten: karten
                                         .into_iter()
                                         .map(|k| {
@@ -204,7 +208,11 @@ impl Sicherung for Speicher {
                 name: buch.name.clone(),
                 band: buch.band.clone(),
                 verlag: i.verlage.get(&buch.id).cloned().unwrap_or_default(),
-                sprachen: "[]".into(),
+                sprachen: i
+                    .sprachen
+                    .get(&buch.id)
+                    .cloned()
+                    .unwrap_or_else(|| "[]".into()),
                 schulfach: buch
                     .schulfach
                     .and_then(|s| i.schulfaecher.get(&s))

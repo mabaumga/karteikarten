@@ -20,9 +20,14 @@ use crate::leitner::Kartenstand;
 use crate::lernmodus::Lernmodus;
 use crate::lernstoff::{EingeordneterBlock, Einheit, Jahrgangsstufe, Karte, Lehrwerk, Schulfach};
 
+mod einspielen;
 mod kontenpflege;
 mod offline;
 mod pflege;
+pub use einspielen::{
+    Bestandsblock, Bestandsbuch, Bestandskapitel, Bestandskarte, Bezug, Einspielen, Einspielplan,
+    Fehlkarte, Planblock, Planbuch, Plankapitel, Protokoll,
+};
 pub use kontenpflege::{
     Exportblock, Exportbuch, Exportkapitel, Kontenpflege, Konto, Kontoaenderung, Kontoanlage,
     Kontodaten, Sicherung,
@@ -374,7 +379,16 @@ pub trait Zugang: Send + Sync + 'static {
 
 /// Alle Bestands-Ports zusammen; Vertragstests laufen je Gruppe gegen jeden Adapter.
 pub trait Bestaende:
-    Lernstoff + Lernstand + Konten + Uebungssets + Zugang + Offline + Pflege + Kontenpflege + Sicherung
+    Lernstoff
+    + Lernstand
+    + Konten
+    + Uebungssets
+    + Zugang
+    + Offline
+    + Pflege
+    + Kontenpflege
+    + Sicherung
+    + Einspielen
 {
 }
 
@@ -387,7 +401,8 @@ impl<
         + Offline
         + Pflege
         + Kontenpflege
-        + Sicherung,
+        + Sicherung
+        + Einspielen,
 > Bestaende for T
 {
 }

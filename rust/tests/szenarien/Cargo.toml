@@ -15,6 +15,7 @@ karteikarten-db-sqlite = { workspace = true }
 karteikarten-umwelt-test = { workspace = true }
 chrono = { workspace = true }
 cucumber = { workspace = true }
+serde_json = { workspace = true }
 sqlx = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 

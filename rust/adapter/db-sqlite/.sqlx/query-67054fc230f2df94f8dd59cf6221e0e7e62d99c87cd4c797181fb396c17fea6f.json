@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO karteikarten_importlog\n             (dateiname, dateipfad, datei_hash, status, nachricht, anzahl_karten, anzahl_bloecke,\n              importiert_am, archiv_pfad, lehrwerk_id)\n             VALUES (?, '', ?, 'success', ?, ?, ?, ?, '', ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 7
+    },
+    "nullable": []
+  },
+  "hash": "67054fc230f2df94f8dd59cf6221e0e7e62d99c87cd4c797181fb396c17fea6f"
+}

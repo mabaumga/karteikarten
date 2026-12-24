@@ -6,6 +6,7 @@
 pub mod abgleich;
 pub mod auswertung;
 pub mod blockauswahl;
+pub mod einspielen;
 pub mod fassade;
 pub mod kontenpflege;
 pub mod lernen;
