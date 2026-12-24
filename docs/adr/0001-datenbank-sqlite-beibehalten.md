@@ -1,6 +1,6 @@
 # ADR 0001: Die Rust-Fassung arbeitet auf der bestehenden SQLite-Datei
 
-- **Status:** Vorgeschlagen (23.12.2026), Entscheidung bei Marc
+- **Status:** Akzeptiert (entschieden 24.12.2026, Marc: ja; vorgeschlagen 23.12.2026)
 - **Ticket:** KK-26 (Sammelticket KK-25), Audit-Fragen 11 und 12
 - **Gilt für:** den Neubau nach Rust (Skill `rust-migration`); die Django-Fassung ändert sich nicht
 
@@ -28,7 +28,7 @@ oder ob vor dem Neubau gewechselt wird.
 | Betrieb | ein Container, keine zweite Dienstinstanz | zusätzlicher Postgres-Container (Speicher, Updates, Monitor) |
 | Belegt in der Flotte | **nicht** (erste Rust-Fassung auf SQLite) | belegt (SwimManager, FinanceHub) |
 
-## Entscheidung (vorgeschlagen)
+## Entscheidung
 
 **A: SQLite beibehalten.**
 

@@ -1,6 +1,6 @@
 # ADR 0002: Anmeldung, Kennwörter, Sitzungen und Rollen der Rust-Fassung
 
-- **Status:** Vorgeschlagen (23.12.2026), Entscheidung bei Marc (Fragen in `rust/docs/vorarbeit.md`)
+- **Status:** Akzeptiert (entschieden 24.12.2026, Marc: ja; vorgeschlagen 23.12.2026)
 - **Ticket:** KK-27 (Sammelticket KK-25), Audit-Fragen 6, 7, 8 und 16 (Django-Admin)
 - **Grundlage:** Szenarien `anmeldung`, `rollen`, `sicherheit` (PR #86), Korrektur KK-20 (PR #87),
   Chassis-Crates `chassis-zugang`, `chassis-sitzung`, `chassis-csrf` (chassis PR #103)
@@ -21,7 +21,7 @@
   Zurücksetzen durch Mitarbeiter): **greift heute nie** (KK-20). PR #87 repariert die Middleware; erst
   danach müssen markierte Konten wechseln.
 
-## Entscheidung (vorgeschlagen)
+## Entscheidung
 
 1. **Kennwörter:** Die Rust-Fassung prüft die vorhandenen `pbkdf2_sha256`-Hashes aus `auth_user`
    (`chassis-zugang`, Iterationszahl aus dem Hash). Neue Kennwörter schreibt sie im selben Format mit

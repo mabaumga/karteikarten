@@ -1,6 +1,6 @@
 # karteikarten nach Rust: Vorarbeit (Überblick)
 
-Stand 23.12.2026. Erster Rust-Pilot der Flotte (danach heilkosten, zuletzt kurse-ui). **Nur
+Stand 24.12.2026 (Entscheidungen von Marc eingetragen). Erster Rust-Pilot der Flotte (danach heilkosten, zuletzt kurse-ui). **Nur
 Vorarbeit:** kein Rust-Code, keine Verhaltensänderung der Django-Fassung. Sammelticket **KK-25**
 (unter KK-14, flottenweit SW-131). Grundlage: Audit `~/fh-bereinigung/rust-audit-karteikarten.md`,
 Skill `rust-migration`, FinanceHub `rust/docs/`.
@@ -17,8 +17,9 @@ Skill `rust-migration`, FinanceHub `rust/docs/`.
 | Docker-Kontext | `docs/adr/0006-docker-kontext.md` | KK-30 |
 | Messwerte als Vergleichsbasis | `docs/adr/0007-messwerte-als-vergleichsbasis.md`, `rust/docs/messwerte.md` | KK-31 |
 | Probe-Plan Übernahme und Rückweg | `rust/docs/uebernahme-probe.md` | KK-26, KK-37 |
+| Import: Upload statt Scheduler | Abschnitt „Import (KK-18)“ unten | KK-18 |
 
-Alle ADRs stehen auf **Vorgeschlagen**; mit Marcs Antwort werden sie auf „Angenommen“ gesetzt.
+Alle ADRs stehen auf **Akzeptiert** (24.12.2026, Marc: ja zu allen elf Fragen unten).
 
 ## Wellen des Neubaus (Reihenfolge bindend)
 
@@ -38,21 +39,21 @@ Je Welle erst Domänen-, dann HTTP-Szenarien grün; Commit und Push je grüner E
 
 | Frage | Stand | Wodurch Ja |
 |---|---|---|
-| 1, 2, 4 | Ja nach Merge von #86 (und #87) | Merge (unten) |
-| 3, 16 | Nein | KK-19; Django-Admin: ADR 0002 Nr. 7 |
+| 1, 2, 4 | Ja nach Merge von #86 und #87 | Merge (unten) |
+| 3, 16 | 3: Nein (KK-19); 16: **Ja** | Django-Admin entfällt (Frage 7) |
 | 5 | bewusste Abweichung | Szenarien sind der Maßstab, kein Umbau von `views.py` vorab; KK-17 wird damit hinfällig, solange der Neubau gilt |
-| 6, 7, 8 | Entwurf | ADR 0002 annehmen |
-| 9 | Ja | keine Fremdsysteme außer Import-Ordner und Uhr |
-| 10 | Nein | KK-18 |
-| 11 | Entwurf | ADR 0001 annehmen |
-| 12 | Plan | Probe in Welle 6 |
-| 13 | Entwurf | ADR 0003, ADR 0005 |
-| 14 | Entwurf | ADR 0006 annehmen |
+| 6, 7, 8 | **Ja** | ADR 0002 akzeptiert |
+| 9 | Ja | keine Fremdsysteme außer Import-Ordner und Uhr; der Import-Ordner entfällt mit KK-18 |
+| 10 | **Ja** | KK-18: Upload statt Scheduler |
+| 11 | **Ja** | ADR 0001 akzeptiert |
+| 12 | Plan | Probe in Welle 6, echte Kopie freigegeben (Frage 10) |
+| 13 | **Ja** | ADR 0003, ADR 0005 akzeptiert |
+| 14 | **Ja** | ADR 0006 akzeptiert |
 | 15 | offen | Welle 6 nach L2-rust-dod |
 | 17 | **Ja** | `rust/docs/messwerte.md` |
-| 18 | offen | Frage 9 unten |
+| 18 | **Ja** | Frage 9: karteikarten ist ein aktives Vorhaben |
 
-## Merge-Vorbereitung #86 und #87 (geprüft 23.12.2026, nichts gemergt)
+## Merge-Vorbereitung #86 und #87 (geprüft 23.12.2026; Reihenfolge entschieden, Frage 11)
 
 - **#86** `test/http-szenarien` (`3e5d3bd`, KK-15) und **#87** `fix/http-befunde-kk20-24` (`702c9de`,
   KK-20 bis KK-24) zielen beide auf `main` und sind unabhängig voneinander; GitHub meldet beide
@@ -69,33 +70,49 @@ Je Welle erst Domänen-, dann HTTP-Szenarien grün; Commit und Push je grüner E
   Kennwortwechsel in der Django-Fassung wirksam, sobald sie ausgerollt wird (Frage 1).
 - Bis zu einem Release und Deploy bleibt der Server unverändert.
 
-## Fragen an Marc (je mit ja/nein beantwortbar, Empfehlung in Klammern)
+## Entscheidungen von Marc
+
+Alle elf Fragen **entschieden 24.12.2026 (Marc: ja)**, jeweils wie empfohlen. Wortlaut der Fragen:
 
 1. **Kennwortwechsel-Pflicht:** Soll die Pflicht mit #87 erstmals wirksam werden, sodass Konten mit
    gesetzter Markierung beim nächsten Seitenaufruf ihr Kennwort ändern müssen, und Rust bildet genau
-   das ab? (Empfehlung: ja)
+   das ab? → **entschieden 24.12.2026 (Marc: ja)**
 2. **302 statt 403:** Soll Rust Lernende auf Verwaltungsrouten wie Django mit 302 auf `/` umleiten
-   (403 erst als Verbesserung nach dem Umschalten)? (Empfehlung: ja)
+   (403 erst als Verbesserung nach dem Umschalten)? → **entschieden 24.12.2026 (Marc: ja)**
 3. **Secure-Marke und CSP:** Soll Rust bewusst abweichen und Sitzungs- und CSRF-Cookie hinter dem Proxy
-   mit `Secure` sowie eine CSP `script-src 'self'` ausliefern (Django bleibt ohne)? (Empfehlung: ja)
+   mit `Secure` sowie eine CSP `script-src 'self'` ausliefern (Django bleibt ohne)? → **entschieden 24.12.2026 (Marc: ja)**
 4. **Lernblöcke für alle sichtbar:** Soll jeder angemeldete Lernende weiter jeden Lernblock öffnen
-   können, auch ungewählte (wie heute in Django)? (Empfehlung: ja)
+   können, auch ungewählte (wie heute in Django)? → **entschieden 24.12.2026 (Marc: ja)**
 5. **Datenbank:** ADR 0001 annehmen, also SQLite beibehalten (sqlx-sqlite, Schema bleibt
-   Django-Eigentum bis zum Umschalten, eigene Tabellen nur `rs_`)? (Empfehlung: ja)
+   Django-Eigentum bis zum Umschalten, eigene Tabellen nur `rs_`)? → **entschieden 24.12.2026 (Marc: ja)**
 6. **Neuanmeldung und Login-Sperre:** ADR 0002 annehmen, also eigene Sitzungen mit einmaliger
    Neuanmeldung aller Konten beim Umschalten und neue Sperre nach 5 Fehlversuchen für 30 Minuten?
-   (Empfehlung: ja)
+   → **entschieden 24.12.2026 (Marc: ja)**
 7. **Django-Admin:** Entfällt `/admin/` in der Rust-Fassung ersatzlos (Pflege über die eigenen
-   Verwaltungsseiten)? (Empfehlung: ja)
+   Verwaltungsseiten)? → **entschieden 24.12.2026 (Marc: ja)**
 8. **Chassis:** ADR 0004 annehmen, also Crates per Git-Tag `rust-v0.1.0`, und falls der Tag zu Beginn
-   von Welle 3 fehlt, vorübergehend unveränderte Kopien unter `rust/vendor/`? (Empfehlung: ja)
+   von Welle 3 fehlt, vorübergehend unveränderte Kopien unter `rust/vendor/`? → **entschieden 24.12.2026 (Marc: ja)**
 9. **Fokusregel:** Zählt die Migration karteikarten als eines der höchstens zwei aktiven Vorhaben
-   (Audit-Frage 18)? (Empfehlung: ja)
+   (Audit-Frage 18)? → **entschieden 24.12.2026 (Marc: ja)**
 10. **Echte Kopie für die Probe:** Darf die Übernahme-Probe vor dem Umschalten zusätzlich an einer
     Kopie der Datenbank aus der Borg-Sicherung laufen (nur lokal, danach gelöscht, nur Zahlen im
-    Ergebnis)? (Empfehlung: ja)
+    Ergebnis)? → **entschieden 24.12.2026 (Marc: ja)**
 11. **Merge-Reihenfolge:** #86 zuerst, dann #87 mit entfernten `@befund`-Marken (wie oben)?
-    (Empfehlung: ja)
+    → **entschieden 24.12.2026 (Marc: ja)**
+
+## Import (KK-18), entschieden 24.12.2026 (Marc)
+
+- **Rust-Fassung:** Der Import-Scheduler (`services/import_scheduler.py`, Thread im Webprozess,
+  Ordner `data/import`) **entfällt**, ebenso der Import beim Start (`entrypoint.sh` →
+  `import_lerninhalte`). Lerninhalte (JSON nach `docs/input/json/schema/`) kommen per **Upload** auf
+  einer Verwaltungsseite (nur `is_staff`), die dieselbe Prüfung und Übernahme wie `json_importer.py`
+  ausführt und das Ergebnis anzeigt. Kein Hintergrund-Task, kein Cron.
+- `backup_lerninhalte` (JSON-Export) wird kein eigenes Programm: die Sicherung läuft über die Seite
+  `/admin-backup/`, die heute schon denselben Exporter nutzt; die Datei-Sicherung bleibt bei Borg.
+- `import_lerninhalte` entfällt als Befehl; `csv_import` je Lernblock bleibt wie heute.
+- **Django bleibt bis zum Umschalten unverändert** (Scheduler und Befehle laufen weiter).
+- Folge für den Probe-Plan: Rust startet keinen Import; das Verbot doppelter Schreiber betrifft nur noch
+  den Webprozess.
 
 ## Funde dieser Vorarbeit
 
@@ -106,7 +123,8 @@ Je Welle erst Domänen-, dann HTTP-Szenarien grün; Commit und Push je grüner E
   draußen, im Image liegen 1,5 MB JSON (ADR 0006).
 - **Inline-Zählung:** 29 `on…`-Handler (3 davon in erzeugtem HTML in `offline-learning.js`), 54
   `style=`, 12 Dateien mit `<script`; die KK-14-Zahlen (26/49) zählen nur `.html`.
-- **Chassis:** Die Anleitung `docs/rust-dienste-einbinden.md` existiert noch nicht, auch nicht auf den
-  PR-Zweigen #102/#103; das Chassis-Repo ist privat (Git-Zugang beim Image-Bau nötig, ADR 0004).
+- **Chassis:** Stand 24.12.2026 gibt es den Tag `rust-v0.1.0` und die Anleitung
+  `docs/rust-dienste-einbinden.md` auf `origin/main` des Chassis; Einbindung per HTTPS, beim Image-Bau
+  Token als BuildKit-Secret (ADR 0004). Der Rückfall `rust/vendor/` wird damit nicht gebraucht.
 - SQLite unter sqlx ist in der Flotte **nicht belegt** (Nicht-bewiesen-Liste des Skills sinngemäß);
   Funde gehören an KK-33.

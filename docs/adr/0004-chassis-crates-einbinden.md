@@ -1,6 +1,6 @@
 # ADR 0004: Chassis-Crates per Git-Tag einbinden, nur notfalls vorübergehend vendoren
 
-- **Status:** Vorgeschlagen (23.12.2026), Entscheidung bei Marc
+- **Status:** Akzeptiert (entschieden 24.12.2026, Marc: ja; vorgeschlagen 23.12.2026)
 - **Ticket:** KK-29 (Sammelticket KK-25), betrifft Welle 3 (KK-34)
 
 ## Kontext
@@ -18,6 +18,11 @@ Stand 23.12.2026: Die Crates liegen im Chassis nur auf offenen Zweigen (PR #102
 kennen weder Dienst noch Datenbank (geprüft an `Cargo.toml` und README); SQLite ist für sie kein
 Hindernis.
 
+Nachtrag 24.12.2026: Der Tag `rust-v0.1.0` steht jetzt auf `origin/main` des Chassis, ebenso die
+Anleitung `docs/rust-dienste-einbinden.md` (Einbindung nur per HTTPS, Unterverzeichnis nicht angeben,
+alle Chassis-Pakete auf denselben Tag, `allow-git` in `deny.toml`, Token beim Image-Bau als
+BuildKit-Secret). Damit gilt Punkt 2; der Rückfall B wird nicht gebraucht.
+
 ## Alternativen
 
 | | A: Git-Tag (Empfehlung) | B: vorübergehend vendoren | C: Pfad auf eine lokale Arbeitskopie |
@@ -28,7 +33,7 @@ Hindernis.
 | Rückbau | entfällt | Kopie löschen, auf A umstellen | entfällt (nur lokal) |
 | Vorbild | Python-Chassis der Flotte (Git-Tag) | FinanceHub hat die Crates bis zur Übernahme als Kopie aus SwimManager geführt | – |
 
-## Entscheidung (vorgeschlagen)
+## Entscheidung
 
 **A, mit B als Rückfall:**
 

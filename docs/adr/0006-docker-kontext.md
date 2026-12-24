@@ -1,6 +1,6 @@
 # ADR 0006: Docker-Kontext und eingebettete Dateien der Rust-Fassung
 
-- **Status:** Vorgeschlagen (23.12.2026)
+- **Status:** Akzeptiert (entschieden 24.12.2026, Marc: ja; vorgeschlagen 23.12.2026)
 - **Ticket:** KK-30 (Sammelticket KK-25), Audit-Frage 14
 
 ## Kontext (gemessen 23.12.2026 an `origin/main` `1cc1381`)
@@ -14,7 +14,7 @@
 - Der Audit-Befund „128 MB im Kontext“ ist damit für die Django-Fassung kleiner als angenommen; der
   Kontext enthält die großen Dateien nicht.
 
-## Entscheidung (vorgeschlagen)
+## Entscheidung
 
 1. Die Rust-Fassung baut mit **eigenem Dockerfile und Kontext `rust/`** (wie FinanceHub, E-P9).
    Nichts aus `docs/`, `src/` oder `tests/` liegt im Kontext.

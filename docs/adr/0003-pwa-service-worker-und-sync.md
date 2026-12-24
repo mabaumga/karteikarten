@@ -1,6 +1,6 @@
 # ADR 0003: PWA, Service Worker und Sync-API beim Wechsel auf Rust
 
-- **Status:** Vorgeschlagen (23.12.2026)
+- **Status:** Akzeptiert (entschieden 24.12.2026, Marc: ja; vorgeschlagen 23.12.2026)
 - **Ticket:** KK-28 (Sammelticket KK-25), Welle 4 (KK-35), Fund KK-38
 - **Grundlage:** `features/http/sync.feature` (21 Szenarien), `oeffentlich.feature` (PWA-Hüllen),
   `src/karteikarten/templates/karteikarten/sw.js`, `js/db.js`, `js/sync.js`, `js/offline-learning.js`
@@ -21,7 +21,7 @@
   Umschalten sind alle Sitzungen ungültig (ADR 0002), dieser Fall träfe also jedes Gerät mit offener
   Warteschlange.
 
-## Entscheidung (vorgeschlagen)
+## Entscheidung
 
 1. **Vertrag 1:1:** Pfade, Methoden, Statuscodes und JSON-Felder der Sync-API sind die aus
    `sync.feature`; die Szenarien laufen unverändert gegen beide Fassungen. Kein Versionspräfix, keine

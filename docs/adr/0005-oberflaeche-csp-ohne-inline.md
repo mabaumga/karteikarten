@@ -1,6 +1,6 @@
 # ADR 0005: Oberfläche der Rust-Fassung: Vorlagen 1:1, CSP ohne Inline, Bootstrap lokal, mobile first
 
-- **Status:** Vorgeschlagen (23.12.2026), Secure/CSP als Frage 3 bei Marc
+- **Status:** Akzeptiert (entschieden 24.12.2026, Marc: ja; vorgeschlagen 23.12.2026)
 - **Ticket:** Welle 5 (KK-36), geht in KK-16 auf; Audit-Frage 13
 - **Gilt für:** die askama-Vorlagen der Rust-Fassung; die Django-Vorlagen werden **nicht** vorab umgebaut
 
@@ -19,7 +19,7 @@ Zählweise: `grep -rEo 'on[a-z]+="'` ohne den Treffer `content=`, `grep -rEo 'st
 `grep -rl '<script'`. JavaScript, das Stile per CSSOM setzt (`el.style.…`, `cssText` in `sync.js`),
 verletzt `style-src 'self'` nicht und bleibt.
 
-## Entscheidung (vorgeschlagen)
+## Entscheidung
 
 1. **Je Django-Vorlage eine askama-Vorlage, 1:1** im Aussehen und Verhalten. Verbesserungen werden in
    `rust/docs/verbesserungen.md` gesammelt und erst nach dem Umschalten umgesetzt.

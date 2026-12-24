@@ -7,8 +7,8 @@ Vorbild: FinanceHub `rust/docs/uebernahme-probe.md` (Postgres); hier mit SQLite 
 
 - **Nie Produktionszugriff** für die Probe. Die Probe kennt keine Adresse des Unraid-Servers.
 - **Daten:** zuerst nur die **synthetische Saat** der HTTP-Szenarien (`tests/bdd/http/testdaten.py`,
-  Wegwerfwerte). Eine Kopie der echten Datei nur mit ausdrücklicher Freigabe von Marc (Frage 10 in
-  `vorarbeit.md`), gezogen aus der Borg-Sicherung `karteikarten`, nicht vom laufenden Container.
+  Wegwerfwerte). Eine Kopie der echten Datei ist freigegeben (Frage 10 in
+  `vorarbeit.md`, entschieden 24.12.2026), gezogen aus der Borg-Sicherung `karteikarten`, nicht vom laufenden Container.
 - Die echte Kopie enthält **Konten und Lernstände von Kindern**: nur lokal in einem Wegwerf-Ordner
   außerhalb des Repos, nie in Dateien, Tickets, PRs oder Logs übernehmen; Ergebnis nur als Zahlen
   (Tabellen, Zeilen, Unterschiede); Kopie und Belege nach der Probe löschen.
@@ -59,11 +59,13 @@ Sicherungsdateien aus `/admin-backup/` werden nur nach Namen und Größe verglic
 
 - Ein Compose-Dienst `karteikarten` mit einem Volume `data/`; umgeschaltet wird durch Wechsel des
   Images, nicht durch einen zweiten Dienst.
-- Der Import-Scheduler der Django-Fassung läuft im Webprozess und endet mit ihm; Rust startet seinen
-  Import (KK-18) erst nach der Probe.
+- Der Import-Scheduler der Django-Fassung läuft im Webprozess und endet mit ihm. Die Rust-Fassung hat
+  keinen Scheduler (KK-18, entschieden 24.12.2026): Lerninhalte kommen per Upload, es gibt keinen
+  zweiten Schreiber außerhalb des Webprozesses.
 - Prüfung nach dem Umschalten: `docker ps` zeigt genau einen Container mit dem Volume `data/`.
 
 ## Offen
 
 - Skript und Make-Ziel (`make -C rust uebernahme-probe [KOPIE=…]`) entstehen in Welle 6.
-- Freigabe der echten Kopie (Frage 10).
+- Echte Kopie aus der Borg-Sicherung: freigegeben (Frage 10, entschieden 24.12.2026, Marc: ja); gezogen
+  wird sie erst in Welle 6, nicht in der Vorarbeit.
