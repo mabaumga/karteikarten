@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO karteikarten_lehrwerk\n               (name, band, verlag, sprachen, schulfach_id, jahrgangsstufe_id, erstellt_am)\n               VALUES (?, ?, ?, '[]', ?, ?, ?) RETURNING id AS \"id!\"",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "afc92699d4c03970cd4fbc7654eac60e2bc9f7c81e4f128c36324c8155594c58"
+}

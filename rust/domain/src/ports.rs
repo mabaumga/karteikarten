@@ -21,7 +21,9 @@ use crate::lernmodus::Lernmodus;
 use crate::lernstoff::{EingeordneterBlock, Einheit, Jahrgangsstufe, Karte, Lehrwerk, Schulfach};
 
 mod offline;
+mod pflege;
 pub use offline::{Offline, Offlineblock, Offlinekarte};
+pub use pflege::{Blockdaten, Buch, Buchdaten, Kapitel, Kapiteldaten, Kartendaten, Pflege};
 
 /// Ein Fehler der Außenwelt (Datenbank nicht erreichbar o. ä.). Fachliche Ablehnungen sind
 /// keine Fehler, sondern Ergebnisse der Anwendungsfälle.
@@ -366,9 +368,12 @@ pub trait Zugang: Send + Sync + 'static {
 }
 
 /// Alle Bestands-Ports zusammen; Vertragstests laufen je Gruppe gegen jeden Adapter.
-pub trait Bestaende: Lernstoff + Lernstand + Konten + Uebungssets + Zugang + Offline {}
+pub trait Bestaende:
+    Lernstoff + Lernstand + Konten + Uebungssets + Zugang + Offline + Pflege
+{
+}
 
-impl<T: Lernstoff + Lernstand + Konten + Uebungssets + Zugang + Offline> Bestaende for T {}
+impl<T: Lernstoff + Lernstand + Konten + Uebungssets + Zugang + Offline + Pflege> Bestaende for T {}
 
 /// Alles Unreine: Uhr und Zufall. `umwelt-test` setzt beides fest, `app` echt um.
 pub trait Umwelt: Send + Sync + 'static {

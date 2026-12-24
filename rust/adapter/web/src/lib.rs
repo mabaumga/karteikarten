@@ -161,6 +161,22 @@ impl Felder {
     }
 }
 
+/// Hochgeladene Dateien eines Formulars (`request.FILES`): Feldname, Dateiname, Inhalt.
+#[derive(Clone, Default)]
+#[allow(dead_code)] // die Verwaltung (5d) liest sie
+pub(crate) struct Dateien(pub(crate) Vec<(String, String, Vec<u8>)>);
+
+#[allow(dead_code)]
+impl Dateien {
+    /// Die Datei eines Feldes (`request.FILES.get`); eine leere Auswahl zählt nicht.
+    pub(crate) fn datei(&self, feld: &str) -> Option<&[u8]> {
+        self.0
+            .iter()
+            .find(|(f, name, _)| f == feld && !name.is_empty())
+            .map(|(_, _, inhalt)| inhalt.as_slice())
+    }
+}
+
 /// Routen mit eigenem Handler: Muster wie in [`huellen::HUELLEN`] und der Handler (`any`, die
 /// Methode prüft der Handler selbst in Djangos Reihenfolge). Je Paket der Welle 5 ein Modul.
 pub(crate) type Routen<B, U> = Vec<(&'static str, MethodRouter<Zustand<B, U>>)>;
@@ -267,6 +283,7 @@ async fn csrf<B: Bestaende, U: Umwelt>(
         return seiten::fehler_400();
     };
     let felder = Felder(schutz::formularfelder(&teile.headers, &roh));
+    let dateien = Dateien(schutz::formulardateien(&teile.headers, &roh));
     let sicher = matches!(teile.method.as_str(), "GET" | "HEAD" | "OPTIONS" | "TRACE");
     if !sicher {
         let kopf = |n: &str| teile.headers.get(n).and_then(|v| v.to_str().ok());
@@ -286,6 +303,7 @@ async fn csrf<B: Bestaende, U: Umwelt>(
     }
     let mut anfrage = Request::from_parts(teile, axum::body::Body::from(roh));
     anfrage.extensions_mut().insert(felder);
+    anfrage.extensions_mut().insert(dateien);
     weiter.run(anfrage).await
 }
 

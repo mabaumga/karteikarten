@@ -6,6 +6,8 @@
 //! Methoden unter „Vorbereiten“ an. Sortierungen bilden SQLite ohne Collation nach: Texte
 //! byteweise wie `String::cmp`, bei Gleichstand nach Nummer.
 
+mod pflege;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Mutex, MutexGuard};
 
@@ -53,6 +55,9 @@ struct Inhalt {
     offline: BTreeMap<KarteId, Offlinekarte>,
     /// Sitzungswerte je Token-Hash (JSON-Text).
     sitzungsdaten: BTreeMap<String, String>,
+    /// Verlag je Buch und Beschreibung je Kapitel (nur die Verwaltung liest sie).
+    verlage: BTreeMap<LehrwerkId, String>,
+    kapiteltexte: BTreeMap<EinheitId, String>,
 }
 
 impl Inhalt {

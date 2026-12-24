@@ -14,6 +14,10 @@ use super::lernen::{
     self, Blockabfrage, Blockseite, Kartenauswahl, Kombiniert, Moduswahl, Testabfrage, Tippergebnis,
 };
 use super::uebungssets::{self, Testeintrag, Testpflege, Testseite, Uebernahme, Ziel};
+use super::verwaltung::{
+    self, Blockformular, Buchansicht, Buchformular, Importbericht, Kapitelansicht, Kapitelformular,
+    Kartenergebnis, Kartenzeile,
+};
 use super::zugang;
 use crate::abfrage::{Auswahlergebnis, Lernsitzung};
 use crate::id::{BenutzerId, EinheitId, KarteId, LehrwerkId, LernblockId, SchulfachId, TestId};
@@ -21,7 +25,8 @@ use crate::leitner::Kartenstand;
 use crate::lernmodus::Lernmodus;
 use crate::lernstoff::{EingeordneterBlock, Einheit, Karte, Lehrwerk};
 use crate::ports::{
-    Anmeldekonto, Benutzer, Bestaende, Ergebnis, Sitzungskonto, Test, Umwelt, Zeitpunkt,
+    Anmeldekonto, Benutzer, Bestaende, Buch, Ergebnis, Kapitel, Kartendaten, Sitzungskonto, Test,
+    Umwelt, Zeitpunkt,
 };
 use crate::statistik::Auswertung;
 
@@ -392,6 +397,125 @@ impl<B: Bestaende, U: Umwelt> Anwendung<B, U> {
         stufe: &str,
     ) -> Ergebnis<Profilergebnis> {
         blockauswahl::profil_speichern(&*self.bestand, benutzer, vorname, nachname, stufe).await
+    }
+
+    // --- Verwaltung (Paket 5d) --------------------------------------------------------
+
+    pub async fn buecher_mit_kapiteln(&self) -> Ergebnis<Vec<(Buch, Vec<Kapitel>)>> {
+        verwaltung::buecher_mit_kapiteln(&*self.bestand).await
+    }
+
+    pub async fn block_anlegen(
+        &self,
+        benutzer: BenutzerId,
+        f: &Blockformular,
+    ) -> Ergebnis<Option<LernblockId>> {
+        verwaltung::block_anlegen(&*self.bestand, &*self.umwelt, benutzer, f).await
+    }
+
+    pub async fn block_aendern(&self, id: LernblockId, f: &Blockformular) -> Ergebnis<Option<()>> {
+        verwaltung::block_aendern(&*self.bestand, &*self.umwelt, id, f).await
+    }
+
+    pub async fn block_loeschen(&self, id: LernblockId) -> Ergebnis<Option<()>> {
+        verwaltung::block_loeschen(&*self.bestand, id).await
+    }
+
+    pub async fn kartenliste(
+        &self,
+        benutzer: BenutzerId,
+        block: LernblockId,
+        suche: &str,
+    ) -> Ergebnis<Option<(EingeordneterBlock, Vec<Kartenzeile>)>> {
+        verwaltung::kartenliste(&*self.bestand, benutzer, block, suche).await
+    }
+
+    pub async fn karte_anlegen(
+        &self,
+        block: LernblockId,
+        d: &Kartendaten,
+    ) -> Ergebnis<Option<Kartenergebnis>> {
+        verwaltung::karte_anlegen(&*self.bestand, &*self.umwelt, block, d).await
+    }
+
+    pub async fn karte_aendern(
+        &self,
+        id: KarteId,
+        d: &Kartendaten,
+    ) -> Ergebnis<Option<Kartenergebnis>> {
+        verwaltung::karte_aendern(&*self.bestand, &*self.umwelt, id, d).await
+    }
+
+    pub async fn karte_loeschen(&self, id: KarteId) -> Ergebnis<Option<LernblockId>> {
+        verwaltung::karte_loeschen(&*self.bestand, id).await
+    }
+
+    pub async fn csv_importieren(
+        &self,
+        block: LernblockId,
+        roh: &[u8],
+        kopfzeile: bool,
+    ) -> Ergebnis<Option<Importbericht>> {
+        verwaltung::csv_importieren(&*self.bestand, &*self.umwelt, block, roh, kopfzeile).await
+    }
+
+    pub async fn buecherliste(&self) -> Ergebnis<(Vec<Buchansicht>, usize)> {
+        verwaltung::buecherliste(&*self.bestand).await
+    }
+
+    pub async fn buch(&self, id: LehrwerkId) -> Ergebnis<Option<Buch>> {
+        verwaltung::buch(&*self.bestand, id).await
+    }
+
+    pub async fn buchseite(
+        &self,
+        id: LehrwerkId,
+    ) -> Ergebnis<Option<(Buchansicht, Vec<Kapitelansicht>)>> {
+        verwaltung::buchseite(&*self.bestand, id).await
+    }
+
+    pub async fn buch_speichern(
+        &self,
+        ziel: Option<LehrwerkId>,
+        f: &Buchformular,
+    ) -> Ergebnis<Result<LehrwerkId, String>> {
+        verwaltung::buch_speichern(&*self.bestand, &*self.umwelt, ziel, f).await
+    }
+
+    pub async fn buch_loeschen(&self, id: LehrwerkId) -> Ergebnis<Option<Result<String, String>>> {
+        verwaltung::buch_loeschen(&*self.bestand, id).await
+    }
+
+    pub async fn kapitel(&self, id: EinheitId) -> Ergebnis<Option<Kapitel>> {
+        crate::ports::Pflege::kapitel(&*self.bestand, id).await
+    }
+
+    pub async fn kapitel_des_buchs(&self, buch: LehrwerkId) -> Ergebnis<Vec<Kapitel>> {
+        crate::ports::Pflege::kapitel_des_buchs(&*self.bestand, buch).await
+    }
+
+    pub async fn kapitel_speichern(
+        &self,
+        buch: LehrwerkId,
+        ziel: Option<EinheitId>,
+        f: &Kapitelformular,
+    ) -> Ergebnis<Result<String, String>> {
+        verwaltung::kapitel_speichern(&*self.bestand, buch, ziel, f).await
+    }
+
+    pub async fn kapitel_loeschen(
+        &self,
+        id: EinheitId,
+    ) -> Ergebnis<Option<(LehrwerkId, Result<String, String>)>> {
+        verwaltung::kapitel_loeschen(&*self.bestand, id).await
+    }
+
+    pub async fn schulfaecher(&self) -> Ergebnis<Vec<crate::lernstoff::Schulfach>> {
+        crate::ports::Lernstoff::schulfaecher(&*self.bestand).await
+    }
+
+    pub async fn jahrgangsstufen(&self) -> Ergebnis<Vec<crate::lernstoff::Jahrgangsstufe>> {
+        crate::ports::Lernstoff::jahrgangsstufen(&*self.bestand).await
     }
 
     // --- Anmeldung und Sitzung (ADR 0002) -----------------------------------------------

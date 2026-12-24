@@ -197,6 +197,58 @@ fn multipart_textfelder(roh: &[u8], grenze: &str) -> Vec<(String, String)> {
         .collect()
 }
 
+/// Die Dateien eines `multipart/form-data`-Körpers: Feldname, Dateiname, Inhalt (Bytes, nicht
+/// dekodiert). Andere Inhaltstypen haben keine Dateien.
+pub fn formulardateien(kopf: &HeaderMap, roh: &[u8]) -> Vec<(String, String, Vec<u8>)> {
+    let art = kopf
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    let Some(grenze) = art
+        .split(';')
+        .filter_map(|t| t.trim().strip_prefix("boundary="))
+        .next()
+    else {
+        return Vec::new();
+    };
+    let trenner = format!("--{}", grenze.trim_matches('"')).into_bytes();
+    let mut teile = Vec::new();
+    let mut rest = roh;
+    while let Some(pos) = finde(rest, &trenner) {
+        let teil = &rest[..pos];
+        rest = &rest[pos + trenner.len()..];
+        let Some(kopfende) = finde(teil, b"\r\n\r\n") else {
+            continue;
+        };
+        let kopftext = String::from_utf8_lossy(&teil[..kopfende]);
+        let Some(datei) = kopftext
+            .split("filename=\"")
+            .nth(1)
+            .and_then(|r| r.split('"').next())
+        else {
+            continue;
+        };
+        let Some(name) = kopftext
+            .split("name=\"")
+            .nth(1)
+            .and_then(|r| r.split('"').next())
+        else {
+            continue;
+        };
+        let inhalt = &teil[kopfende + 4..];
+        let inhalt = inhalt.strip_suffix(b"\r\n").unwrap_or(inhalt);
+        teile.push((name.to_string(), datei.to_string(), inhalt.to_vec()));
+    }
+    teile
+}
+
+fn finde(heu: &[u8], nadel: &[u8]) -> Option<usize> {
+    if nadel.is_empty() || heu.len() < nadel.len() {
+        return None;
+    }
+    heu.windows(nadel.len()).position(|w| w == nadel)
+}
+
 #[cfg(test)]
 mod tests {
     use std::time::Duration;
@@ -259,5 +311,19 @@ mod tests {
             vec![("csrfmiddlewaretoken".into(), "tok".into())]
         );
         assert_eq!(salz().map(|s| s.len()), Some(22));
+    }
+
+    #[test]
+    fn dateien_aus_multipart() {
+        let mut kopf = HeaderMap::new();
+        kopf.insert(
+            header::CONTENT_TYPE,
+            HeaderValue::from_static("multipart/form-data; boundary=xx"),
+        );
+        let roh = b"--xx\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\n1\r\n--xx\r\nContent-Disposition: form-data; name=\"f\"; filename=\"k.csv\"\r\nContent-Type: text/csv\r\n\r\nH\xe4us;x\r\n--xx--\r\n";
+        let d = formulardateien(&kopf, roh);
+        assert_eq!(d.len(), 1);
+        assert_eq!((d[0].0.as_str(), d[0].1.as_str()), ("f", "k.csv"));
+        assert_eq!(d[0].2, b"H\xe4us;x".to_vec());
     }
 }

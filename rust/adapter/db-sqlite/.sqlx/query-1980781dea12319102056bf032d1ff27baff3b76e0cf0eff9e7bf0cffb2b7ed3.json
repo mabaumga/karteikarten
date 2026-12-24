@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE karteikarten_lernblock SET lehrwerk_unit_id = NULL WHERE lehrwerk_unit_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "1980781dea12319102056bf032d1ff27baff3b76e0cf0eff9e7bf0cffb2b7ed3"
+}

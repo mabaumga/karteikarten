@@ -20,8 +20,8 @@ use karteikarten_domain::leitner::{Kartenstand, Stufe};
 use karteikarten_domain::lernmodus::Lernmodus;
 use karteikarten_domain::lernstoff::Lernblock;
 use karteikarten_domain::ports::{
-    Antwortbuchung, Benennung, Bestaende, Ergebnis, Fehler, Lernergebnis, Offlineblock,
-    Offlinekarte, Tagesstatistik,
+    Antwortbuchung, Benennung, Bestaende, Blockdaten, Buchdaten, Ergebnis, Fehler, Kapiteldaten,
+    Kartendaten, Lernergebnis, Offlineblock, Offlinekarte, Tagesstatistik,
 };
 
 /// Was ein Fall anlegt, ohne dass es einen Port dafür gibt.
@@ -900,6 +900,239 @@ async fn offline_abgleich<B: Bestaende + Vorbereiten + VorbereitenOffline>(b: &B
     assert!(b.offline_bloecke(&[]).await.unwrap().is_empty());
 }
 
+/// Verwaltung (Welle 5, 5d): Bücher und Kapitel in Djangos Reihenfolge, Block mit Zuordnung,
+/// Karten mit allen Feldern, Löschen samt Abhängigen (E4).
+async fn pflege<B: Bestaende + Vorbereiten>(b: &B) {
+    let jetzt = zeit(24, 9);
+    let konto = b.neu_konto("vertrag-pflege").await.unwrap();
+    let fach = b.neu_schulfach("Vertrag-Pflege-Fach").await.unwrap();
+    let z = b
+        .buch_anlegen(
+            &Buchdaten {
+                name: "Vertrag-Buch-Z".into(),
+                band: "1".into(),
+                verlag: "Klett".into(),
+                schulfach: Some(fach),
+                jahrgangsstufe: None,
+            },
+            jetzt,
+        )
+        .await
+        .unwrap();
+    let a = b
+        .buch_anlegen(
+            &Buchdaten {
+                name: "Vertrag-Buch-A".into(),
+                ..Buchdaten::default()
+            },
+            jetzt,
+        )
+        .await
+        .unwrap();
+    let namen: Vec<_> = b
+        .buecher()
+        .await
+        .unwrap()
+        .into_iter()
+        .filter(|x| x.lehrwerk.name.starts_with("Vertrag-Buch"))
+        .map(|x| (x.lehrwerk.id, x.verlag))
+        .collect();
+    assert_eq!(namen, vec![(a, String::new()), (z, "Klett".to_string())]);
+    b.buch_aendern(
+        a,
+        &Buchdaten {
+            name: "Vertrag-Buch-A".into(),
+            band: "2".into(),
+            verlag: "Cornelsen".into(),
+            schulfach: None,
+            jahrgangsstufe: None,
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(b.lehrwerk(a).await.unwrap().unwrap().band, "2");
+
+    let k2 = b
+        .kapitel_anlegen(
+            z,
+            &Kapiteldaten {
+                name: "Unit 2".into(),
+                beschreibung: "zwei".into(),
+                reihenfolge: 2,
+            },
+        )
+        .await
+        .unwrap();
+    let k1 = b
+        .kapitel_anlegen(
+            z,
+            &Kapiteldaten {
+                name: "Unit 1".into(),
+                beschreibung: String::new(),
+                reihenfolge: 1,
+            },
+        )
+        .await
+        .unwrap();
+    let ids: Vec<_> = b
+        .kapitel_des_buchs(z)
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|k| k.einheit.id)
+        .collect();
+    assert_eq!(ids, vec![k1, k2]);
+    assert_eq!(b.kapitel(k2).await.unwrap().unwrap().beschreibung, "zwei");
+    b.kapitel_aendern(
+        k2,
+        &Kapiteldaten {
+            name: "Unit Zwei".into(),
+            beschreibung: String::new(),
+            reihenfolge: 0,
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        b.kapitel_des_buchs(z).await.unwrap()[0].einheit.name,
+        "Unit Zwei"
+    );
+
+    let block = b
+        .block_anlegen(
+            &Blockdaten {
+                name: "Vertrag-Pflege-Block".into(),
+                beschreibung: "Beschreibung".into(),
+                lehrbuch: "Buch".into(),
+                bidirektional: true,
+                einheit: Some(k1),
+            },
+            konto,
+            jetzt,
+        )
+        .await
+        .unwrap();
+    assert_eq!(b.gewaehlte_bloecke(konto).await.unwrap(), vec![block]);
+    let e = b.lernblock(block).await.unwrap().unwrap();
+    assert_eq!(
+        (
+            e.block.beschreibung.as_str(),
+            e.block.lehrbuch.as_str(),
+            e.block.bidirektional
+        ),
+        ("Beschreibung", "Buch", true)
+    );
+    assert_eq!(e.einordnung.lehrwerk.map(|l| l.id), Some(z));
+    b.block_aendern(
+        block,
+        &Blockdaten {
+            name: "Vertrag-Pflege-Block-2".into(),
+            ..Blockdaten::default()
+        },
+        jetzt,
+    )
+    .await
+    .unwrap();
+    let e = b.lernblock(block).await.unwrap().unwrap();
+    assert_eq!(
+        (e.block.name.as_str(), e.block.einheit),
+        ("Vertrag-Pflege-Block-2", None)
+    );
+
+    let voll = Kartendaten {
+        begriff: "Hund".into(),
+        definition: "dog".into(),
+        beispiele: "Der Hund bellt".into(),
+        zusatz_label: "Plural".into(),
+        zusatz_wert: "Hunde".into(),
+    };
+    let hund = b.karte_anlegen(block, &voll, jetzt).await.unwrap();
+    let katze = b
+        .karte_anlegen(
+            block,
+            &Kartendaten {
+                begriff: "Katze".into(),
+                definition: "cat".into(),
+                ..Kartendaten::default()
+            },
+            jetzt,
+        )
+        .await
+        .unwrap();
+    let k = b.karte(hund).await.unwrap().unwrap();
+    assert_eq!(
+        (
+            k.beispiele.as_str(),
+            k.zusatz_label.as_str(),
+            k.zusatz_wert.as_str()
+        ),
+        ("Der Hund bellt", "Plural", "Hunde")
+    );
+    b.karte_aendern(
+        hund,
+        &Kartendaten {
+            begriff: "Hündin".into(),
+            definition: "dog".into(),
+            ..Kartendaten::default()
+        },
+        jetzt,
+    )
+    .await
+    .unwrap();
+    let k = b.karte(hund).await.unwrap().unwrap();
+    assert_eq!((k.begriff.as_str(), k.beispiele.as_str()), ("Hündin", ""));
+
+    b.kartenstaende_sichern(konto, &[hund, katze], tag(24))
+        .await
+        .unwrap();
+    let test = b
+        .test_mit_namen(konto, "Vertrag-Pflege-Test")
+        .await
+        .unwrap();
+    b.karten_aufnehmen(konto, test, &[hund, katze])
+        .await
+        .unwrap();
+    b.karte_loeschen(katze).await.unwrap();
+    assert!(b.karte(katze).await.unwrap().is_none());
+    assert!(b.kartenstaende(konto, &[katze]).await.unwrap().is_empty());
+    assert_eq!(
+        b.test(konto, test).await.unwrap().unwrap().karten,
+        vec![hund]
+    );
+
+    b.block_loeschen(block).await.unwrap();
+    assert!(b.lernblock(block).await.unwrap().is_none());
+    assert!(b.karte(hund).await.unwrap().is_none());
+    assert!(b.gewaehlte_bloecke(konto).await.unwrap().is_empty());
+    assert!(
+        b.test(konto, test)
+            .await
+            .unwrap()
+            .unwrap()
+            .karten
+            .is_empty()
+    );
+
+    let im_kapitel = b
+        .neu_block_im_kapitel("Vertrag-Pflege-Im-Kapitel", k1, None)
+        .await
+        .unwrap();
+    b.kapitel_loeschen(k1).await.unwrap();
+    assert!(b.kapitel(k1).await.unwrap().is_none());
+    assert_eq!(
+        b.lernblock(im_kapitel)
+            .await
+            .unwrap()
+            .unwrap()
+            .block
+            .einheit,
+        None
+    );
+    b.buch_loeschen(z).await.unwrap();
+    assert!(b.lehrwerk(z).await.unwrap().is_none());
+    assert!(b.kapitel(k2).await.unwrap().is_none());
+}
+
 macro_rules! faelle {
     ($modul:ident, $neu:expr) => {
         mod $modul {
@@ -907,7 +1140,7 @@ macro_rules! faelle {
 
             faelle!(@fall $neu, lernstoff_lesen, kartenstaende, antwort_buchen,
                 lernergebnisse_zwischen, statistik_und_profil, blockwahl, uebungssets,
-                lehrwerk_und_einheit, sortierung_byteweise, zugang, offline_abgleich);
+                lehrwerk_und_einheit, sortierung_byteweise, zugang, offline_abgleich, pflege);
         }
     };
     (@fall $neu:expr, $($fall:ident),+) => {
