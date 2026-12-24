@@ -1,0 +1,61 @@
+{# Zähler eines Einspielplans für Vorschau und Ergebnis (`hochladen::Planansicht` als `v`). #}
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 mb-2 text-break">
+            <i class="bi bi-book me-1"></i>{{ v.buch }}
+            {% if v.z.buch_neu %}<span class="badge text-bg-success ms-1">neu</span>{% endif %}
+        </h2>
+        <p class="small text-body-secondary mb-0">
+            Schulfach {{ v.schulfach }}{% if v.schulfach_neu %} (neu){% endif %}{% if let Some(s) = v.jahrgangsstufe %} &middot; {{ s }}. Klasse{% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="row row-cols-2 row-cols-sm-4 g-2 mb-3">
+    <div class="col"><div class="card h-100 text-center"><div class="card-body p-2">
+        <div class="fs-4 fw-bold">{{ v.z.karten_neu }}</div><div class="small text-body-secondary">neu</div>
+    </div></div></div>
+    <div class="col"><div class="card h-100 text-center"><div class="card-body p-2">
+        <div class="fs-4 fw-bold">{{ v.z.karten_geaendert }}</div><div class="small text-body-secondary">ge&auml;ndert</div>
+    </div></div></div>
+    <div class="col"><div class="card h-100 text-center"><div class="card-body p-2">
+        <div class="fs-4 fw-bold">{{ v.z.karten_unveraendert }}</div><div class="small text-body-secondary">unver&auml;ndert</div>
+    </div></div></div>
+    <div class="col"><div class="card h-100 text-center"><div class="card-body p-2">
+        <div class="fs-4 fw-bold">{{ v.z.karten_fehlend }}</div><div class="small text-body-secondary">fehlen in der Datei</div>
+    </div></div></div>
+</div>
+
+<p class="small text-body-secondary mb-2">
+    Kapitel: {{ v.z.kapitel_neu }} neu, {{ v.z.kapitel_vorhanden }} vorhanden &middot;
+    Lernbl&ouml;cke: {{ v.z.bloecke_neu }} neu, {{ v.z.bloecke_vorhanden }} vorhanden
+</p>
+
+<div class="table-responsive mb-3">
+    <table class="table table-sm align-middle small mb-0">
+        <caption class="visually-hidden">Karten je Lernblock</caption>
+        <thead>
+            <tr>
+                <th scope="col">Lernblock</th>
+                <th scope="col" class="text-end">neu</th>
+                <th scope="col" class="text-end">ge&auml;ndert</th>
+                <th scope="col" class="text-end">gleich</th>
+                <th scope="col" class="text-end">fehlt</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in v.bloecke %}
+            <tr>
+                <td class="text-break">
+                    {{ b.name }}{% if b.neu %} <span class="badge text-bg-success">neu</span>{% endif %}
+                    <span class="d-block text-body-secondary">{{ b.kapitel }}</span>
+                </td>
+                <td class="text-end">{{ b.karten_neu }}</td>
+                <td class="text-end">{{ b.geaendert }}</td>
+                <td class="text-end">{{ b.unveraendert }}</td>
+                <td class="text-end">{{ b.fehlend }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

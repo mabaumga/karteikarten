@@ -4,7 +4,7 @@
     {% for m in r.meldungen %}
     <div class="alert alert-{{ m.stufe }} alert-dismissible fade show">
         {{ m.text }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Schlie&szlig;en"></button>
     </div>
     {% endfor %}
 </div>

@@ -97,3 +97,32 @@ Handler; eine Seite zeigt bis dahin 200, eine Aktion antwortet nach den Prüfung
 Umwelt (`adapter/umwelt-system`) rechnet Tag und Tagesgrenzen in Europe/Berlin deshalb mit `jiff`
 (eingebaute Zeitzonendaten, wie FinanceHub); die Domain bleibt bei `chrono`. Sommerzeit,
 Winterzeit und die Umstellungstage (23 und 25 Stunden) sind Unit-Tests.
+
+## E10: JSON-Upload mit Vorschau, Abgleich per Begriff, Entwurf im Arbeitsspeicher (W5 5f, KK-18, KK-40)
+
+**Entscheidung (Marc, 24.12.2026):** Lerninhalte kommen per Upload (kein Import-Ordner, kein
+Scheduler); ein erneuter Upload gleicht Karten **per Begriff im Block** ab und lässt Lernstand und
+Antworten stehen. Karten, die in der Datei fehlen, bleiben, außer die Vorschau wird mit angekreuztem
+Feld „entfernen“ bestätigt. Django löscht dagegen alle Karten eines vorhandenen Blocks und legt sie
+neu an (`create_or_update_lernblock`, Lernstand weg; `test_json_import.py` hält das fest).
+
+**Umsetzung:**
+
+- Schlüssel wie Djangos `get_or_create`: Buch per Name und Band, Schulfach per Name, Jahrgangsstufe per
+  Stufe, Kapitel per Name im Buch, Block per Name im Kapitel, Karte per Begriff (eindeutiger Index
+  `lernblock_id, begriff`). Gleicher Inhalt heißt alle gespeicherten Felder gleich (JSON-Felder als Wert
+  verglichen, Reihenfolge der Schlüssel zählt, weil das erste Zusatzfeld `zusatz_label` wird).
+- Die Domain rechnet den ganzen **Plan** (anlegen, ändern, unverändert, fehlt) und reicht ihn in einem
+  Aufruf an den Port `Einspielen` (eine Transaktion; jeder Verweis wird über die betroffenen Zeilen
+  geprüft, sonst Fehler und Rückrollen). Vor dem Schreiben rechnet sie den Plan neu: Weicht er von der
+  gezeigten Vorschau ab, wird nichts geschrieben und die neue Vorschau gezeigt.
+- Die geprüfte Datei und ihre Vorschau liegen bis zur Bestätigung als **Entwurf je Konto im
+  Arbeitsspeicher** des Web-Adapters (30 Minuten, ein Entwurf je Konto, Token im Formular). Gemessen
+  war das die einfachste Lösung ohne neue Tabelle und ohne große Sitzungswerte; ein Neustart verwirft
+  den Entwurf (dann neu hochladen). Wie bei der Login-Sperre (E7) reicht das, weil karteikarten in einem
+  Prozess läuft. Die Datei wird nie auf die Platte geschrieben.
+- JSON-Felder schreibt der Dienst wie Djangos `JSONField` (`json.dumps`, `ensure_ascii`), damit die
+  Django-Fassung auf dem Rückweg dieselben Werte liest.
+- Prüfung **streng** (Marc: „JSON streng validieren“): Djangos Pflichtfeld-Meldungen in Djangos
+  Reihenfolge, dazu Typen nach dem Schema, Längen der Spalten, doppelte Unit- und Blocknamen; die
+  Meldung nennt nur die Stelle, nie den Inhalt (`widersprueche.md` Nr. 23 bis 27).

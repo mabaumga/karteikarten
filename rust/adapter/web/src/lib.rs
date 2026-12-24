@@ -38,6 +38,7 @@ mod ansicht;
 #[allow(dead_code)] // Teile nutzen erst die Pakete 5b bis 5e.
 mod format;
 mod gesundheit;
+mod hochladen;
 mod huellen;
 mod konten;
 mod lernen;
@@ -116,6 +117,8 @@ pub(crate) struct Zustand<B, U> {
     pub(crate) einstellungen: Arc<Einstellungen>,
     pub(crate) csrf: Arc<Csrf>,
     pub(crate) sperre: Arc<Sperre>,
+    /// Entwürfe des JSON-Uploads je Konto (Paket 5f, Entscheidung E10).
+    pub(crate) entwuerfe: Arc<hochladen::Entwuerfe>,
 }
 
 impl<B, U> Clone for Zustand<B, U> {
@@ -125,6 +128,7 @@ impl<B, U> Clone for Zustand<B, U> {
             einstellungen: Arc::clone(&self.einstellungen),
             csrf: Arc::clone(&self.csrf),
             sperre: Arc::clone(&self.sperre),
+            entwuerfe: Arc::clone(&self.entwuerfe),
         }
     }
 }
@@ -176,6 +180,14 @@ impl Dateien {
             .find(|(f, name, _)| f == feld && !name.is_empty())
             .map(|(_, _, inhalt)| inhalt.as_slice())
     }
+
+    /// Wie [`Dateien::datei`], mit dem Dateinamen, wie der Browser ihn schickt (ungeprüft).
+    pub(crate) fn datei_mit_namen(&self, feld: &str) -> Option<(&str, &[u8])> {
+        self.0
+            .iter()
+            .find(|(f, name, _)| f == feld && !name.is_empty())
+            .map(|(_, name, inhalt)| (name.as_str(), inhalt.as_slice()))
+    }
 }
 
 /// Routen mit eigenem Handler: Muster wie in [`huellen::HUELLEN`] und der Handler (`any`, die
@@ -189,6 +201,7 @@ fn eigene_routen<B: Bestaende, U: Umwelt>() -> Routen<B, U> {
     r.extend(uebungssets::routen::<B, U>());
     r.extend(verwaltung::routen::<B, U>());
     r.extend(konten::routen::<B, U>());
+    r.extend(hochladen::routen::<B, U>());
     r
 }
 
@@ -378,6 +391,7 @@ pub fn router<B: Bestaende, U: Umwelt>(
         einstellungen: Arc::new(einstellungen),
         csrf: Arc::new(Csrf::neu(geheimnis)),
         sperre: Arc::new(Sperre::neu(Regel::STANDARD)),
+        entwuerfe: Arc::new(hochladen::Entwuerfe::default()),
     };
     let mut r: Router<Zustand<B, U>> = Router::new()
         .route("/health/", any(gesundheit::health::<B, U>))
