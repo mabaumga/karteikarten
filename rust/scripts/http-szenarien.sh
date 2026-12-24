@@ -20,7 +20,7 @@ dateien=("$@")
 if [ ${#dateien[@]} -eq 0 ]; then
     dateien=(
         test_oeffentlich.py test_anmeldung.py test_rollen.py test_sicherheit.py
-        test_startseite.py
+        test_startseite.py test_uebungssets.py
         "test_sync.py:not offlinelernen"
         "test_lernen.py:(antwort and not tipp and not multiple_choice) or leitnerintervalle"
     )
