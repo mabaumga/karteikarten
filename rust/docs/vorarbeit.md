@@ -39,7 +39,7 @@ Je Welle erst Domänen-, dann HTTP-Szenarien grün; Commit und Push je grüner E
 
 | Frage | Stand | Wodurch Ja |
 |---|---|---|
-| 1, 2, 4 | Ja nach Merge von #86 und #87 | Merge (unten) |
+| 1, 2, 4 | **Ja** | #86 und #87 gemergt 24.12.2026, alle 484 Szenarien grün, kein `@befund` mehr |
 | 3, 16 | 3: Nein (KK-19); 16: **Ja** | Django-Admin entfällt (Frage 7) |
 | 5 | bewusste Abweichung | Szenarien sind der Maßstab, kein Umbau von `views.py` vorab; KK-17 wird damit hinfällig, solange der Neubau gilt |
 | 6, 7, 8 | **Ja** | ADR 0002 akzeptiert |
@@ -53,7 +53,11 @@ Je Welle erst Domänen-, dann HTTP-Szenarien grün; Commit und Push je grüner E
 | 17 | **Ja** | `rust/docs/messwerte.md` |
 | 18 | **Ja** | Frage 9: karteikarten ist ein aktives Vorhaben |
 
-## Merge-Vorbereitung #86 und #87 (geprüft 23.12.2026; Reihenfolge entschieden, Frage 11)
+## Merge #86 und #87 (gemergt 24.12.2026 in der Reihenfolge von Frage 11)
+
+Erledigt: #86 gemergt, dann #87 mit `main` zusammengeführt, `@befund`-Marken entfernt, Gate grün
+(194 Tests, 484 Szenarien grün, 0 XPASS), gemergt. Ausgerollt ist noch nichts. Vorbereitung vom
+23.12.2026:
 
 - **#86** `test/http-szenarien` (`3e5d3bd`, KK-15) und **#87** `fix/http-befunde-kk20-24` (`702c9de`,
   KK-20 bis KK-24) zielen beide auf `main` und sind unabhängig voneinander; GitHub meldet beide
