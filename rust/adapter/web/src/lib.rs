@@ -12,6 +12,26 @@
 //! - Bewusste Abweichungen (ADR 0002, Frage 3): CSP `script-src 'self'`, hinter dem Proxy `Secure`
 //!   an beiden Cookies, Login-Sperre. Den Django-Admin gibt es nicht.
 
+/// `Result<T, Response>` auspacken, sonst die Antwort zurückgeben (Prüfungen am Handler-Anfang).
+macro_rules! oder_antwort {
+    ($e:expr) => {
+        match $e {
+            Ok(wert) => wert,
+            Err(antwort) => return antwort,
+        }
+    };
+}
+
+/// Ein Anwendungsfall-Future abwarten; ein Fehler wird zur Seite 500.
+macro_rules! oder_500 {
+    ($e:expr) => {
+        match $e.await {
+            Ok(wert) => wert,
+            Err(fehler) => return seiten::fehler_500(&fehler),
+        }
+    };
+}
+
 mod abgleich;
 mod anmelden;
 mod ansicht;

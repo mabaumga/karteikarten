@@ -17,7 +17,9 @@ use karteikarten_domain::statistik::{Problemkarte, quote};
 
 use crate::ansicht::{Blockzeile, Kennzahlen};
 use crate::format;
-use crate::rahmen::{Rahmen, Seite, Sitzungsdaten, abfrage, angemeldet, felder, umleiten, zahl};
+use crate::rahmen::{
+    Rahmen, Seite, Sitzungsdaten, abfrage, angemeldet, felder, pfadnummer, umleiten, zahl,
+};
 use crate::{Routen, Zustand, seiten};
 
 pub fn routen<B: Bestaende, U: Umwelt>() -> Routen<B, U> {
@@ -36,35 +38,6 @@ pub fn routen<B: Bestaende, U: Umwelt>() -> Routen<B, U> {
             any(lernbloecke_speichern::<B, U>),
         ),
     ]
-}
-
-macro_rules! oder_antwort {
-    ($e:expr) => {
-        match $e {
-            Ok(wert) => wert,
-            Err(antwort) => return antwort,
-        }
-    };
-}
-
-macro_rules! oder_500 {
-    ($e:expr) => {
-        match $e.await {
-            Ok(wert) => wert,
-            Err(fehler) => return seiten::fehler_500(&fehler),
-        }
-    };
-}
-
-/// Die Nummer im Pfad an Stelle `stelle` (nach `/` getrennt), schon von `aufloesen` geprüft.
-pub(crate) fn pfadnummer(anfrage: &Request, stelle: usize) -> i64 {
-    anfrage
-        .uri()
-        .path()
-        .split('/')
-        .nth(stelle)
-        .and_then(zahl)
-        .unwrap_or_default()
 }
 
 // --- Startseite ----------------------------------------------------------------------------

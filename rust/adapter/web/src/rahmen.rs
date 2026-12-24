@@ -281,6 +281,17 @@ pub fn zahl(text: &str) -> Option<i64> {
     text.parse().ok()
 }
 
+/// Die Nummer im Pfad an Stelle `stelle` (nach `/` getrennt), schon von `aufloesen` geprüft.
+pub fn pfadnummer(anfrage: &Request, stelle: usize) -> i64 {
+    anfrage
+        .uri()
+        .path()
+        .split('/')
+        .nth(stelle)
+        .and_then(zahl)
+        .unwrap_or_default()
+}
+
 /// Eine HTML-Seite im Rahmen. Mit [`Seite::mit_meldungen`] nimmt sie die Meldungen der
 /// Sitzung und speichert die Sitzung danach.
 pub struct Seite<'a, B, U> {
