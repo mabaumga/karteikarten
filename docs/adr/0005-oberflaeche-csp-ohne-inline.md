@@ -8,7 +8,7 @@
 
 | Fund | Zahl | Wo |
 |---|---|---|
-| `on…=`-Handler | **29** (20 `onclick`, 5 `onsubmit`, 4 `onchange`), davon 3 in `js/offline-learning.js` (erzeugtes HTML) | 10 Dateien, am meisten `meine_lernbloecke.html` (5), `kartenauswahl.html` (4), `base.html` (4) |
+| `on…=`-Handler | **29** (20 `onclick`, 5 `onsubmit`, 4 `onchange`), davon 3 in `js/offline-learning.js` (erzeugtes HTML) | 15 Dateien, am meisten `meine_lernbloecke.html` (5), `kartenauswahl.html` (4); Liste je Datei: `rust/docs/vorlagen-csp.md` |
 | `confirm()` | 6 (5 als `onsubmit="return confirm(…)"`, 1 in einem Inline-Skript) | Bücher, Kapitel, Tests, Karten, Benutzer, Offline-Blöcke |
 | `style="…"` | **54** (mit den JS-Dateien) | Fortschrittsbalken (`width`), Abstände, Farben |
 | Dateien mit `<script` | **12**, davon 11 mit Inline-Skript | `base.html` (CSRF-Hilfe, Worker-Anmeldung), Lernseiten (Antworten per `fetch`) |
