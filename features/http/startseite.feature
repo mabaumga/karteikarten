@@ -181,7 +181,6 @@ Funktionalität: Startseite, Blockauswahl, Fortschritt und Profil
     Und das Konto "lena" hat keine bevorzugte Jahrgangsstufe
 
   # Befund KK-21: Heute HTTP 500.
-  @befund
   Szenario: Eine Jahrgangsstufe, die keine Zahl ist, wird mit einer Fehlermeldung abgewiesen
     Wenn ich an "/profil/" sende:
       | Feld           | Wert |
@@ -190,7 +189,6 @@ Funktionalität: Startseite, Blockauswahl, Fortschritt und Profil
     Und das Konto "lena" hat keine bevorzugte Jahrgangsstufe
 
   # Befund KK-21: Heute HTTP 500.
-  @befund
   Szenario: Eine Jahrgangsstufe, die es nicht gibt, wird mit einer Fehlermeldung abgewiesen
     Wenn ich an "/profil/" sende:
       | Feld           | Wert   |

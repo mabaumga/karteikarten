@@ -111,7 +111,6 @@ Funktionalität: Anmeldung, Abmeldung und Kennwortwechsel
     Dann antwortet der Dienst mit Status 403
 
   # Befund KK-20: Die Pflicht zum Kennwortwechsel greift heute nie (Weiche sieht resolver_match nicht).
-  @befund
   Szenario: Ein Konto mit Pflicht zum Wechsel kommt von der Startseite zum Wechsel
     Angenommen es gibt das Konto "neu" mit Pflicht zum Kennwortwechsel
     Und ich bin als "neu" angemeldet
@@ -119,7 +118,6 @@ Funktionalität: Anmeldung, Abmeldung und Kennwortwechsel
     Dann der Dienst leitet nach "/passwort-aendern/" weiter
 
   # Befund KK-20: Die Pflicht zum Kennwortwechsel greift heute nie (Weiche sieht resolver_match nicht).
-  @befund
   Szenariogrundriss: Mit Pflicht zum Wechsel sind alle Seiten außer den erlaubten gesperrt
     Angenommen es gibt das Konto "neu" mit Pflicht zum Kennwortwechsel
     Und ich bin als "neu" angemeldet
@@ -159,7 +157,6 @@ Funktionalität: Anmeldung, Abmeldung und Kennwortwechsel
     Dann der Dienst leitet nach "/login/" weiter
 
   # Befund KK-20: Die Pflicht zum Kennwortwechsel greift heute nie (Weiche sieht resolver_match nicht).
-  @befund
   Szenario: Die Anmeldung eines neuen Kontos landet beim Wechsel
     Angenommen es gibt das Konto "neu" mit Pflicht zum Kennwortwechsel
     Wenn ich auf "/login/" das Formular an "/login/" absende:

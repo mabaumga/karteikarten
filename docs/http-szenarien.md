@@ -4,7 +4,7 @@ Gherkin-Szenarien, die den Dienst nur über HTTP ansprechen (KK-15, Audit-Fragen
 Rust-Migration, Sammelticket KK-14 und SW-131). Sie legen fest, was die Django-Fassung heute tut, und
 sind der Maßstab für jede andere Fassung. **Django gilt:** Weicht ein Szenario von `docs/` ab, steht
 es mit dem Ist-Verhalten da und die Abweichung unten in der Widerspruchsliste. Was ein Fehler ist,
-steht als `@befund`-Szenario (Soll, erwarteter Fehlschlag) mit Ticket.
+steht als `@befund`-Szenario (Soll, erwarteter Fehlschlag) mit Ticket, bis er behoben ist.
 
 | Wo | Was |
 |---|---|
@@ -45,15 +45,15 @@ damit).
 
 ## Stand
 
-**483 Szenarien** (plus ein Wächter) (Beispielzeilen einzeln gezählt), davon 21 Läufe mit `@befund`
-(erwartet rot, „xfail“: 12 zur Kennwortpflicht, 9 weitere); grün gegen die
-Django-Fassung. Ausgeschlossen ist nichts außer dem Import-Scheduler und den Management-Befehlen
+**483 Szenarien** (plus ein Wächter) (Beispielzeilen einzeln gezählt), alle grün gegen die
+Django-Fassung. Kein Lauf trägt mehr `@befund`: die 21 Läufe aus KK-20 bis KK-24 sind mit PR #87
+behoben und regulär. Ausgeschlossen ist nichts außer dem Import-Scheduler und den Management-Befehlen
 (KK-18) sowie dem Verhalten des Service Workers im Browser (JavaScript, kein HTTP-Vertrag).
 
 | Datei | Szenarien | Thema |
 |---|---|---|
 | `oeffentlich` | 12 | Anmeldeseite, Health, PWA-Hüllen, 404 |
-| `anmeldung` | 43 | Anmeldung, Abmeldung, Kennwortwechsel, Pflicht zum Wechsel (`@befund`) |
+| `anmeldung` | 43 | Anmeldung, Abmeldung, Kennwortwechsel, Pflicht zum Wechsel (KK-20) |
 | `rollen` | 174 | Route × Rolle (anonym, Lernender, Mitarbeiter), 404 vs. Rückleitung, 405 |
 | `startseite` | 27 | Dashboard, Blockauswahl, Fortschritt, Profil |
 | `lernen` | 49 | Modi, Leitner-Stufen und Intervalle, Antworten, Eintippen, Zurücksetzen |
@@ -95,25 +95,27 @@ getrennt sind je Konto Blockauswahl, Lernstand, Statistik, Tests, Modus und die 
 | `/logout/` | POST | Anm. (offen) | GET 405, POST 302 `/login/` |
 | `/manifest.json`, `/sw.js`, `/js/db.js`, `/js/sync.js`, `/js/offline-learning.js` | GET | offen | 200 |
 | `/admin/…` | GET | Superuser/Staff | Anonym 302 `/admin/login/`, Mitarbeiter 200 |
-| `/` , `/fortschritt/`, `/mehr/`, `/profil/` | GET (`/profil/` auch POST) | Anm. | 200; POST Profil 302, ungültige Stufe 500 (`@befund` KK-21) |
+| `/` , `/fortschritt/`, `/mehr/`, `/profil/` | GET (`/profil/` auch POST) | Anm. | 200; POST Profil 302, ungültige Stufe 200 mit Meldung (KK-21) |
 | `/meine-lernbloecke/`, `/meine-lernbloecke/speichern/` | GET, POST | Anm. | 200; POST 302 |
 | `/passwort-aendern/` | GET/POST | Anm. | 200; Erfolg 302 `/`, Fehler 200 |
 | `/tests/`, `/tests/neu/` | GET/POST | Anm. | 200; Anlegen 302, Fehler 200 |
 | `/tests/<pk>/` und `bearbeiten`, `lernen`, `lernen/<modus>`, `fortschritt` | GET (bearbeiten auch POST) | Anm., nur eigene | 200/302, fremd oder unbekannt **404** |
 | `/tests/<pk>/loeschen`, `zuruecksetzen`, `karte/<pk>/entfernen` | POST | Anm., nur eigene | 302, fremd 404, GET 405 |
 | `/lernblock/<pk>/` und `fortschritt`, `modus`, `auswahl`, `lernen`, `lernen/<modus>` | GET (modus, auswahl auch POST) | Anm. | 200/302, unbekannt 404 |
-| `/lernblock/<pk>/in-test/`, `auswahl/aufheben/`, `lernen/zuruecksetzen/` | POST | Anm. | 302; ungültiges Ziel in `in-test` 500 (`@befund` KK-23); GET 405 |
+| `/lernblock/<pk>/in-test/`, `auswahl/aufheben/`, `lernen/zuruecksetzen/` | POST | Anm. | 302; ungültiges Ziel in `in-test` 404 (KK-23); GET 405 |
 | `/lernen/alles/`, `/lernen/kombiniert/…`, `/lernen/offline/` | GET (`zuruecksetzen` POST) | Anm. | 200/302 |
 | `/api/karte/<pk>/antwort/`, `/api/karte/<pk>/tippen/` | POST | Anm. | 200 JSON, unbekannt 404, ohne Token 403 |
 | `/api/sync/pull/` | GET | Anm. | 200 JSON |
-| `/api/sync/push/` | POST | Anm. | 200, 400, 404 JSON; 500 bei Nicht-Zahl/Nicht-Objekt (`@befund` KK-24) |
-| `/lernblock/neu/`, `/lernblock/<pk>/bearbeiten/`, `/karten/`, `/karten/neu/`, `/karten/import/`, `/karte/<pk>/bearbeiten/` | GET/POST | Staff | 200/302; Lernender **L** (302 `/`); unbekannt 404; doppelter Begriff 500 (`@befund` KK-22) |
+| `/api/sync/push/` | POST | Anm. | 200, 400, 404 JSON; 400 bei Nicht-Zahl/Nicht-Objekt (KK-24) |
+| `/lernblock/neu/`, `/lernblock/<pk>/bearbeiten/`, `/karten/`, `/karten/neu/`, `/karten/import/`, `/karte/<pk>/bearbeiten/` | GET/POST | Staff | 200/302; Lernender **L** (302 `/`); unbekannt 404; doppelter Begriff 200 mit Meldung (KK-22) |
 | `/lernblock/<pk>/loeschen/`, `/karte/<pk>/loeschen/` | POST | Staff | 302, GET 405, Lernender **L** |
 | `/buecher/…`, `/kapitel/…` | GET/POST | Staff | 200/302/404, Lernender **L**; Löschen nur ohne Blöcke |
 | `/admin-benutzer/…` | GET/POST | Staff | 200/302/404; eigenes Konto löschen 302 mit Meldung |
 | `/admin-backup/`, `/admin-backup/erstellen/`, `/admin-backup/download/<name>/` | GET, POST | Staff | 200/302; unbekannte Datei 302, Pfad hinaus 404 |
 
 ## Befunde (`@befund`, Plane-Tickets)
+
+Alle behoben mit PR #87 (Etiketten entfernt); die Tabelle bleibt als Herkunft der Szenarien.
 
 | Ticket | Befund | Szenario |
 |---|---|---|
@@ -137,7 +139,7 @@ Django gilt. Der Abgleich der Texte selbst ist KK-19.
 4. **Quellwurzel und Stack:** `AGENTS.md` sagt „flach im Repo-Root“ und „Alpine.js + HTMX“; der Code
    liegt unter `src/`, die Vorlagen kennen weder Alpine noch HTMX (Audit, KK-19).
 5. **Rollen:** Die Doku nennt „Weiterleitung zum Dashboard“; gemessen ist 302 auf `/` (stimmt), nie 403.
-6. **Pflicht zum Kennwortwechsel:** in der Doku als wirksam beschrieben, in Wahrheit tot (KK-20).
+6. **Pflicht zum Kennwortwechsel:** in der Doku als wirksam beschrieben, in Wahrheit tot (KK-20, behoben mit PR #87).
 
 ## Chassis-Kandidaten (Hinweis für die Rust-Fassung)
 

@@ -115,7 +115,6 @@ Funktionalität: Verwaltung von Lernblöcken, Karten und CSV-Import (nur Mitarbe
     Und es gibt 2 Karten
 
   # Befund KK-22: Heute HTTP 500.
-  @befund
   Szenario: Ein doppelter Begriff im selben Block wird mit einer Meldung abgewiesen
     Wenn ich an "/lernblock/{block:Vokabeln}/karten/neu/" sende:
       | Feld       | Wert  |
@@ -140,7 +139,6 @@ Funktionalität: Verwaltung von Lernblöcken, Karten und CSV-Import (nur Mitarbe
     Dann die Karte "Haus" hat die Definition "house"
 
   # Befund KK-22: Heute HTTP 500.
-  @befund
   Szenario: Das Umbenennen auf einen vorhandenen Begriff wird mit einer Meldung abgewiesen
     Wenn ich an "/karte/{karte:Haus}/bearbeiten/" sende:
       | Feld    | Wert |
