@@ -1,0 +1,29 @@
+# git-cliff für die Rust-Fassung (L2-rust-dod): Version aus Conventional Commits, Abschnitt vor den
+# Bestand von CHANGELOG.md. Eine Tag-Reihe mit der Django-Fassung (v1.6.1 → Umschalt-PR mit `feat!:`
+# → v2.0.0), siehe rust/docs/betrieb.md „Release-Weg“.
+[changelog]
+header = "# Changelog\n"
+body = """
+{% if version %}## {{ version | trim_start_matches(pat="v") }} ({{ timestamp | date(format="%Y-%m-%d") }}){% else %}## Unveröffentlicht{% endif %}
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | upper_first }}
+{% for commit in commits %}- {{ commit.message | split(pat="\n") | first | upper_first }}
+{% endfor %}{% endfor %}
+"""
+trim = true
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+tag_pattern = "v[0-9]*"
+commit_parsers = [
+  { message = "^feat", group = "Neu" },
+  { message = "^fix", group = "Korrekturen" },
+  { message = "^perf", group = "Korrekturen" },
+]
+filter_commits = true
+
+[bump]
+features_always_bump_minor = true
+breaking_always_bump_major = true
+initial_tag = "v0.1.0"

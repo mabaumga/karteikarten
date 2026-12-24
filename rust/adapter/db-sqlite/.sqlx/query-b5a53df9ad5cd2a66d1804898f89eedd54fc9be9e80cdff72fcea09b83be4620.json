@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO karteikarten_benutzerkartestatus\n                (fach, naechste_wiederholung, benutzer_id, karte_id) VALUES (?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "b5a53df9ad5cd2a66d1804898f89eedd54fc9be9e80cdff72fcea09b83be4620"
+}

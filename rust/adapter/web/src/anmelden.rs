@@ -157,6 +157,11 @@ pub async fn anmelden<B: Bestaende, U: Umwelt>(
         "/".to_string()
     };
     let mut r = seiten::umleitung(&ziel);
+    // Wie Djangos `login()` (`rotate_token`): neues CSRF-Geheimnis nach der Anmeldung. Reihenfolge
+    // wie Django: erst `csrftoken`, dann `sessionid`.
+    if let Ok(w) = HeaderValue::from_str(&seiten::csrf_cookie_neu(&z)) {
+        r.headers_mut().append(header::SET_COOKIE, w);
+    }
     let zeile = chassis_sitzung::cookie::setzen(
         SITZUNG_COOKIE,
         &token,

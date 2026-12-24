@@ -26,10 +26,13 @@ pub(crate) async fn statistik_sichern(
 ) -> Ergebnis<()> {
     let id = benutzer.get();
     sqlx::query!(
-        "INSERT OR IGNORE INTO karteikarten_benutzerstatistik
+        // Nicht `INSERT OR IGNORE`: das verbraucht bei AUTOINCREMENT auch ohne neue Zeile eine
+        // Nummer (Übernahme-Probe W6); so wird nur angelegt, wenn die Zeile fehlt.
+        "INSERT INTO karteikarten_benutzerstatistik
             (letzter_lerntag, streak, gesamt_gelernt, gesamt_richtig, benutzer_id,
              bevorzugte_jahrgangsstufe_id, muss_passwort_aendern, bevorzugter_modus)
-         VALUES (NULL, 0, 0, 0, ?, NULL, 0, 'klassisch')",
+         SELECT NULL, 0, 0, 0, ?1, NULL, 0, 'klassisch'
+         WHERE NOT EXISTS (SELECT 1 FROM karteikarten_benutzerstatistik WHERE benutzer_id = ?1)",
         id
     )
     .execute(c)
@@ -41,19 +44,33 @@ pub(crate) async fn statistik_sichern(
 async fn stand_schreiben(c: &mut SqliteConnection, s: &Kartenstand) -> Ergebnis<()> {
     let fach = i64::from(s.stufe.get());
     let (benutzer, karte) = (s.benutzer.get(), s.karte.get());
-    sqlx::query!(
-        "INSERT INTO karteikarten_benutzerkartestatus
-            (fach, naechste_wiederholung, benutzer_id, karte_id) VALUES (?, ?, ?, ?)
-         ON CONFLICT (benutzer_id, karte_id) DO UPDATE SET
-            fach = excluded.fach, naechste_wiederholung = excluded.naechste_wiederholung",
+    // Erst ändern, nur ohne Zeile anlegen: ein Upsert verbraucht bei AUTOINCREMENT eine Nummer
+    // (wie bei der Tagesstatistik, Schreib-Probe W6).
+    let geaendert = sqlx::query!(
+        "UPDATE karteikarten_benutzerkartestatus SET fach = ?, naechste_wiederholung = ?
+         WHERE benutzer_id = ? AND karte_id = ?",
         fach,
         s.naechste_wiederholung,
         benutzer,
         karte
     )
-    .execute(c)
+    .execute(&mut *c)
     .await
-    .map_err(fehler)?;
+    .map_err(fehler)?
+    .rows_affected();
+    if geaendert == 0 {
+        sqlx::query!(
+            "INSERT INTO karteikarten_benutzerkartestatus
+                (fach, naechste_wiederholung, benutzer_id, karte_id) VALUES (?, ?, ?, ?)",
+            fach,
+            s.naechste_wiederholung,
+            benutzer,
+            karte
+        )
+        .execute(c)
+        .await
+        .map_err(fehler)?;
+    }
     Ok(())
 }
 
@@ -176,22 +193,38 @@ impl Lernstand for Sqlite {
         .execute(&mut *tx)
         .await
         .map_err(fehler)?;
-        sqlx::query!(
-            "INSERT INTO karteikarten_tagesstatistik
-                (datum, gelernt, richtig, falsch, lernblock_id, benutzer_id)
-             VALUES (?, 1, ?, ?, ?, ?)
-             ON CONFLICT (benutzer_id, lernblock_id, datum) DO UPDATE SET
-                gelernt = gelernt + 1, richtig = richtig + excluded.richtig,
-                falsch = falsch + excluded.falsch",
-            b.heute,
+        // Erst ändern, nur ohne Zeile anlegen (Djangos `get_or_create` + `save`). Ein Upsert
+        // (`ON CONFLICT DO UPDATE`) verbraucht bei AUTOINCREMENT trotzdem eine Nummer, die Ids
+        // liefen dann der Django-Fassung davon (Schreib-Probe W6).
+        let geaendert = sqlx::query!(
+            "UPDATE karteikarten_tagesstatistik
+             SET gelernt = gelernt + 1, richtig = richtig + ?, falsch = falsch + ?
+             WHERE benutzer_id = ? AND lernblock_id = ? AND datum = ?",
             richtig,
             falsch,
+            benutzer,
             block,
-            benutzer
+            b.heute
         )
         .execute(&mut *tx)
         .await
-        .map_err(fehler)?;
+        .map_err(fehler)?
+        .rows_affected();
+        if geaendert == 0 {
+            sqlx::query!(
+                "INSERT INTO karteikarten_tagesstatistik
+                    (datum, gelernt, richtig, falsch, lernblock_id, benutzer_id)
+                 VALUES (?, 1, ?, ?, ?, ?)",
+                b.heute,
+                richtig,
+                falsch,
+                block,
+                benutzer
+            )
+            .execute(&mut *tx)
+            .await
+            .map_err(fehler)?;
+        }
         statistik_sichern(&mut tx, b.benutzer).await?;
         sqlx::query!(
             "UPDATE karteikarten_benutzerstatistik

@@ -117,6 +117,18 @@ pub fn csrf_cookie<B, U>(z: &Zustand<B, U>, kopf: &HeaderMap) -> (String, String
     (wert, zeile)
 }
 
+/// Ein **neues** CSRF-Geheimnis als `Set-Cookie`-Zeile, wie Djangos `rotate_token` bei der
+/// Anmeldung: Ein vor der Anmeldung gesehenes Token gilt danach nicht mehr.
+pub fn csrf_cookie_neu<B, U>(z: &Zustand<B, U>) -> String {
+    let wert = zufall().map(chassis_csrf::geheimnis).unwrap_or_default();
+    let sicher = if z.einstellungen.hinter_proxy {
+        "; Secure"
+    } else {
+        ""
+    };
+    format!("{CSRF_COOKIE}={wert}; Max-Age={CSRF_ALTER}; Path=/; SameSite=Lax{sicher}")
+}
+
 /// Eine HTML-Seite mit Formular: rendert mit dem Token und setzt das CSRF-Cookie.
 pub fn html_mit_token<B, U>(
     z: &Zustand<B, U>,

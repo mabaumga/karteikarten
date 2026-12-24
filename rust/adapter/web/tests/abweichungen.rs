@@ -122,9 +122,19 @@ async fn hinter_dem_proxy_tragen_beide_cookies_secure() {
         .await
         .unwrap();
     assert_eq!(r.status(), StatusCode::FOUND);
-    let sitzung = set_cookies(&r);
-    assert!(sitzung[0].starts_with("sessionid=") && sitzung[0].contains("HttpOnly"));
+    // Seit W6 setzt die Anmeldung auch ein neues `csrftoken` (Widerspruch Nr. 31), vor `sessionid`.
+    let alle = set_cookies(&r);
+    let sitzung: Vec<&String> = alle
+        .iter()
+        .filter(|c| c.starts_with("sessionid="))
+        .collect();
+    assert_eq!(sitzung.len(), 1);
+    assert!(sitzung[0].contains("HttpOnly"));
     assert!(sitzung[0].ends_with("; Secure"));
+    assert!(
+        alle.iter()
+            .any(|c| c.starts_with("csrftoken=") && c.ends_with("; Secure"))
+    );
     assert!(!set_cookies(&abrufen(&self::app(false), "/login/").await)[0].contains("Secure"));
 }
 

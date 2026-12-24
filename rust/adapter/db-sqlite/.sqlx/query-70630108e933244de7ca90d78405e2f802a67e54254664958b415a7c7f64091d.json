@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE karteikarten_benutzerkartestatus SET fach = ?, naechste_wiederholung = ?\n         WHERE benutzer_id = ? AND karte_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "70630108e933244de7ca90d78405e2f802a67e54254664958b415a7c7f64091d"
+}
