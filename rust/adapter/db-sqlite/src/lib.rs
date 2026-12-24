@@ -15,6 +15,7 @@
 //!   beim Hochstufen der Sperre scheitern).
 
 mod konten;
+mod kontenpflege;
 mod lernstand;
 mod lernstoff;
 mod offline;

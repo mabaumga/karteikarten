@@ -10,6 +10,7 @@ use std::sync::Arc;
 use super::abgleich::{self, Offlineabzug};
 use super::auswertung::{self, Blockauswertung, Fortschrittsseite, Startseite};
 use super::blockauswahl::{self, Auswahlfilter, Blockauswahl, Profilergebnis, Profilseite};
+use super::kontenpflege::{self, Buchzeile, Kontoformular, Loeschung};
 use super::lernen::{
     self, Blockabfrage, Blockseite, Kartenauswahl, Kombiniert, Moduswahl, Offlineblock,
     Testabfrage, Tippergebnis,
@@ -26,8 +27,8 @@ use crate::leitner::Kartenstand;
 use crate::lernmodus::Lernmodus;
 use crate::lernstoff::{EingeordneterBlock, Einheit, Karte, Lehrwerk};
 use crate::ports::{
-    Anmeldekonto, Benutzer, Bestaende, Buch, Ergebnis, Kapitel, Kartendaten, Sitzungskonto, Test,
-    Umwelt, Zeitpunkt,
+    Anmeldekonto, Benutzer, Bestaende, Buch, Ergebnis, Exportbuch, Kapitel, Kartendaten, Konto,
+    Kontoanlage, Sitzungskonto, Test, Umwelt, Zeitpunkt,
 };
 use crate::statistik::Auswertung;
 
@@ -616,5 +617,77 @@ impl<B: Bestaende, U: Umwelt> Anwendung<B, U> {
 
     pub async fn konto(&self, id: BenutzerId) -> Ergebnis<Option<Benutzer>> {
         crate::ports::Konten::benutzer(&*self.bestand, id).await
+    }
+
+    // --- Benutzerverwaltung und Sicherung (Paket 5e) ------------------------------------
+
+    pub async fn konten(&self) -> Ergebnis<Vec<Konto>> {
+        kontenpflege::konten(&*self.bestand).await
+    }
+
+    pub async fn konto_mit_statistik(&self, id: BenutzerId) -> Ergebnis<Option<Konto>> {
+        kontenpflege::konto(&*self.bestand, id).await
+    }
+
+    pub async fn konto_anlegen_pruefen(&self, f: &Kontoformular) -> Ergebnis<Vec<&'static str>> {
+        kontenpflege::anlegen_pruefen(&*self.bestand, f).await
+    }
+
+    /// Legt das Konto an; `kennwort_hash` ist das gehashte, getrimmte Kennwort.
+    pub async fn konto_anlegen(
+        &self,
+        f: &Kontoformular,
+        kennwort_hash: String,
+    ) -> Ergebnis<Kontoanlage> {
+        kontenpflege::anlegen(&*self.bestand, &*self.umwelt, f, kennwort_hash).await
+    }
+
+    pub fn konto_aendern_pruefen(&self, f: &Kontoformular) -> Vec<&'static str> {
+        kontenpflege::aendern_pruefen(f)
+    }
+
+    /// Ändert das Konto; `false`: gibt es nicht. Ein neues Kennwort beendet alle Sitzungen.
+    pub async fn konto_aendern(
+        &self,
+        id: BenutzerId,
+        f: &Kontoformular,
+        kennwort_hash: Option<String>,
+    ) -> Ergebnis<bool> {
+        kontenpflege::aendern(&*self.bestand, id, f, kennwort_hash).await
+    }
+
+    pub async fn konto_loeschen(
+        &self,
+        eigenes: BenutzerId,
+        id: BenutzerId,
+    ) -> Ergebnis<Option<Loeschung>> {
+        kontenpflege::loeschen(&*self.bestand, eigenes, id).await
+    }
+
+    /// Die Übersicht der Sicherungsseite: Bücher mit Karten und die Summe aller Karten.
+    pub async fn sicherung_uebersicht(&self) -> Ergebnis<(Vec<Buchzeile>, usize)> {
+        kontenpflege::uebersicht(&*self.bestand).await
+    }
+
+    /// Die Bücher mit mindestens einer Karte, bereit zur Sicherung.
+    pub async fn sicherungsinhalt(&self) -> Ergebnis<Vec<Exportbuch>> {
+        kontenpflege::sicherungsinhalt(&*self.bestand).await
+    }
+
+    /// Die Wanduhrzeit eines Zeitpunkts in der Zeitzone des Dienstes: Abstand zum lokalen
+    /// Mitternacht des Tages; an den zwei Tagen der Zeitumstellung stimmt sie nach dem Wechsel
+    /// um eine Stunde nicht (nur für Dateinamen und Anzeige der Sicherung).
+    pub fn lokale_zeit(&self, zeitpunkt: Zeitpunkt) -> Zeitpunkt {
+        let tag = self.lokaler_tag(zeitpunkt);
+        let (von, _) = self.umwelt.tagesgrenzen(tag);
+        tag.and_time(chrono::NaiveTime::MIN) + (zeitpunkt - von)
+    }
+
+    pub fn dateiname_buch(&self, buch: &Exportbuch, zeitstempel: &str) -> String {
+        kontenpflege::dateiname_buch(buch, zeitstempel)
+    }
+
+    pub fn dateiname_komplett(&self, zeitstempel: &str) -> String {
+        kontenpflege::dateiname_komplett(zeitstempel)
     }
 }

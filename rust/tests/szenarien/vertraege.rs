@@ -21,7 +21,8 @@ use karteikarten_domain::lernmodus::Lernmodus;
 use karteikarten_domain::lernstoff::Lernblock;
 use karteikarten_domain::ports::{
     Antwortbuchung, Benennung, Bestaende, Blockdaten, Buchdaten, Ergebnis, Fehler, Kapiteldaten,
-    Kartendaten, Lernergebnis, Offlineblock, Offlinekarte, Tagesstatistik,
+    Kartendaten, Kontoaenderung, Kontoanlage, Kontodaten, Lernergebnis, Offlineblock, Offlinekarte,
+    Tagesstatistik,
 };
 
 /// Was ein Fall anlegt, ohne dass es einen Port dafür gibt.
@@ -900,6 +901,213 @@ async fn offline_abgleich<B: Bestaende + Vorbereiten + VorbereitenOffline>(b: &B
     assert!(b.offline_bloecke(&[]).await.unwrap().is_empty());
 }
 
+/// Benutzerverwaltung (Welle 5, 5e): anlegen mit Pflicht zum Kennwortwechsel, Namen vergeben,
+/// ändern (ein neues Kennwort beendet die Sitzungen), Liste nach Name, Löschen samt Abhängigen.
+async fn kontenpflege<B: Bestaende + Vorbereiten>(b: &B) {
+    let jetzt = zeit(24, 8);
+    let tom = Kontodaten {
+        benutzername: "vertrag-kp-tom".into(),
+        vorname: "Tom".into(),
+        nachname: "Test".into(),
+        email: "tom@example.org".into(),
+        mitarbeiter: false,
+        kennwort_hash: "pbkdf2_sha256$1$salz$eins".into(),
+    };
+    assert!(!b.benutzername_vergeben("vertrag-kp-tom").await.unwrap());
+    let Kontoanlage::Angelegt(id) = b.konto_anlegen(&tom, jetzt).await.unwrap() else {
+        panic!("das Konto muss neu sein");
+    };
+    assert!(b.benutzername_vergeben("vertrag-kp-tom").await.unwrap());
+    assert!(!b.benutzername_vergeben("VERTRAG-KP-TOM").await.unwrap());
+    assert_eq!(
+        b.konto_anlegen(&tom, jetzt).await.unwrap(),
+        Kontoanlage::NameVergeben
+    );
+    let anfang = b.neu_konto("vertrag-kp-anna").await.unwrap();
+
+    let k = b.konto_mit_statistik(id).await.unwrap().unwrap();
+    assert_eq!(
+        (
+            k.benutzer.benutzername.as_str(),
+            k.benutzer.vorname.as_str(),
+            k.email.as_str(),
+            k.benutzer.ist_mitarbeiter,
+            k.aktiv,
+            k.muss_passwort_aendern,
+            k.bloecke,
+            (k.streak, k.gesamt_gelernt, k.gesamt_richtig)
+        ),
+        (
+            "vertrag-kp-tom",
+            "Tom",
+            "tom@example.org",
+            false,
+            true,
+            true,
+            0,
+            (0, 0, 0)
+        )
+    );
+    let z = b.anmeldekonto("vertrag-kp-tom").await.unwrap().unwrap();
+    assert_eq!(
+        (z.id, z.kennwort_hash.as_str()),
+        (id, "pbkdf2_sha256$1$salz$eins")
+    );
+    let namen: Vec<_> = b
+        .konten()
+        .await
+        .unwrap()
+        .into_iter()
+        .filter(|k| k.benutzer.benutzername.starts_with("vertrag-kp-"))
+        .map(|k| k.benutzer.id)
+        .collect();
+    assert_eq!(namen, vec![anfang, id], "nach Benutzername");
+    assert!(
+        b.konto_mit_statistik(BenutzerId::from_trusted(i64::MAX))
+            .await
+            .unwrap()
+            .is_none()
+    );
+
+    // Ändern ohne Kennwort: Sitzung und Pflicht bleiben, Kennwort bleibt.
+    let ablauf = zeit(24, 12);
+    b.sitzung_eroeffnen(id, "kp-hash-a", ablauf, jetzt)
+        .await
+        .unwrap();
+    b.sitzung_eroeffnen(id, "kp-hash-b", ablauf, jetzt)
+        .await
+        .unwrap();
+    let aenderung = Kontoaenderung {
+        vorname: "Thomas".into(),
+        nachname: "Test".into(),
+        email: String::new(),
+        mitarbeiter: true,
+        aktiv: true,
+        kennwort_hash: None,
+    };
+    assert!(b.konto_aendern(id, &aenderung).await.unwrap());
+    let k = b.konto_mit_statistik(id).await.unwrap().unwrap();
+    assert_eq!(
+        (
+            k.benutzer.vorname.as_str(),
+            k.email.as_str(),
+            k.benutzer.ist_mitarbeiter
+        ),
+        ("Thomas", "", true)
+    );
+    assert!(b.sitzungskonto("kp-hash-a", jetzt).await.unwrap().is_some());
+    assert_eq!(
+        b.kennwort_hash(id).await.unwrap().as_deref(),
+        Some("pbkdf2_sha256$1$salz$eins")
+    );
+
+    // Das Kennwort ist gesetzt, die Pflicht gilt (auch nach einem Wechsel), alle Sitzungen enden.
+    b.kennwort_setzen(id, "pbkdf2_sha256$1$salz$zwei", "kp-hash-a")
+        .await
+        .unwrap();
+    assert!(
+        !b.konto_mit_statistik(id)
+            .await
+            .unwrap()
+            .unwrap()
+            .muss_passwort_aendern
+    );
+    b.sitzung_eroeffnen(id, "kp-hash-c", ablauf, jetzt)
+        .await
+        .unwrap();
+    let mit_kennwort = Kontoaenderung {
+        aktiv: false,
+        kennwort_hash: Some("pbkdf2_sha256$1$salz$drei".into()),
+        ..aenderung.clone()
+    };
+    assert!(b.konto_aendern(id, &mit_kennwort).await.unwrap());
+    let k = b.konto_mit_statistik(id).await.unwrap().unwrap();
+    assert_eq!((k.aktiv, k.muss_passwort_aendern), (false, true));
+    assert_eq!(
+        b.kennwort_hash(id).await.unwrap().as_deref(),
+        Some("pbkdf2_sha256$1$salz$drei")
+    );
+    for hash in ["kp-hash-a", "kp-hash-b", "kp-hash-c"] {
+        assert!(
+            b.sitzungskonto(hash, jetzt).await.unwrap().is_none(),
+            "{hash}"
+        );
+    }
+    assert!(
+        !b.konto_aendern(BenutzerId::from_trusted(i64::MAX), &aenderung)
+            .await
+            .unwrap()
+    );
+
+    // Löschen nimmt Tests, Stände, Blockwahl und Sitzungen mit; Lernstoff bleibt.
+    let fach = b.neu_schulfach("Vertrag-KP-Fach").await.unwrap();
+    let block = b.neu_block("Vertrag-KP-Block", Some(fach)).await.unwrap();
+    let karte = b.neu_karte(block, "kp-karte").await.unwrap();
+    b.kartenstaende_sichern(id, &[karte], tag(24))
+        .await
+        .unwrap();
+    b.blockwahl_aendern(id, &[block], &[]).await.unwrap();
+    let t = b.test_mit_namen(id, "kp-test").await.unwrap();
+    b.karten_aufnehmen(id, t, &[karte]).await.unwrap();
+    b.sitzung_eroeffnen(id, "kp-hash-d", zeit(25, 12), jetzt)
+        .await
+        .unwrap();
+    assert_eq!(b.konto_mit_statistik(id).await.unwrap().unwrap().bloecke, 1);
+    assert!(b.konto_loeschen(id).await.unwrap());
+    assert!(!b.konto_loeschen(id).await.unwrap(), "nur einmal");
+    assert!(b.konto_mit_statistik(id).await.unwrap().is_none());
+    assert!(!b.benutzername_vergeben("vertrag-kp-tom").await.unwrap());
+    assert!(b.tests(id).await.unwrap().is_empty());
+    assert!(b.kartenstaende(id, &[karte]).await.unwrap().is_empty());
+    assert!(b.gewaehlte_bloecke(id).await.unwrap().is_empty());
+    assert!(b.sitzungskonto("kp-hash-d", jetzt).await.unwrap().is_none());
+    assert!(
+        b.karte(karte).await.unwrap().is_some(),
+        "der Lernstoff bleibt"
+    );
+    assert!(b.konto_mit_statistik(anfang).await.unwrap().is_some());
+}
+
+/// Sicherung (Welle 5, 5e): Bücher nach Name, Kapitel, Blöcke, Karten nach Begriff; Blöcke ohne
+/// Kapitel gehören zu keinem Buch.
+async fn sicherung<B: Bestaende + Vorbereiten>(b: &B) {
+    let fach = b.neu_schulfach("Vertrag-Sicherung-Fach").await.unwrap();
+    let buch_b = b.neu_buch("Vertrag-Sicherung-B", Some(fach)).await.unwrap();
+    b.neu_buch("Vertrag-Sicherung-A", None).await.unwrap();
+    let kapitel = b.neu_kapitel(buch_b, "Unit 1").await.unwrap();
+    let block = b
+        .neu_block_im_kapitel("Block 1", kapitel, None)
+        .await
+        .unwrap();
+    b.neu_karte(block, "zebra").await.unwrap();
+    b.neu_karte(block, "affe").await.unwrap();
+    let lose = b.neu_block("Vertrag-Sicherung-Lose", None).await.unwrap();
+    b.neu_karte(lose, "lose-karte").await.unwrap();
+
+    let inhalt: Vec<_> = b
+        .sicherungsinhalt()
+        .await
+        .unwrap()
+        .into_iter()
+        .filter(|x| x.name.starts_with("Vertrag-Sicherung-"))
+        .collect();
+    let namen: Vec<_> = inhalt.iter().map(|x| x.name.as_str()).collect();
+    assert_eq!(namen, ["Vertrag-Sicherung-A", "Vertrag-Sicherung-B"]);
+    assert_eq!((inhalt[0].kapitel.len(), inhalt[0].anzahl_karten()), (0, 0));
+    assert_eq!(inhalt[0].schulfach, None);
+    let buch = &inhalt[1];
+    assert_eq!(buch.schulfach.as_deref(), Some("Vertrag-Sicherung-Fach"));
+    assert_eq!(buch.sprachen, "[]");
+    assert_eq!(buch.anzahl_karten(), 2);
+    let k = &buch.kapitel[0];
+    assert_eq!(k.name, "Unit 1");
+    let bl = &k.bloecke[0];
+    assert_eq!((bl.name.as_str(), bl.bidirektional), ("Block 1", false));
+    let begriffe: Vec<_> = bl.karten.iter().map(|k| k.begriff.as_str()).collect();
+    assert_eq!(begriffe, ["affe", "zebra"], "nach Begriff");
+    assert_eq!(bl.karten[0].definition, "affe-def");
+}
+
 /// Verwaltung (Welle 5, 5d): Bücher und Kapitel in Djangos Reihenfolge, Block mit Zuordnung,
 /// Karten mit allen Feldern, Löschen samt Abhängigen (E4).
 async fn pflege<B: Bestaende + Vorbereiten>(b: &B) {
@@ -1140,7 +1348,8 @@ macro_rules! faelle {
 
             faelle!(@fall $neu, lernstoff_lesen, kartenstaende, antwort_buchen,
                 lernergebnisse_zwischen, statistik_und_profil, blockwahl, uebungssets,
-                lehrwerk_und_einheit, sortierung_byteweise, zugang, offline_abgleich, pflege);
+                lehrwerk_und_einheit, sortierung_byteweise, zugang, offline_abgleich, pflege,
+                kontenpflege, sicherung);
         }
     };
     (@fall $neu:expr, $($fall:ident),+) => {

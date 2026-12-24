@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM django_admin_log WHERE user_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "9b6c26b72fa692820675c9ec65549f6c0c5a793c64c32e2b9b656ef3a1afd9b4"
+}
