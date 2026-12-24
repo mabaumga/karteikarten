@@ -1,0 +1,72 @@
+# Messwerte der Ausgangsfassung (Audit Frage 17, ADR 0007)
+
+Stand 23.12.2026 (KK-31), Django-Fassung `origin/main` `1cc1381` (v1.6.1). Lokal gemessen auf dem
+Desktop (12 Kerne, 30 GiB, Docker 29.10), nichts sonst lief bei den Zeitmessungen. Keine
+Produktionsdaten; Speicher im Betrieb ist **nicht** gemessen.
+
+## Code
+
+| Größe | Django | Rust | Wie |
+|---|---|---|---|
+| Python in `src/` ohne Migrationen und Tests | **5.957 Zeilen** (`views.py` 2.589, `models.py` 744) | – | `find src -name '*.py' -not -path '*/migrations/*' -not -path '*/tests/*' \| xargs cat \| wc -l` |
+| Tests (pytest, Django-Client) | 1.926 Zeilen, 165 Tests | – | `find tests -name '*.py'` |
+| HTTP-Szenarien (PR #86) | 15 Feature-Dateien, 483 Szenarien plus Wächter | – | Audit |
+| Vorlagen | 41 HTML, 4.368 Zeilen | – | `templates/` |
+| JavaScript (PWA) | 1.066 Zeilen in 4 Dateien | – | `templates/**/*.js` |
+| Routen | 70 `path(...)` plus `/admin/` | – | `src/karteikarten/urls.py` |
+| Abhängigkeiten (Laufzeit) | Django 6.1.4, gunicorn, whitenoise, asgiref, sqlparse, packaging | – | `requirements.txt` |
+
+## Gate
+
+| Schritt | Django | Rust | Wie |
+|---|---|---|---|
+| `make dod` auf `main`, frisch | **172 s** Wanduhr (Testschritt 164 s, 165 Tests), Spitze 284 MiB RSS | – | `/usr/bin/time -v make dod` im neuen Worktree |
+| `make dod` auf `main`, warm | Testschritt **96 s** (165 Tests) | – | zweiter Lauf, gleicher Stand plus Doku |
+| `make dod` mit #86 und #87 (Probe-Merge) | **170 s** (194 Tests in 134 s, dann 463 Szenarien grün und 21 XPASS in 27 s) | – | Probe-Merge, nicht auf `main` |
+
+Der Testschritt streut stark mit dem Zustand des Worktrees: frisch (erster Lauf nach dem Anlegen
+der `.venv`, ohne `.pyc`) 164 s, ein späterer Lauf auf demselben Stand 96 s. Die Szenarien selbst
+brauchen 27 s. Für den Vergleich mit Rust gilt deshalb: beide Fassungen frisch **und** warm messen
+und beide Werte nennen.
+
+## Image
+
+| Größe | Django | Rust | Wie |
+|---|---|---|---|
+| Image | **199 MB** (`docker image inspect`, 199.344.414 Byte) | – | `docker build --no-cache -t karteikarten:messung-1cc1381 .` |
+| davon Basis | `python:3.15-slim` 147 MB | – | |
+| `/app` im Image | 7,8 MB (`staticfiles` 5,2 MB, `docs` 1,5 MB JSON, `src` 1 MB) | – | `du -sh` im Container |
+| Python-Pakete | 69 MB (`site-packages`) | – | |
+| Bauzeit ohne Cache | 20 s (Basis-Image lag lokal vor) | – | |
+
+`docs/input` (128 MB) liegt **nicht** im Image; `.dockerignore` schließt Bilder und PDFs aus
+(ADR 0006).
+
+## Speicher und Antwortzeit
+
+Verfahren: Container aus dem Mess-Image mit leerem `data/` (Migration beim Start, kein Inhalt),
+`DEBUG=false`, gunicorn mit 2 Workern wie in Betrieb, Import-Scheduler läuft mit. Bereit nach 4 s
+(`/health/` 200). 15 s Leerlauf, dann 600-mal nacheinander `/health/` und `/login/` (ein Client,
+1.200 Aufrufe), Speicher aus `docker stats` laufend abgetastet.
+
+| Größe | Django | Rust |
+|---|---|---|
+| Speicher im Leerlauf | **86,4 MiB** | – |
+| Speicher unter Last (Spitze) | **90,4 MiB** | – |
+| Speicher danach | 88,2 MiB | – |
+| 1.200 Aufrufe | **12,0 s** (≈ 10 ms je Aufruf) | – |
+
+Mit echten Daten und angemeldeten Seiten (Lernen, Statistik) liegen die Werte höher; der Vergleich mit
+Rust muss deshalb mit derselben Saat und denselben Aufrufen laufen (Probe-Plan,
+`rust/docs/uebernahme-probe.md`).
+
+## Wiederholen
+
+```sh
+git worktree add ../karteikarten-messung origin/main   # eigener Stand, eigene .venv
+/usr/bin/time -v make dod
+docker build --no-cache -t karteikarten:messung-<sha> .
+docker run -d --name kk-messung -p 127.0.0.1:18765:8000 -e DEBUG=false \
+  -e ALLOWED_HOSTS=127.0.0.1,localhost -e SECRET_KEY=<wegwerf> karteikarten:messung-<sha>
+# 15 s warten, dann Last und docker stats wie oben; danach: docker rm -f kk-messung
+```

@@ -55,3 +55,4 @@ Abweichungen:
 | Lerninhalte per KI für den JSON-Import erzeugen willst | `docs/KI_IMPORT_ANLEITUNG.md`, Schema `docs/input/json/schema/` |
 | HTTP-Verhalten, Routen mit Rolle, Widersprüche Doku↔Code, `make szenarien` brauchst | `docs/http-szenarien.md` |
 | deployen oder releasen willst | `app-info.yml` → `deployment`; Weg: `infrastruktur/scripts/ship.sh ~/git/karteikarten` |
+| an der Rust-Migration arbeitest (Entscheidungen, Wellen, Messwerte, Probe) | `rust/docs/vorarbeit.md`, `docs/adr/` (Sammelticket KK-25) |
