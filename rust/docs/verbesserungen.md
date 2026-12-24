@@ -12,3 +12,5 @@ nach dem Umschalten umgesetzt (Skill `rust-migration`). Ausnahme: von Marc besch
 | 5 | Fällige Karten eines Tests ohne Grenze 999 zählen | `widersprueche.md` Nr. 6 | offen |
 | 6 | Unbekannte Blocknummer beim Speichern der Blockauswahl wird übersprungen statt 500 | `widersprueche.md` Nr. 3, **von Marc beschlossen** (24.12.2026) | in W5 gebaut |
 | 7 | Meldungen mit dem Tag `error` erscheinen als `alert-error` (kein Bootstrap-Stil); besser `alert-danger` | W5, `messages` 1:1 | nach dem Umschalten |
+| 8 | Multiple-Choice-Buchstaben „A“ bis „D“ statt „0A“ … „3D“ | `widersprueche.md` Nr. 18 | nach dem Umschalten |
+| 9 | Tipp-Abfrage im Rahmen der Lernansicht (ohne Navigation, mit Abbrechen und Leiste) | `widersprueche.md` Nr. 19 | nach dem Umschalten |

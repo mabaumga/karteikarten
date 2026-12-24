@@ -1,0 +1,75 @@
+{% extends "basis.html" %}
+{% block titel %}Karte {{ aktion }} - Karteikarten{% endblock %}
+{% block kopf_titel %}Karte{% endblock %}
+{% block kopf_zurueck %}
+<a href="/lernblock/{{ block_id }}/karten/" class="text-white" aria-label="Zur&uuml;ck">
+    <i class="bi bi-chevron-left fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+<h1 class="h4 mb-4">Karte {{ aktion }}</h1>
+
+{% if !fehler.is_empty() %}
+<div class="alert alert-danger" role="alert">{{ fehler }}</div>
+{% endif %}
+
+<form method="post">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="mb-3">
+                <label for="begriff" class="form-label">Begriff *</label>
+                <input type="text" class="form-control" id="begriff" name="begriff"
+                       value="{{ k.begriff }}" required
+                       placeholder="z.B. Prokrastination">
+            </div>
+
+            <div class="mb-3">
+                <label for="definition" class="form-label">Definition *</label>
+                <textarea class="form-control" id="definition" name="definition"
+                          rows="3" required
+                          placeholder="z.B. Das Aufschieben von Aufgaben">{{ k.definition }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="beispiele" class="form-label">Beispiele</label>
+                <textarea class="form-control" id="beispiele" name="beispiele"
+                          rows="2"
+                          placeholder="z.B. 'Er prokrastiniert seit Wochen.'">{{ k.beispiele }}</textarea>
+                <div class="form-text">Optional: Anwendungsbeispiele</div>
+            </div>
+
+            <div class="row">
+                <div class="col-6">
+                    <div class="mb-3">
+                        <label for="zusatz_label" class="form-label">Zusatz-Feld (Name)</label>
+                        <input type="text" class="form-control" id="zusatz_label" name="zusatz_label"
+                               value="{{ k.zusatz_label }}"
+                               placeholder="z.B. Herkunft">
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="mb-3">
+                        <label for="zusatz_wert" class="form-label">Zusatz-Feld (Wert)</label>
+                        <input type="text" class="form-control" id="zusatz_wert" name="zusatz_wert"
+                               value="{{ k.zusatz_wert }}"
+                               placeholder="z.B. lat. procrastinare">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-grid gap-2">
+        <button type="submit" class="btn btn-primary btn-lg">
+            <i class="bi bi-check-lg me-1"></i>Speichern
+        </button>
+        {% if neu %}
+        <button type="submit" name="weitere" value="1" class="btn btn-outline-primary">
+            <i class="bi bi-plus-lg me-1"></i>Speichern &amp; weitere Karte
+        </button>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}

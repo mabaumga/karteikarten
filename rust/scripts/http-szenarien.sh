@@ -19,7 +19,8 @@ dateien=("$@")
 if [ ${#dateien[@]} -eq 0 ]; then
     dateien=(
         test_oeffentlich.py test_anmeldung.py test_rollen.py test_sicherheit.py
-        test_startseite.py test_uebungssets.py test_mandanten.py
+        test_startseite.py test_uebungssets.py test_mandanten.py test_verwaltung.py test_buecher.py
+        test_widersprueche.py
         test_sync.py test_lernen.py test_kartenauswahl.py test_kombiniert.py
     )
 fi

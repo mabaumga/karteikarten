@@ -58,7 +58,7 @@ use axum::Router;
 use axum::extract::{MatchedPath, Request, State};
 use axum::http::{HeaderName, HeaderValue};
 use axum::middleware::{self, Next};
-use axum::response::Response;
+use axum::response::{IntoResponse, Response};
 use axum::routing::{MethodRouter, any};
 use chassis_zugang::Regel;
 use karteikarten_domain::anwendung::fassade::Anwendung;
@@ -163,10 +163,8 @@ impl Felder {
 
 /// Hochgeladene Dateien eines Formulars (`request.FILES`): Feldname, Dateiname, Inhalt.
 #[derive(Clone, Default)]
-#[allow(dead_code)] // die Verwaltung (5d) liest sie
 pub(crate) struct Dateien(pub(crate) Vec<(String, String, Vec<u8>)>);
 
-#[allow(dead_code)]
 impl Dateien {
     /// Die Datei eines Feldes (`request.FILES.get`); eine leere Auswahl zählt nicht.
     pub(crate) fn datei(&self, feld: &str) -> Option<&[u8]> {
@@ -325,6 +323,43 @@ async fn sicherheitsheader(anfrage: Request, weiter: Next) -> Response {
     antwort
 }
 
+/// Routen mit festem Handler im Router (ohne Platzhalter), für [`schraegstrich`].
+const FESTE_ROUTEN: [&str; 12] = [
+    "/health/",
+    "/login/",
+    "/logout/",
+    "/passwort-aendern/",
+    "/manifest.json",
+    "/sw.js",
+    "/js/db.js",
+    "/js/sync.js",
+    "/js/offline-learning.js",
+    "/api/karte/{karte}/antwort/",
+    "/api/sync/pull/",
+    "/api/sync/push/",
+];
+
+/// Wie Djangos `APPEND_SLASH` (`CommonMiddleware`): Gibt es die Adresse nicht, wohl aber mit
+/// Schrägstrich am Ende, antwortet der Dienst mit 301 dorthin (samt Abfrage); sonst 404.
+async fn schraegstrich(alle: Arc<Vec<&'static str>>, anfrage: Request) -> Response {
+    let pfad = anfrage.uri().path();
+    if !pfad.ends_with('/') {
+        let mit = format!("{pfad}/");
+        if alle.iter().any(|m| pfad_gilt(m, &mit)) {
+            let ziel = match anfrage.uri().query() {
+                Some(q) => format!("{mit}?{q}"),
+                None => mit,
+            };
+            let mut r = axum::http::StatusCode::MOVED_PERMANENTLY.into_response();
+            if let Ok(w) = HeaderValue::from_str(&ziel) {
+                r.headers_mut().insert(axum::http::header::LOCATION, w);
+            }
+            return r;
+        }
+    }
+    seiten::nicht_gefunden()
+}
+
 /// Der Router aller Routen.
 pub fn router<B: Bestaende, U: Umwelt>(
     anwendung: Anwendung<B, U>,
@@ -362,6 +397,10 @@ pub fn router<B: Bestaende, U: Umwelt>(
         .route("/api/sync/push/", any(abgleich::sync_push::<B, U>));
     let eigene = eigene_routen::<B, U>();
     let belegt: Vec<&str> = eigene.iter().map(|(m, _)| *m).collect();
+    let mut alle: Vec<&'static str> = FESTE_ROUTEN.to_vec();
+    alle.extend(eigene.iter().map(|(m, _)| *m));
+    alle.extend(huellen::HUELLEN.iter().map(|h| h.muster));
+    let alle = Arc::new(alle);
     for (muster, handler) in eigene {
         r = r.route(muster, handler);
     }
@@ -382,7 +421,7 @@ pub fn router<B: Bestaende, U: Umwelt>(
         .route_layer(middleware::from_fn(aufloesen))
         // Statische Dateien wie whitenoise vor jeder Middleware: ohne Sitzung, Pflicht und CSRF.
         .route("/static/{*pfad}", axum::routing::get(pwa::statisch))
-        .fallback(|| async { seiten::nicht_gefunden() })
+        .fallback(move |anfrage: Request| schraegstrich(Arc::clone(&alle), anfrage))
         .layer(middleware::from_fn(sicherheitsheader))
         .with_state(z)
 }
