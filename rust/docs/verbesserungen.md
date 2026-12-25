@@ -19,3 +19,5 @@ nach dem Umschalten umgesetzt (Skill `rust-migration`). Ausnahme: von Marc besch
 | 12 | `seite.js` ruft `reg.sync.register(…)` ohne `catch`: unbehandelte Ablehnung in der Konsole, wenn Background Sync fehlt oder der Service Worker noch nicht aktiv ist (1:1 aus `base.html`) | Browser-Test 5f | nach dem Umschalten, `.catch(() => {})` |
 | 13 | Meldungen des Uploads zählen Unit, Block und Karte ab 1 und nennen den Namen | `widersprueche.md` Nr. 27 | nach dem Umschalten |
 | 14 | Importprotokoll in der Oberfläche zeigen (wer hat wann welche Datei eingespielt) | W5 5f, `ImportLog` wird geschrieben, aber nirgends gezeigt (auch in Django nur im Admin) | offen |
+
+Tailwind: siehe Chassis-ADR 0012; hier nicht betroffen, die Oberfläche bleibt Bootstrap 5.3.2 lokal (ADR 0005).
