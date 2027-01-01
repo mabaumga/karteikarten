@@ -69,4 +69,12 @@ echo "$anmeldung" | grep -qi '^content-security-policy:' || fehler "Content-Secu
 echo "$anmeldung" | grep -qi '^x-content-type-options: nosniff' || fehler "nosniff fehlt"
 echo "$(holen /system)" | head -1 | grep -q ' 302' || fehler "/system ohne Anmeldung nicht 302"
 echo "ok: Sicherheits-Header gesetzt, /system verlangt Anmeldung"
+# SIGTERM: docker stop endet geordnet, nicht erst mit SIGKILL nach 10 s (KK-44).
+beginn="$(date +%s%N)"
+docker stop -t 10 "$dienst" >/dev/null
+dauer_ms="$(( ($(date +%s%N) - beginn) / 1000000 ))"
+code="$(docker inspect -f '{{.State.ExitCode}}' "$dienst")"
+[ "$dauer_ms" -lt 5000 ] || fehler "docker stop dauerte ${dauer_ms} ms (SIGTERM übergangen?)"
+[ "$code" = 0 ] || fehler "Exit-Code nach docker stop: $code"
+echo "ok: docker stop in ${dauer_ms} ms, Exit 0"
 echo "Rauchtest bestanden: $image"
