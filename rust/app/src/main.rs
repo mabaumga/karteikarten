@@ -84,11 +84,29 @@ async fn bedienen<B: Bestaende>(bestand: Arc<B>, e: Einstellungen) -> Result<(),
         horcher,
         app.into_make_service_with_connect_info::<SocketAddr>(),
     )
-    .with_graceful_shutdown(async {
-        let _ = tokio::signal::ctrl_c().await;
-    })
+    .with_graceful_shutdown(beendet())
     .await
     .map_err(|f| f.to_string())
+}
+
+/// Wartet auf das Ende: SIGTERM (`docker stop`) oder SIGINT.
+async fn beendet() {
+    // SIGTERM (`docker stop`) und SIGINT beenden geordnet. Ohne SIGTERM-Handler liefe der
+    // Server als PID 1 bis zum SIGKILL nach zehn Sekunden (KK-44). Scheitert das Abhören eines
+    // Signals, endet der Server gleich: lieber sichtbar als hängend.
+    let strg_c = tokio::signal::ctrl_c();
+    match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
+        Ok(mut term) => {
+            tokio::select! {
+                _ = strg_c => {}
+                _ = term.recv() => {}
+            }
+        }
+        Err(_) => {
+            let _ = strg_c.await;
+        }
+    }
+    protokoll::info("ende", "karteikarten endet (Signal)");
 }
 
 /// Hängt `tracing` an: Logdatei (JSON-Zeilen, `KK_LOGDATEI`, sonst `logs/karteikarten.log` neben der
