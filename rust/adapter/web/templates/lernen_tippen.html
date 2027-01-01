@@ -1,0 +1,93 @@
+{# Wie in Django erbt die Tippansicht von base.html und nicht von lernansicht.html: mit
+Navigation, ohne Leiste; der Block nav_right gibt es dort nicht. #}
+{% extends "basis.html" %}
+{% block titel %}Eintippen - {{ a.quelle_name }}{% endblock %}
+{% block inhalt %}
+<div id="lern-daten" data-tippen-url="{{ a.tippen_url }}" data-richtung="{{ a.richtung }}"></div>
+
+<!-- Fortschritt -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted small">
+        <i class="bi bi-keyboard me-1"></i>Eintippen
+    </span>
+    <span>
+        {% include "teile/auswahlabzeichen.html" %}
+        <span class="badge bg-primary">{{ a.verbleibend }} &uuml;brig</span>
+    </span>
+</div>
+
+{% if a.kombiniert %}
+<div class="mb-2">
+    <span class="badge bg-secondary">
+        <i class="bi bi-folder2 me-1"></i>{{ a.karte_block }}
+    </span>
+</div>
+{% endif %}
+
+<!-- Frage -->
+<div class="flashcard mb-3" id="flashcard">
+    <div class="begriff">{{ a.frage }}</div>
+
+    <div id="loesung-block" class="versteckt">
+        <div class="definition" id="loesung"></div>
+
+        {% if !a.karte.beispiele.is_empty() %}
+        <div class="beispiele">
+            <i class="bi bi-quote me-1"></i>{{ a.karte.beispiele }}
+        </div>
+        {% endif %}
+
+        {% if !a.karte.zusatz_label.is_empty() && !a.karte.zusatz_wert.is_empty() %}
+        <div class="zusatz">
+            <span class="zusatz-label">{{ a.karte.zusatz_label }}:</span>
+            {{ a.karte.zusatz_wert }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Eingabe -->
+<div class="mb-3">
+    <label for="eingabe" class="form-label text-muted small">{{ a.gefragt_label }} eintippen</label>
+    <input type="text" class="form-control form-control-lg" id="eingabe"
+           autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+           enterkeyhint="done" autofocus>
+    <div id="rueckmeldung" class="form-text versteckt"></div>
+</div>
+
+<div id="pruefen-section">
+    <button type="button" class="btn btn-primary btn-lg w-100" id="pruefen">
+        <i class="bi bi-check2 me-1"></i>Pr&uuml;fen
+    </button>
+</div>
+
+<div id="weiter-section" class="versteckt">
+    <button type="button" class="btn btn-lg w-100" id="weiter-btn">
+        <i class="bi bi-arrow-right me-1"></i>Weiter
+    </button>
+</div>
+
+{% if a.bidirektional %}
+<div class="text-center mt-3">
+    {% if a.richtung == "rueckwaerts" %}
+    <a href="/lernblock/{{ a.block_id }}/lernen/tippen/" class="btn btn-link btn-sm text-muted">
+        <i class="bi bi-arrow-left-right me-1"></i>{{ a.rueckseite_label }} eintippen
+    </a>
+    {% else %}
+    <a href="/lernblock/{{ a.block_id }}/lernen/tippen/?richtung=rueckwaerts" class="btn btn-link btn-sm text-muted">
+        <i class="bi bi-arrow-left-right me-1"></i>{{ a.vorderseite_label }} eintippen
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Karten-Info -->
+<div class="text-center mt-4">
+    <span class="badge text-bg-secondary">Stufe {{ a.stufe }} von 5</span>
+</div>
+
+{% include "teile/blockfortschritt_klein.html" %}
+{% endblock %}
+{% block skripte %}
+<script src="/static/js/lernen-tippen.js"></script>
+{% endblock %}

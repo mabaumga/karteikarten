@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO karteikarten_benutzerlernblock (hinzugefuegt_am, benutzer_id, lernblock_id)\n                 SELECT ?1, ?2, ?3\n                 WHERE EXISTS (SELECT 1 FROM karteikarten_lernblock WHERE id = ?3)\n                   AND NOT EXISTS (SELECT 1 FROM karteikarten_benutzerlernblock\n                                   WHERE benutzer_id = ?2 AND lernblock_id = ?3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "706cddbe492919d03471ba3dc009e926c825c32b8677ebbc1358ae81c30c5f72"
+}

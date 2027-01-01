@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO karteikarten_benutzerstatistik\n            (letzter_lerntag, streak, gesamt_gelernt, gesamt_richtig, benutzer_id,\n             bevorzugte_jahrgangsstufe_id, muss_passwort_aendern, bevorzugter_modus)\n         SELECT NULL, 0, 0, 0, ?1, NULL, 0, 'klassisch'\n         WHERE NOT EXISTS (SELECT 1 FROM karteikarten_benutzerstatistik WHERE benutzer_id = ?1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "ea230ae8596bb0363420e80fbdd843e49967330fc5c393bccec31c46c310dfa5"
+}

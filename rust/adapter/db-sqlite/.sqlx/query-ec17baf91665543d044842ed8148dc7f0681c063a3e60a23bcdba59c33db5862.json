@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE karteikarten_karteikarte SET definition = ?, beispiele = ?,\n                         beispiel_json = ?, zusatz_label = ?, zusatz_wert = ?, zusatz_json = ?,\n                         tags = ?, seite = ?, aktualisiert_am = ?\n                         WHERE id = ? AND lernblock_id = ? AND begriff = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 12
+    },
+    "nullable": []
+  },
+  "hash": "ec17baf91665543d044842ed8148dc7f0681c063a3e60a23bcdba59c33db5862"
+}

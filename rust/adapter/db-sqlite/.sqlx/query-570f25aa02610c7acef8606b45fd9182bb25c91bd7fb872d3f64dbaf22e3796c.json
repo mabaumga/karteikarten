@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id, verlag, sprachen, jahrgangsstufe_id FROM karteikarten_lehrwerk\n             WHERE name = ? AND band = ? ORDER BY id LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "verlag",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "verlag"
+          }
+        }
+      },
+      {
+        "name": "sprachen",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "sprachen"
+          }
+        }
+      },
+      {
+        "name": "jahrgangsstufe_id",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "jahrgangsstufe_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "570f25aa02610c7acef8606b45fd9182bb25c91bd7fb872d3f64dbaf22e3796c"
+}

@@ -1,0 +1,89 @@
+{% extends "basis.html" %}
+{% block titel %}Offline Lernen - Karteikarten{% endblock %}
+{% block kopf_titel %}Offline lernen{% endblock %}
+{% block inhalt %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">
+                <i class="bi bi-cloud-offline me-2"></i>Offline Lernen
+            </h4>
+            <div id="connection-status">
+                <span class="badge bg-secondary">
+                    <i class="bi bi-circle-fill me-1"></i>
+                    <span id="status-text">Pr&uuml;fe...</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Auf dem Gerät verfügbar -->
+        <div id="block-selection" class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-1">Auf diesem Ger&auml;t</h5>
+                <p class="card-text small text-muted mb-3">
+                    Diese Lernbl&ouml;cke liegen lokal und funktionieren ohne Netz.
+                </p>
+                <div id="block-list" class="mb-3">
+                    <div class="text-center py-3">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Laden...</span>
+                        </div>
+                        <p class="text-muted mt-2 mb-0">Lade Lernbl&ouml;cke...</p>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="modus-select">Lernmodus</label>
+                    <select id="modus-select" class="form-select">
+                        <option value="klassisch">Klassisch (Begriff &rarr; Definition)</option>
+                        <option value="rueckwaerts">R&uuml;ckw&auml;rts (Definition &rarr; Begriff)</option>
+                    </select>
+                </div>
+
+                <button id="start-learning" class="btn btn-primary btn-lg w-100" disabled>
+                    <i class="bi bi-play-fill me-2"></i>Lernen starten
+                </button>
+            </div>
+        </div>
+
+        <!-- Herunterladen -->
+        <div id="download-section" class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-1">Herunterladen</h5>
+                <p class="card-text small text-muted mb-3">
+                    Einen Schwung Karteikarten aufs Ger&auml;t holen &mdash; danach geht es ohne Verbindung.
+                </p>
+                <div id="download-list"></div>
+            </div>
+        </div>
+
+        <!-- Lern-Container -->
+        <div id="offline-learning-container" class="d-none">
+        </div>
+
+        <!-- Sync-Info -->
+        <div id="sync-info" class="card mt-4">
+            <div class="card-body">
+                <h6 class="card-title">
+                    <i class="bi bi-arrow-repeat me-2"></i>Synchronisation
+                </h6>
+                <p class="card-text small text-muted mb-2">
+                    <span id="last-sync">Letzter Sync: Nie</span>
+                </p>
+                <p class="card-text small text-muted mb-0">
+                    <span id="pending-sync">Ausstehende &Auml;nderungen: 0</span>
+                </p>
+                <button id="manual-sync" class="btn btn-outline-primary btn-sm mt-2">
+                    <i class="bi bi-cloud-upload me-1"></i>Jetzt synchronisieren
+                </button>
+                <p id="sync-hinweis" class="small text-danger mt-2 mb-0 d-none"></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block skripte %}
+<script type="application/json" id="verfuegbare-bloecke">{{ bloecke_json|safe }}</script>
+<script src="/js/offline-learning.js"></script>
+<script src="/static/js/lernen-offline.js"></script>
+{% endblock %}

@@ -1,0 +1,6 @@
+{# Abzeichen "N von M" bei aktiver Kartenauswahl; Erwartet: a.auswahl_anzahl, a.anzahl_karten #}
+{% if let Some(n) = a.auswahl_anzahl %}
+<span class="badge bg-secondary me-1" title="Nur die ausgew&auml;hlten Karten">
+    <i class="bi bi-funnel-fill me-1"></i>{{ n }} von {{ a.anzahl_karten }}
+</span>
+{% endif %}

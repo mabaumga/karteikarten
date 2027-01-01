@@ -1,0 +1,50 @@
+{% extends "basis.html" %}
+{% block titel %}Fertig! - {{ quelle_name }}{% endblock %}
+{% block kopf_titel %}Geschafft{% endblock %}
+{% block kopf_zurueck %}
+<a href="{{ abbrechen_url }}" class="text-white" aria-label="Zur&uuml;ck">
+    <i class="bi bi-chevron-left fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+<div class="text-center py-5">
+    {% if !fehler.is_empty() %}
+    <i class="bi bi-exclamation-circle display-1 text-warning"></i>
+    <h4 class="mt-4">{{ fehler }}</h4>
+    {% else %}
+    <i class="bi bi-trophy display-1 text-warning"></i>
+    <h4 class="mt-4">Geschafft!</h4>
+    <p class="text-muted">
+        {% if let Some(n) = auswahl_anzahl %}
+        Keine f&auml;lligen Karten mehr in deiner Auswahl
+        ({{ n }} von {{ anzahl_karten }} Karten).
+        {% else %}
+        Keine f&auml;lligen Karten mehr in &bdquo;{{ quelle_name }}&ldquo;.
+        {% endif %}
+    </p>
+    {% endif %}
+
+    <div class="d-grid gap-2 mt-4 schmal-400">
+        {% if fehler.is_empty() %}
+        <form action="{{ zuruecksetzen_url }}" method="post">
+            <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+            <input type="hidden" name="modus" value="{{ modus }}">
+            <button type="submit" class="btn btn-success btn-lg w-100">
+                <i class="bi bi-arrow-repeat me-1"></i>Noch mal von vorn
+                {% if auswahl_anzahl.is_some() %}<span class="small">(Auswahl)</span>{% endif %}
+            </button>
+            <div class="small text-body-secondary mt-2">
+                Stellt alle{% if auswahl_anzahl.is_some() %} ausgew&auml;hlten{% endif %} Karten wieder auf
+                &bdquo;heute f&auml;llig&ldquo;. Die Stufen bleiben, wie sie sind.
+            </div>
+        </form>
+        {% endif %}
+        <a href="{{ abbrechen_url }}" class="btn btn-primary btn-lg">
+            <i class="bi bi-arrow-left me-1"></i>Zur&uuml;ck
+        </a>
+        <a href="/" class="btn btn-outline-secondary">
+            <i class="bi bi-house me-1"></i>Zum Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

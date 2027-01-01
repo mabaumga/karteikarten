@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE karteikarten_lehrwerk SET schulfach_id = ?, jahrgangsstufe_id = ?,\n                     verlag = ?, sprachen = ? WHERE id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "b22994450c4b39628c3903425e0464c07a2c7a2ea224f8cc830ea0c4dcd508a1"
+}

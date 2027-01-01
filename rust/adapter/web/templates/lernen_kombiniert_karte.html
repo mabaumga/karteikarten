@@ -1,0 +1,29 @@
+{% extends "lernansicht.html" %}
+{% block titel %}Alles zusammen üben - Karteikarten{% endblock %}
+{% block kopf_titel %}Klassisch{% endblock %}
+{% block kopf_aktion %}
+<a href="/lernen/kombiniert/auswahl/" class="text-white" aria-label="Abbrechen">
+    <i class="bi bi-x-lg fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+<!-- Progress -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted small">
+        <i class="bi bi-collection me-1"></i>{{ a.anzahl_bloecke }} Bl&ouml;cke
+    </span>
+    <span class="badge bg-primary">{{ a.verbleibend }} &uuml;brig</span>
+</div>
+
+<!-- Block name badge -->
+<div class="mb-2">
+    <span class="badge bg-secondary">
+        <i class="bi bi-folder2 me-1"></i>{{ a.karte_block }}
+    </span>
+</div>
+
+{% include "teile/karteikarte.html" %}
+{% endblock %}
+{% block skripte %}
+<script src="/static/js/lernen-karte.js"></script>
+{% endblock %}

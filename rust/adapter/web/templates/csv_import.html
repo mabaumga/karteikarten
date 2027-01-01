@@ -1,0 +1,80 @@
+{% extends "basis.html" %}
+{% block titel %}CSV Import - {{ block_name }}{% endblock %}
+{% block kopf_titel %}CSV-Import{% endblock %}
+{% block kopf_zurueck %}
+<a href="/lernblock/{{ block_id }}/" class="text-white" aria-label="Zur&uuml;ck">
+    <i class="bi bi-chevron-left fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+<h1 class="h4 mb-4">CSV Import</h1>
+
+{% if !fehler.is_empty() %}
+<div class="alert alert-danger">
+    <h2 class="h6"><i class="bi bi-exclamation-triangle me-2"></i>Fehler beim Import</h2>
+    <ul class="mb-0">
+    {% for f in fehler %}
+        <li>{{ f }}</li>
+    {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+{% if importiert > 0 %}
+<div class="alert alert-success">
+    <i class="bi bi-check-circle me-2"></i>
+    <strong>{{ importiert }}</strong> Karten erfolgreich importiert!
+</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="mb-4">
+                <label for="csv_file" class="form-label">CSV-Datei</label>
+                <input class="form-control" type="file" id="csv_file" name="csv_file"
+                       accept=".csv,.txt" required>
+            </div>
+
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="has_header"
+                       name="has_header" checked>
+                <label class="form-check-label" for="has_header">
+                    Erste Zeile ist Kopfzeile
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Format Info -->
+    <div class="card mb-4 bg-light">
+        <div class="card-body">
+            <h2 class="h6 card-title">
+                <i class="bi bi-info-circle me-2"></i>Erwartetes Format
+            </h2>
+
+            <p class="card-text small"><strong>Minimal (nur Pflichtfelder):</strong></p>
+            <pre class="bg-white p-2 rounded small">Begriff;Definition
+Prokrastination;Das Aufschieben von Aufgaben
+Eloquent;Redegewandt, sprachgewandt</pre>
+
+            <p class="card-text small mt-3"><strong>Vollst&auml;ndig (mit optionalen Feldern):</strong></p>
+            <pre class="bg-white p-2 rounded small">Begriff;Definition;Beispiele;Zusatz-Label;Zusatz-Wert
+Prokrastination;Das Aufschieben...;Beispielsatz;Herkunft;lat. procrastinare</pre>
+
+            <ul class="small text-muted mb-0 mt-3">
+                <li>Trennzeichen: Semikolon (;)</li>
+                <li>Bereits vorhandene Begriffe werden &uuml;bersprungen</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="d-grid">
+        <button type="submit" class="btn btn-primary btn-lg">
+            <i class="bi bi-upload me-1"></i>Importieren
+        </button>
+    </div>
+</form>
+{% endblock %}

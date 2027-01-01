@@ -1,0 +1,78 @@
+{% extends "test_lernansicht.html" %}
+{% block titel %}Lernen - {{ quelle_name }}{% endblock %}
+{% block kopf_titel %}{% if rueckwaerts %}Rückwärts{% else %}Klassisch{% endif %}{% endblock %}
+{% block kopf_aktion %}
+<a href="{{ abbrechen_url }}" class="text-white" aria-label="Abbrechen">
+    <i class="bi bi-x-lg fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+<div id="test-abfrage" data-antwort-url="/api/karte/{{ a.karte.id }}/antwort/" data-modus="{{ a.modus.schluessel() }}">
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted small">
+        {% if rueckwaerts %}
+        <i class="bi bi-arrow-left-right me-1"></i>R&uuml;ckw&auml;rts
+        {% else %}
+        <i class="bi bi-book me-1"></i>Klassisch
+        {% endif %}
+    </span>
+    <span>
+        <span class="badge bg-primary">{{ a.verbleibend }} &uuml;brig</span>
+    </span>
+</div>
+
+<div class="flashcard mb-4" id="flashcard">
+    <div class="begriff">
+        {% if rueckwaerts %}{{ a.karte.definition }}{% else %}{{ a.karte.begriff }}{% endif %}
+    </div>
+
+    <div id="card-back" class="versteckt">
+        <div class="definition">
+            {% if rueckwaerts %}{{ a.karte.begriff }}{% else %}{{ a.karte.definition }}{% endif %}
+        </div>
+
+        {% if !a.karte.beispiele.is_empty() %}
+        <div class="beispiele">
+            <i class="bi bi-quote me-1"></i>{{ a.karte.beispiele }}
+        </div>
+        {% endif %}
+
+        {% if !a.karte.zusatz_label.is_empty() && !a.karte.zusatz_wert.is_empty() %}
+        <div class="zusatz">
+            <span class="zusatz-label">{{ a.karte.zusatz_label }}:</span>
+            {{ a.karte.zusatz_wert }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div id="reveal-section">
+    <button type="button" class="btn btn-primary btn-lg w-100" id="aufloesen-knopf">
+        <i class="bi bi-eye me-1"></i>Aufl&ouml;sen
+    </button>
+</div>
+
+<div id="answer-section" class="versteckt">
+    <div class="row g-3">
+        <div class="col-6">
+            <button type="button" class="btn btn-danger btn-lg w-100" data-antwort="false">
+                <i class="bi bi-x-lg me-1"></i>Falsch
+            </button>
+        </div>
+        <div class="col-6">
+            <button type="button" class="btn btn-success btn-lg w-100" data-antwort="true">
+                <i class="bi bi-check-lg me-1"></i>Richtig
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-4">
+    <span class="badge text-bg-secondary">Stufe {{ a.stand.stufe.get() }} von 5</span>
+</div>
+
+
+{% include "teile/test_blockfortschritt.html" %}
+</div>
+{% endblock %}
+{% block skripte %}<script src="/static/js/test-lernen-karte.js"></script>{% endblock %}

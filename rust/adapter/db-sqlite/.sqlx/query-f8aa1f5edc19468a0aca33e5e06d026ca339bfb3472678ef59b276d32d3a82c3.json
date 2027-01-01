@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM rs_sitzung WHERE benutzer_id = ? AND token_hash <> ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "f8aa1f5edc19468a0aca33e5e06d026ca339bfb3472678ef59b276d32d3a82c3"
+}

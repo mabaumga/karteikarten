@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM karteikarten_benutzerlernblock\n             WHERE benutzer_id = ? AND lernblock_id IN (SELECT value FROM json_each(?))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "982b9a2d03352c9da3adfdf2670efd6b31dfb5fec4e929e99ce0139de3884bd6"
+}

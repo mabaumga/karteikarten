@@ -1,0 +1,70 @@
+{% extends "basis.html" %}
+{% block titel %}Fortschritt: {{ name }}{% endblock %}
+{% block kopf_titel %}Mein Fortschritt{% endblock %}
+{% block kopf_zurueck %}
+<a href="/lernblock/{{ id }}/" class="text-white" aria-label="Zur&uuml;ck">
+    <i class="bi bi-chevron-left fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+<p class="small text-body-secondary">
+    {{ name }} &middot; {{ k.anzahl_karten }} Karten
+    {% if let Some(zuletzt) = zuletzt %}&middot; zuletzt {{ zuletzt }}{% endif %}
+</p>
+
+{% include "teile/erstversuch.html" %}
+{% include "teile/kartenzustand.html" %}
+
+<!-- Konkrete Karten statt nur Summen: hier laesst sich etwas tun -->
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="d-flex align-items-baseline justify-content-between mb-2">
+            <h2 class="h6 mb-0">Diese machen dir M&uuml;he</h2>
+            {% if !problemkarten.is_empty() %}
+            <a href="/lernblock/{{ id }}/auswahl/?nur=problem" class="small text-decoration-none">Gezielt &uuml;ben</a>
+            {% endif %}
+        </div>
+        {% if !problemkarten.is_empty() %}
+        <ul class="list-unstyled mb-0">
+            {% for eintrag in problemkarten %}
+            <li class="d-flex align-items-center gap-2 py-2 {% if !loop.last %}border-bottom{% endif %}">
+                <span class="flex-grow-1 overflow-hidden">
+                    <span class="d-block fw-semibold text-truncate">{{ eintrag.karte.begriff }}</span>
+                    <span class="d-block small text-body-secondary text-truncate">{{ eintrag.karte.definition }}</span>
+                </span>
+                <span class="badge text-bg-danger">{{ eintrag.falsch }}&times; falsch</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-body-secondary mb-0">Noch keine falschen Antworten &ndash; weiter so.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 mb-1">Letzte 7 Tage</h2>
+        <p class="small text-body-secondary mb-3">Geantwortet, davon richtig</p>
+        <div class="d-flex align-items-end gap-2 hoehe-96px">
+            {% for tag in verlauf %}
+            <div class="flex-fill d-flex flex-column align-items-center gap-1">
+                <div class="w-100 d-flex flex-column justify-content-end rounded-top verlauf-saeule hoehe-{{ tag.hoehe }}"
+                     title="{{ tag.gelernt }} Antworten, {{ tag.richtig }} richtig">
+                    {% if tag.gelernt > 0 %}
+                    <div class="rounded-top farbe-sitzt hoehe-{{ tag.anteil_richtig }}"></div>
+                    {% endif %}
+                </div>
+                <span class="text-body-secondary schrift-klein">{{ tag.wochentag }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="aktionsleiste">
+    <a href="/lernblock/{{ id }}/lernen/" class="btn btn-primary btn-lg w-100">
+        <i class="bi bi-play-fill me-1"></i>Weiter &uuml;ben
+    </a>
+</div>
+{% endblock %}

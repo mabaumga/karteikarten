@@ -1,0 +1,15 @@
+[package]
+name = "karteikarten-umwelt-system"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Echte Umwelt: Systemuhr in der Zeitzone Europe/Berlin (Regeln aus jiff) und Zufall des Betriebssystems."
+
+[lints]
+workspace = true
+
+[dependencies]
+karteikarten-domain = { workspace = true }
+chrono = { workspace = true, features = ["clock"] }
+jiff = { workspace = true }
+getrandom = { workspace = true }

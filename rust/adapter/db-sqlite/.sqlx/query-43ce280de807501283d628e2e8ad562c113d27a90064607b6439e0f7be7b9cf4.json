@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO karteikarten_tagesstatistik\n                    (datum, gelernt, richtig, falsch, lernblock_id, benutzer_id)\n                 VALUES (?, 1, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "43ce280de807501283d628e2e8ad562c113d27a90064607b6439e0f7be7b9cf4"
+}

@@ -1,0 +1,54 @@
+{% extends "basis.html" %}
+{% block titel %}B&uuml;cher - Karteikarten{% endblock %}
+{% block kopf_titel %}B&uuml;cher{% endblock %}
+{% block kopf_zurueck %}
+<a href="/mehr/" class="text-white" aria-label="Zur&uuml;ck">
+    <i class="bi bi-chevron-left fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+<p class="small text-body-secondary">
+    Ein Buch b&uuml;ndelt Kapitel, ein Kapitel b&uuml;ndelt Lernbl&ouml;cke. Wer seine
+    Bl&ouml;cke so einsortiert, findet sie sp&auml;ter wieder &mdash; und der Fortschritt
+    l&auml;sst sich je Buch ablesen.
+</p>
+
+{% include "_meldungen.html" %}
+
+{% for b in buecher %}
+<a href="/buecher/{{ b.buch.lehrwerk.id }}/" class="card mb-2 text-decoration-none text-body">
+    <div class="card-body d-flex align-items-center gap-3 py-3">
+        <i class="bi bi-book fs-4 text-body-secondary"></i>
+        <span class="flex-grow-1 overflow-hidden">
+            <span class="d-block fw-semibold text-truncate">{{ b.buch.lehrwerk.anzeige() }}</span>
+            <span class="d-block small text-body-secondary">
+                {{ b.anzahl_kapitel }} Kapitel
+                {% if let Some(f) = b.schulfach %}&middot; {{ f }}{% endif %}
+                {% if let Some(s) = b.jahrgangsstufe %}&middot; {{ s }}{% endif %}
+            </span>
+        </span>
+        <i class="bi bi-chevron-right text-body-secondary small"></i>
+    </div>
+</a>
+{% else %}
+<div class="text-center py-4">
+    <i class="bi bi-book display-4 text-body-secondary"></i>
+    <p class="text-body-secondary mt-3">Noch keine B&uuml;cher angelegt.</p>
+</div>
+{% endfor %}
+
+{% if ohne_buch > 0 %}
+<div class="alert alert-secondary small mt-3">
+    <i class="bi bi-info-circle me-1"></i>
+    <strong>{{ ohne_buch }}</strong> Lernbl&ouml;cke sind keinem Kapitel zugeordnet.
+    Sie erscheinen in der Blockauswahl unter &bdquo;Ohne Buch&ldquo;; die Zuordnung
+    l&auml;sst sich beim Bearbeiten des Blocks nachtragen.
+</div>
+{% endif %}
+
+<div class="aktionsleiste">
+    <a href="/buecher/neu/" class="btn btn-primary btn-lg w-100">
+        <i class="bi bi-plus-lg me-1"></i>Neues Buch
+    </a>
+</div>
+{% endblock %}

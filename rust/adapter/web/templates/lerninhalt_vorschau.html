@@ -1,0 +1,80 @@
+{% extends "basis.html" %}
+{% block titel %}Vorschau - Lerninhalte hochladen{% endblock %}
+{% block kopf_titel %}Vorschau{% endblock %}
+{% block kopf_zurueck %}
+<a href="/lerninhalte/hochladen/" class="text-white" aria-label="Zur&uuml;ck">
+    <i class="bi bi-chevron-left fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+<h1 class="h4 mb-1">Vorschau</h1>
+<p class="text-body-secondary small mb-3 text-break">
+    <i class="bi bi-file-earmark-code me-1"></i>{{ dateiname }} &middot; noch nichts eingespielt
+</p>
+
+{% include "_meldungen.html" %}
+{% include "teile/plan_zaehler.html" %}
+
+{% if !doppelte.is_empty() %}
+<div class="alert alert-warning small" role="status">
+    <i class="bi bi-exclamation-circle me-1"></i>
+    Mehrfach in der Datei (der letzte Eintrag gilt): {{ doppelte.join(", ") }}
+</div>
+{% endif %}
+
+{% if v.z.karten_fehlend > 0 %}
+<div class="card border-warning mb-3">
+    <div class="card-header bg-warning-subtle">
+        <i class="bi bi-exclamation-triangle me-1"></i>
+        {{ v.z.karten_fehlend }} Karten fehlen in der Datei
+    </div>
+    <ul class="list-group list-group-flush small">
+        {% for f in v.fehlende %}
+        <li class="list-group-item d-flex justify-content-between gap-2">
+            <span class="text-break"><strong>{{ f.begriff }}</strong> <span class="text-body-secondary">({{ f.block }})</span></span>
+            <span class="text-body-secondary text-nowrap">{{ f.lernstaende }} Lernst&auml;nde, {{ f.antworten }} Antworten</span>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<form method="post" action="/lerninhalte/einspielen/" class="mb-3">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+    <input type="hidden" name="token" value="{{ token }}">
+    <div class="d-grid">
+        <button type="submit" class="btn btn-primary btn-lg">
+            <i class="bi bi-check-lg me-1"></i>Einspielen
+        </button>
+    </div>
+    {% if v.z.karten_fehlend > 0 %}
+    <div class="form-text">Die {{ v.z.karten_fehlend }} fehlenden Karten bleiben dabei erhalten.</div>
+    {% endif %}
+</form>
+
+{% if v.z.karten_fehlend > 0 %}
+<form method="post" action="/lerninhalte/einspielen/" class="card border-danger mb-3">
+    <div class="card-body">
+        <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+        <input type="hidden" name="token" value="{{ token }}">
+        <input type="hidden" name="entfernen" value="ja">
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="bestaetigt" name="bestaetigt" required>
+            <label class="form-check-label" for="bestaetigt">
+                Ich will die {{ v.z.karten_fehlend }} fehlenden Karten entfernen. Dabei gehen
+                {{ v.z.lernstaende_fehlend }} Lernst&auml;nde und {{ v.z.antworten_fehlend }} Antworten verloren.
+            </label>
+        </div>
+        <div class="d-grid">
+            <button type="submit" class="btn btn-outline-danger">
+                <i class="bi bi-trash me-1"></i>Einspielen und {{ v.z.karten_fehlend }} Karten entfernen
+            </button>
+        </div>
+    </div>
+</form>
+{% endif %}
+
+<div class="d-grid">
+    <a href="/lerninhalte/hochladen/" class="btn btn-outline-secondary">Andere Datei w&auml;hlen</a>
+</div>
+{% endblock %}

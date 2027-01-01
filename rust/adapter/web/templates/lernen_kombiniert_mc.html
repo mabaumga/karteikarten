@@ -1,0 +1,55 @@
+{% extends "lernansicht.html" %}
+{% block titel %}Alles zusammen üben - Multiple Choice{% endblock %}
+{% block kopf_titel %}Multiple Choice{% endblock %}
+{% block kopf_aktion %}
+<a href="/lernen/kombiniert/auswahl/" class="text-white" aria-label="Abbrechen">
+    <i class="bi bi-x-lg fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+<div id="lern-daten" data-antwort-url="{{ a.antwort_url }}" data-modus="multiple_choice"
+     data-weiter-url="{{ a.weiter_url }}"></div>
+
+<!-- Progress -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted small">
+        <i class="bi bi-ui-radios me-1"></i>Multiple Choice
+    </span>
+    <span class="badge bg-primary">{{ a.verbleibend }} &uuml;brig</span>
+</div>
+
+<!-- Block name badge -->
+<div class="mb-2">
+    <span class="badge bg-secondary">
+        <i class="bi bi-folder2 me-1"></i>{{ a.karte_block }}
+    </span>
+</div>
+
+<!-- Question -->
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title mb-0">{{ a.karte.begriff }}</h5>
+    </div>
+</div>
+
+<!-- Options -->
+<div class="d-grid gap-2" id="options">
+    {% for option in a.optionen %}
+    <button type="button" class="btn btn-outline-primary text-start py-3 option-btn"
+            data-korrekt="{{ option.korrekt }}"
+            data-karte-id="{{ option.karte_id }}">
+        {{ option.text }}
+    </button>
+    {% endfor %}
+</div>
+
+<!-- Card Info -->
+<div class="text-center mt-4">
+    <span class="badge text-bg-secondary">Stufe {{ a.stufe }} von 5</span>
+</div>
+
+{% include "teile/blockfortschritt_klein.html" %}
+{% endblock %}
+{% block skripte %}
+<script src="/static/js/lernen-multiple-choice.js"></script>
+{% endblock %}

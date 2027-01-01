@@ -1,6 +1,8 @@
 # Übernahme- und Rückweg-Probe an einer Kopie (Plan, Audit Frage 12)
 
-Stand 23.12.2026 (KK-26, umgesetzt in Welle 6 KK-37). **Nur Plan**, noch kein Skript, nichts geprobt.
+Stand 24.12.2026 (KK-26, umgesetzt in Welle 6 KK-37). **Synthetisch geprobt** mit
+`rust/scripts/uebernahme_probe.py` (Schritte 0 bis 4 grün, Ergebnis in `messwerte.md`); offen sind die
+Probe an der Borg-Kopie und die PWA-Probe (Schritt 5).
 Vorbild: FinanceHub `rust/docs/uebernahme-probe.md` (Postgres); hier mit SQLite nach ADR 0001.
 
 ## Grundsätze
@@ -66,6 +68,11 @@ Sicherungsdateien aus `/admin-backup/` werden nur nach Namen und Größe verglic
 
 ## Offen
 
-- Skript und Make-Ziel (`make -C rust uebernahme-probe [KOPIE=…]`) entstehen in Welle 6.
+- ~~Skript~~: `rust/scripts/uebernahme_probe.py` (Aufruf mit der venv der Django-Fassung, `TMPDIR` für
+  das Wegwerf-Verzeichnis). Make-Ziel kommt mit dem Umschalt-PR (Wurzel-`Makefile`, `betrieb.md`).
+  Schritt 1 liest zweimal, weil das erste Lesen Lernstände anlegt (Widerspruch Nr. 5); `auth_user`
+  ist beim Lesen ausgenommen (`last_login` der Anmeldung), `sqlite_sequence` wird verglichen.
+- `--kopie` ist angelegt, aber gesperrt: Die Probe sucht die Namen der Saat (`lena`, `Mathe` …); für
+  eine echte Kopie müssen Konten und Blöcke aus der Datei gewählt werden, ohne Inhalte auszugeben.
 - Echte Kopie aus der Borg-Sicherung: freigegeben (Frage 10, entschieden 24.12.2026, Marc: ja); gezogen
   wird sie erst in Welle 6, nicht in der Vorarbeit.

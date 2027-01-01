@@ -16,8 +16,13 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
+      # Fremddateien unverändert lassen: Bootstrap und Icons liegen byteweise wie im npm-Paket
+      # (Prüfsummen gegen die Registry, rust/docs/stand.md W4/W5); ein Autofix daran bräche die
+      # SRI-Prüfsummen und den Vergleich.
       - id: trailing-whitespace
+        exclude: &fremd ^rust/adapter/web/static/(bootstrap|bootstrap-icons)/
       - id: end-of-file-fixer
+        exclude: *fremd
       - id: check-yaml
       - id: check-added-large-files
       - id: check-merge-conflict
@@ -60,11 +65,30 @@ repos:
         types_or: [python, pyi]
         require_serial: true
 
+  # Rust-Dienst (L2-rust-dod): beim Commit die schnelle Stufe (fmt, clippy), beim Push das Gate
+  # `make dod` (ruff, rust-dod) und die Prüfung, ob `make szenarien` für diesen Stand gelaufen ist
+  # (Stempel, nur bei Änderung an rust/, features/ oder tests/bdd/).
   - repo: local
     hooks:
+      - id: rust-schnell
+        name: rust schnell (fmt, clippy)
+        entry: make rust-schnell
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
       - id: make-check
-        name: make check (Django-Checks + Lint + Tests)
+        name: make dod (Gate, Rust-Teil eingeschlossen)
         entry: make dod
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+
+      - id: rust-szenarien-stempel
+        name: rust-szenarien gelaufen? (Stempel, nur bei Änderung an Code/Szenarien)
+        entry: rust/scripts/szenarien-stempel.sh pruefen
         language: system
         pass_filenames: false
         always_run: true

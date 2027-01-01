@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT lernblock_id FROM karteikarten_benutzerlernblock WHERE benutzer_id = ?\n             ORDER BY hinzugefuegt_am, id",
+  "describe": {
+    "columns": [
+      {
+        "name": "lernblock_id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_benutzerlernblock",
+            "name": "lernblock_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "07e352badf0b8f2a2b23fd998d33f9c583cc3dd46808c801f4c99393f811f28c"
+}

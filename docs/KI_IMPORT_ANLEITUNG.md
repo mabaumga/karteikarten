@@ -124,10 +124,9 @@ Tags: Themengebiet.
 1. **JSON validieren**: Die KI-Ausgabe in einen JSON-Validator kopieren (z.B. jsonlint.com)
 2. **Stichproben pruefen**: Stimmen die Uebersetzungen/Definitionen?
 3. **Als Datei speichern**: z.B. `franzoesisch_band2_unite1.json`
-4. **Importieren**:
-   ```bash
-   python manage.py import_json franzoesisch_band2_unite1.json
-   ```
+4. **Hochladen**: In der App als Mitarbeiter „Mehr“ → Verwaltung → „Lerninhalte hochladen“,
+   Datei wählen, die Vorschau prüfen und einspielen. Vorhandene Karten werden per Begriff
+   abgeglichen, der Lernstand bleibt.
 
 ---
 
@@ -160,7 +159,7 @@ Tags: Themengebiet.
    Fach: Franzoesisch, Lehrwerk: A plus Band 2, Klasse 7.
    Format: siehe Schema. Beispielsaetze auf FR und DE."
 4. JSON-Ausgabe kopieren → franzoesisch_unite3.json speichern
-5. python manage.py import_json franzoesisch_unite3.json
+5. In der App unter „Lerninhalte hochladen“ einspielen (Vorschau prüfen)
 6. In der App pruefen und ggf. korrigieren
 ```
 

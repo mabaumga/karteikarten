@@ -1,0 +1,98 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT l.id, l.name, l.band, l.verlag, l.sprachen, f.name AS \"fach?\",\n                    j.stufe AS \"stufe?\"\n             FROM karteikarten_lehrwerk l\n             LEFT JOIN karteikarten_schulfach f ON f.id = l.schulfach_id\n             LEFT JOIN karteikarten_jahrgangsstufe j ON j.id = l.jahrgangsstufe_id\n             ORDER BY l.name, l.band, l.id",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "band",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "band"
+          }
+        }
+      },
+      {
+        "name": "verlag",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "verlag"
+          }
+        }
+      },
+      {
+        "name": "sprachen",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "sprachen"
+          }
+        }
+      },
+      {
+        "name": "fach?",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_schulfach",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "stufe?",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_jahrgangsstufe",
+            "name": "stufe"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "abb025738c3d2b8a2547ed516da6833054e23a59252c092647e464c5765a4311"
+}

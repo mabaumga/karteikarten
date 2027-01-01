@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM karteikarten_test_karten WHERE karteikarte_id IN (SELECT id FROM karteikarten_karteikarte WHERE lernblock_id = ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "b9e7b4db303ee24f33a1f528a1f546c568687c9a49d9bc2df968ab048ca4d811"
+}

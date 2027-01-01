@@ -1,0 +1,21 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT COUNT(*) AS \"n!: i64\" FROM json_each(?) j\n               WHERE NOT EXISTS (SELECT 1 FROM karteikarten_karteikarte k WHERE k.id = j.value)",
+  "describe": {
+    "columns": [
+      {
+        "name": "n!: i64",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d699534ae50feb3a4f8d4f653b35962ae1e3931fa822cddbcc71d1eac20c8681"
+}

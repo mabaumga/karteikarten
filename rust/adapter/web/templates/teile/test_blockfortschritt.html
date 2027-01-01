@@ -1,0 +1,15 @@
+{# Wie weit der Block insgesamt ist (_blockfortschritt_klein.html). Erwartet: a (Abfragekarte), bprozent #}
+{% if a.blockfortschritt.anzahl > 0 %}
+<div class="mx-auto mt-3 schmal-320">
+    <div class="d-flex justify-content-between small text-body-secondary mb-1">
+        <span class="text-truncate">{{ a.herkunft.name }}</span>
+        <span class="flex-shrink-0 ms-2">{{ a.blockfortschritt.sitzt }} von {{ a.blockfortschritt.anzahl }} sitzen</span>
+    </div>
+    <div class="progress hoehe-4px"
+         role="progressbar" aria-label="Fortschritt in diesem Lernblock"
+         aria-valuenow="{{ a.blockfortschritt.sitzt }}" aria-valuemin="0"
+         aria-valuemax="{{ a.blockfortschritt.anzahl }}">
+        <div class="progress-bar bg-success breite-{{ bprozent }}"></div>
+    </div>
+</div>
+{% endif %}

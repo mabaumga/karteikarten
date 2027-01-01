@@ -1,0 +1,56 @@
+{% extends "basis.html" %}
+{% block titel %}Test {{ aktion }} - Karteikarten{% endblock %}
+{% block kopf_titel %}Test {{ aktion }}{% endblock %}
+{% block kopf_zurueck %}
+<a href="{% if let Some(t) = test %}/tests/{{ t.id }}/{% else %}/tests/{% endif %}"
+   class="text-white" aria-label="Zur&uuml;ck">
+    <i class="bi bi-chevron-left fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+{% if !r.meldungen.is_empty() %}
+<div class="mb-3">
+    {% for m in r.meldungen %}
+    <div class="alert alert-{{ m.stufe }}">{{ m.text }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<form method="post">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+    <div class="card mb-3">
+        <div class="card-body d-flex flex-column gap-3">
+            <div>
+                <label for="name" class="form-label">Name</label>
+                <input type="text" class="form-control" id="name" name="name" required
+                       value="{{ name }}" placeholder="z. B. Klassenarbeit 12. September">
+            </div>
+            <div>
+                <label for="beschreibung" class="form-label">Beschreibung <span class="text-body-secondary">(optional)</span></label>
+                <textarea class="form-control" id="beschreibung" name="beschreibung" rows="2">{{ beschreibung }}</textarea>
+            </div>
+        </div>
+    </div>
+
+    {% if test.is_none() %}
+    <p class="small text-body-secondary">
+        Karten f&uuml;gst du danach hinzu: Lernblock &ouml;ffnen &rarr; <em>Karten</em> &rarr;
+        gew&uuml;nschte W&ouml;rter w&auml;hlen &rarr; <em>In Test &uuml;bernehmen</em>.
+    </p>
+    {% endif %}
+
+    <div class="aktionsleiste">
+        <button type="submit" class="btn btn-primary btn-lg w-100">{{ aktion }}</button>
+    </div>
+</form>
+
+{% if let Some(t) = test %}
+<form method="post" action="/tests/{{ t.id }}/loeschen/" class="mt-3"
+      data-bestaetigen="Test wirklich löschen? Die Karten selbst bleiben.">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+    <button type="submit" class="btn btn-outline-danger w-100">
+        <i class="bi bi-trash me-1"></i>Test l&ouml;schen
+    </button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#3B82F6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>{% block titel %}Karteikarten{% endblock %}</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/static/symbole/symbol-192.png">
+
+    <!-- Bootstrap 5 lokal (ADR 0005), Stile der Seite als Datei (CSP) -->
+    <link href="/static/bootstrap/5.3.2/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/bootstrap-icons/1.11.1/bootstrap-icons.css" rel="stylesheet">
+    <link href="/static/karteikarten.css" rel="stylesheet">
+</head>
+<body class="{% block body_klasse %}{% endblock %}">
+    {% if r.angemeldet %}
+    {% block navigation %}
+    <!-- Ab lg: Navigation links als Schiene -->
+    <nav class="seitenschiene d-none d-lg-flex flex-column gap-4" aria-label="Hauptnavigation">
+        <a href="/" class="d-flex align-items-center gap-2 fs-5 fw-semibold text-white px-2">
+            <i class="bi bi-card-text"></i>Karteikarten
+        </a>
+        <div class="d-flex flex-column gap-1">
+            <a href="/" class="d-flex align-items-center gap-3{% if r.reiter == "start" %} aktiv{% endif %}">
+                <i class="bi bi-house"></i>Start
+            </a>
+            <a href="/meine-lernbloecke/" class="d-flex align-items-center gap-3{% if r.reiter == "bloecke" %} aktiv{% endif %}">
+                <i class="bi bi-collection"></i>Bl&ouml;cke
+            </a>
+            <a href="/fortschritt/" class="d-flex align-items-center gap-3{% if r.reiter == "fortschritt" %} aktiv{% endif %}">
+                <i class="bi bi-bar-chart"></i>Fortschritt
+            </a>
+            <a href="/mehr/" class="d-flex align-items-center gap-3{% if r.reiter == "mehr" %} aktiv{% endif %}">
+                <i class="bi bi-list"></i>Mehr
+            </a>
+        </div>
+        <div class="mt-auto border-top border-white border-opacity-25 pt-3">
+            <a href="/profil/" class="d-flex align-items-center gap-2">
+                <i class="bi bi-person-circle"></i>
+                {{ r.name }}
+            </a>
+        </div>
+    </nav>
+    {% endblock %}
+    {% endif %}
+
+    {% block kopfzeile %}
+    <header class="kopfzeile">
+        <div class="container d-flex align-items-center gap-2 py-2">
+            <div class="kopf-rand">{% block kopf_zurueck %}{% endblock %}</div>
+            <div class="kopf-titel flex-grow-1">{% block kopf_titel %}Karteikarten{% endblock %}</div>
+            <div class="kopf-rand text-end">{% block kopf_aktion %}{% endblock %}</div>
+        </div>
+        {% block kopf_zusatz %}{% endblock %}
+    </header>
+    {% endblock %}
+
+    {% block hauptteil %}
+    <main class="container inhalt pt-4">
+        {% block inhalt %}{% endblock %}
+    </main>
+    {% endblock %}
+
+    {% if r.angemeldet %}
+    {% block navigation_unten %}
+    <!-- Bis lg: Navigation unten, wo der Daumen sie erreicht -->
+    <nav class="unterleiste d-lg-none" aria-label="Hauptnavigation">
+        <div class="container d-grid unterleiste-raster">
+            <a href="/" class="d-flex flex-column align-items-center{% if r.reiter == "start" %} aktiv{% endif %}">
+                <i class="bi bi-house fs-5"></i>
+                <span class="small">Start</span>
+            </a>
+            <a href="/meine-lernbloecke/" class="d-flex flex-column align-items-center{% if r.reiter == "bloecke" %} aktiv{% endif %}">
+                <i class="bi bi-collection fs-5"></i>
+                <span class="small">Bl&ouml;cke</span>
+            </a>
+            <a href="/fortschritt/" class="d-flex flex-column align-items-center{% if r.reiter == "fortschritt" %} aktiv{% endif %}">
+                <i class="bi bi-bar-chart fs-5"></i>
+                <span class="small">Fortschritt</span>
+            </a>
+            <a href="/mehr/" class="d-flex flex-column align-items-center{% if r.reiter == "mehr" %} aktiv{% endif %}">
+                <i class="bi bi-list fs-5"></i>
+                <span class="small">Mehr</span>
+            </a>
+        </div>
+    </nav>
+    {% endblock %}
+    {% endif %}
+
+    <!-- Rückfrage vor dem Löschen (ersetzt confirm(), siehe static/js/seite.js) -->
+    <div class="modal fade" id="bestaetigung" tabindex="-1" aria-labelledby="bestaetigung-titel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="bestaetigung-titel">Bitte best&auml;tigen</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schlie&szlig;en"></button>
+                </div>
+                <div class="modal-body"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Abbrechen</button>
+                    <button type="button" class="btn btn-danger" data-bestaetigung-ok>OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="/static/bootstrap/5.3.2/bootstrap.bundle.min.js"></script>
+
+    {% block pwa_skripte %}
+    <!-- PWA Offline Support -->
+    <script src="/js/db.js"></script>
+    <script src="/js/sync.js"></script>
+    {% endblock %}
+
+    <script src="/static/js/seite.js"></script>
+    {% block skripte %}{% endblock %}
+    {% block fusszeile %}
+    <footer class="text-center text-muted small py-3">
+        <span>Karteikarten v{{ r.version }}</span>
+    </footer>
+    {% endblock %}
+</body>
+</html>

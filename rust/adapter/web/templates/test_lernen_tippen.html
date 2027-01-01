@@ -1,0 +1,64 @@
+{# Wie in Django erbt die Tipp-Ansicht von base.html (mit Navigation, ohne Fortschrittsleiste). #}
+{% extends "basis.html" %}
+{% block titel %}Eintippen - {{ quelle_name }}{% endblock %}
+{% block inhalt %}
+<div id="test-abfrage" data-tippen-url="/api/karte/{{ a.karte.id }}/tippen/">
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted small">
+        <i class="bi bi-keyboard me-1"></i>Eintippen
+    </span>
+    <span>
+        <span class="badge bg-primary">{{ a.verbleibend }} &uuml;brig</span>
+    </span>
+</div>
+
+<div class="flashcard mb-3" id="flashcard">
+    <div class="begriff">{{ a.frage }}</div>
+
+    <div id="loesung-block" class="versteckt">
+        <div class="definition" id="loesung"></div>
+
+        {% if !a.karte.beispiele.is_empty() %}
+        <div class="beispiele">
+            <i class="bi bi-quote me-1"></i>{{ a.karte.beispiele }}
+        </div>
+        {% endif %}
+
+        {% if !a.karte.zusatz_label.is_empty() && !a.karte.zusatz_wert.is_empty() %}
+        <div class="zusatz">
+            <span class="zusatz-label">{{ a.karte.zusatz_label }}:</span>
+            {{ a.karte.zusatz_wert }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="mb-3">
+    <label for="eingabe" class="form-label text-muted small">{{ a.gefragt_label }} eintippen</label>
+    <input type="text" class="form-control form-control-lg" id="eingabe"
+           autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+           enterkeyhint="done" autofocus>
+    <div id="rueckmeldung" class="form-text versteckt"></div>
+</div>
+
+<div id="pruefen-section">
+    <button type="button" class="btn btn-primary btn-lg w-100" id="pruefen-knopf">
+        <i class="bi bi-check2 me-1"></i>Pr&uuml;fen
+    </button>
+</div>
+
+<div id="weiter-section" class="versteckt">
+    <button type="button" class="btn btn-lg w-100" id="weiter-btn">
+        <i class="bi bi-arrow-right me-1"></i>Weiter
+    </button>
+</div>
+
+<div class="text-center mt-4">
+    <span class="badge text-bg-secondary">Stufe {{ a.stand.stufe.get() }} von 5</span>
+</div>
+
+
+{% include "teile/test_blockfortschritt.html" %}
+</div>
+{% endblock %}
+{% block skripte %}<script src="/static/js/test-lernen-tippen.js"></script>{% endblock %}

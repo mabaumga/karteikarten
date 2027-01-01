@@ -39,6 +39,8 @@ Funktionalität: CSRF, Cookies, Kopfzeilen und Django-Admin
     Und die Kopfzeile "referrer-policy" ist "same-origin"
     Und die Kopfzeile "cross-origin-opener-policy" ist "same-origin"
 
+  # Rust liefert bewusst CSP script-src 'self' (ADR 0002 Nr. 8, ADR 0005); geprüft im Web-Adapter.
+  @nur_django
   Szenario: Es gibt keine Content-Security-Policy
     Wenn ich "/login/" abrufe
     Dann die Antwort hat keine Kopfzeile "content-security-policy"
@@ -47,19 +49,27 @@ Funktionalität: CSRF, Cookies, Kopfzeilen und Django-Admin
     Wenn ich "/login/" abrufe
     Dann die Kopfzeile "content-type" ist "text/html; charset=utf-8"
 
+  # Den Django-Admin gibt es in der Rust-Fassung nicht (ADR 0002 Nr. 7).
+  @nur_django
   Szenario: Der Django-Admin schickt Anonyme zur Admin-Anmeldung
     Wenn ich "/admin/" abrufe
     Dann der Dienst leitet nach "/admin/login/?next=/admin/" weiter
 
+  # Den Django-Admin gibt es in der Rust-Fassung nicht (ADR 0002 Nr. 7).
+  @nur_django
   Szenario: Die Admin-Anmeldeseite ist offen
     Wenn ich "/admin/login/" abrufe
     Dann antwortet der Dienst mit Status 200
 
+  # Den Django-Admin gibt es in der Rust-Fassung nicht (ADR 0002 Nr. 7).
+  @nur_django
   Szenario: Ein Lernender kommt nicht in den Django-Admin
     Angenommen ich bin als "lena" angemeldet
     Wenn ich "/admin/" abrufe
     Dann der Dienst leitet nach "/admin/login/?next=/admin/" weiter
 
+  # Den Django-Admin gibt es in der Rust-Fassung nicht (ADR 0002 Nr. 7).
+  @nur_django
   Szenario: Ein Mitarbeiter ohne Berechtigungen betritt den Django-Admin
     Angenommen ich bin als Mitarbeiter "chef" angemeldet
     Wenn ich "/admin/" abrufe

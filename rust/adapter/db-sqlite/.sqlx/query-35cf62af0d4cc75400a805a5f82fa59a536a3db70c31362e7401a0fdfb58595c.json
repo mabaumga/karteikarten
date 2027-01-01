@@ -1,0 +1,21 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT 1 AS eins",
+  "describe": {
+    "columns": [
+      {
+        "name": "eins",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "35cf62af0d4cc75400a805a5f82fa59a536a3db70c31362e7401a0fdfb58595c"
+}

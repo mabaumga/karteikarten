@@ -1,0 +1,98 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT bevorzugte_jahrgangsstufe_id, bevorzugter_modus, muss_passwort_aendern,\n                    letzter_lerntag, streak, gesamt_gelernt, gesamt_richtig\n             FROM karteikarten_benutzerstatistik WHERE benutzer_id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "bevorzugte_jahrgangsstufe_id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_benutzerstatistik",
+            "name": "bevorzugte_jahrgangsstufe_id"
+          }
+        }
+      },
+      {
+        "name": "bevorzugter_modus",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_benutzerstatistik",
+            "name": "bevorzugter_modus"
+          }
+        }
+      },
+      {
+        "name": "muss_passwort_aendern",
+        "ordinal": 2,
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_benutzerstatistik",
+            "name": "muss_passwort_aendern"
+          }
+        }
+      },
+      {
+        "name": "letzter_lerntag",
+        "ordinal": 3,
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_benutzerstatistik",
+            "name": "letzter_lerntag"
+          }
+        }
+      },
+      {
+        "name": "streak",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_benutzerstatistik",
+            "name": "streak"
+          }
+        }
+      },
+      {
+        "name": "gesamt_gelernt",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_benutzerstatistik",
+            "name": "gesamt_gelernt"
+          }
+        }
+      },
+      {
+        "name": "gesamt_richtig",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_benutzerstatistik",
+            "name": "gesamt_richtig"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "86a219323484e20d36984c36e8b09bbefe359c14fffa50c6a5fb7445c068f14b"
+}

@@ -1,0 +1,32 @@
+{# Wo die Karten stehen (_kartenzustand.html). Erwartet: k (rahmen::Kennzahlen) #}
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 mb-3">Wo deine Karten stehen</h2>
+        {% if k.anzahl_karten > 0 %}
+        <div class="d-flex rounded-pill overflow-hidden hoehe-12px">
+            <div class="farbe-sitzt breite-{{ k.anteil_sitzt }}"></div>
+            <div class="farbe-arbeit breite-{{ k.anteil_arbeit }}"></div>
+            <div class="farbe-neu breite-{{ k.anteil_neu }}"></div>
+        </div>
+        <ul class="list-unstyled mt-3 mb-0 d-flex flex-column gap-2">
+            <li class="d-flex align-items-center gap-2">
+                <span class="rounded punkt farbe-sitzt"></span>
+                <span class="flex-grow-1">Sitzt sicher &middot; Stufe 5</span>
+                <span class="fw-semibold">{{ k.sitzt }}</span>
+            </li>
+            <li class="d-flex align-items-center gap-2">
+                <span class="rounded punkt farbe-arbeit"></span>
+                <span class="flex-grow-1">In Arbeit &middot; Stufe 1&ndash;4</span>
+                <span class="fw-semibold">{{ k.in_arbeit }}</span>
+            </li>
+            <li class="d-flex align-items-center gap-2">
+                <span class="rounded punkt farbe-neu"></span>
+                <span class="flex-grow-1">Noch nie ge&uuml;bt</span>
+                <span class="fw-semibold">{{ k.nie_geuebt }}</span>
+            </li>
+        </ul>
+        {% else %}
+        <p class="text-body-secondary mb-0">Noch keine Karten vorhanden.</p>
+        {% endif %}
+    </div>
+</div>

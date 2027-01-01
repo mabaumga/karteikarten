@@ -1,0 +1,68 @@
+{# Karte mit Aufloesen und Richtig/Falsch (klassisch, rueckwaerts, kombiniert). Erwartet: a #}
+<div id="lern-daten" data-antwort-url="{{ a.antwort_url }}" data-modus="{{ a.modus }}"
+     data-weiter-url="{{ a.weiter_url }}"></div>
+
+<!-- Flashcard -->
+<div class="flashcard mb-4" id="flashcard">
+    <!-- Front (always visible) -->
+    <div class="begriff">
+        {% if a.modus == "rueckwaerts" %}
+        {{ a.karte.definition }}
+        {% else %}
+        {{ a.karte.begriff }}
+        {% endif %}
+    </div>
+
+    <!-- Back (hidden initially) -->
+    <div id="card-back" class="versteckt">
+        <div class="definition">
+            {% if a.modus == "rueckwaerts" %}
+            {{ a.karte.begriff }}
+            {% else %}
+            {{ a.karte.definition }}
+            {% endif %}
+        </div>
+
+        {% if !a.karte.beispiele.is_empty() %}
+        <div class="beispiele">
+            <i class="bi bi-quote me-1"></i>{{ a.karte.beispiele }}
+        </div>
+        {% endif %}
+
+        {% if !a.karte.zusatz_label.is_empty() && !a.karte.zusatz_wert.is_empty() %}
+        <div class="zusatz">
+            <span class="zusatz-label">{{ a.karte.zusatz_label }}:</span>
+            {{ a.karte.zusatz_wert }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Buttons -->
+<div id="reveal-section">
+    <button type="button" class="btn btn-primary btn-lg w-100" id="aufloesen">
+        <i class="bi bi-eye me-1"></i>Aufl&ouml;sen
+    </button>
+</div>
+
+<div id="answer-section" class="versteckt">
+    <div class="row g-3">
+        <div class="col-6">
+            <button type="button" class="btn btn-danger btn-lg w-100" data-richtig="false">
+                <i class="bi bi-x-lg me-1"></i>Falsch
+            </button>
+        </div>
+        <div class="col-6">
+            <button type="button" class="btn btn-success btn-lg w-100" data-richtig="true">
+                <i class="bi bi-check-lg me-1"></i>Richtig
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Card Info -->
+<div class="text-center mt-4">
+    <span class="badge text-bg-secondary">Stufe {{ a.stufe }} von 5</span>
+</div>
+
+{% include "teile/blockfortschritt_klein.html" %}

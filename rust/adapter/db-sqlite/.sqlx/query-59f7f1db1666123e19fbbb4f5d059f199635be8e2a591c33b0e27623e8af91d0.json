@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id, lehrwerk_id, name, beschreibung FROM karteikarten_lehrwerkunit\n             ORDER BY reihenfolge, name, id",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerkunit",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "lehrwerk_id",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerkunit",
+            "name": "lehrwerk_id"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerkunit",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "beschreibung",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerkunit",
+            "name": "beschreibung"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "59f7f1db1666123e19fbbb4f5d059f199635be8e2a591c33b0e27623e8af91d0"
+}

@@ -1,0 +1,23 @@
+{#
+Die Erstversuchsquote (_erstversuch.html). Erwartet: k (rahmen::Kennzahlen).
+Bewusst prominent: der erste Versuch sagt, was wirklich saß.
+#}
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="small text-body-secondary">Beim ersten Versuch richtig</div>
+        {% if k.erstversuch_gesamt > 0 %}
+        <div class="d-flex align-items-baseline gap-2">
+            <span class="fw-bold text-success quote-gross">{{ k.erstversuch_quote }}&thinsp;%</span>
+            <span class="text-body-secondary">{{ k.erstversuch_richtig }} von {{ k.erstversuch_gesamt }} Karten</span>
+        </div>
+        <div class="fach-bar mt-3">
+            <div class="fill farbe-sitzt breite-{{ k.erstversuch_quote }}"></div>
+        </div>
+        <p class="small text-body-secondary mt-2 mb-0">
+            Gez&auml;hlt wird die allererste Antwort je Karte &ndash; sp&auml;tere Wiederholungen &auml;ndern sie nicht.
+        </p>
+        {% else %}
+        <p class="text-body-secondary mb-0 mt-2">Noch keine Karte beantwortet.</p>
+        {% endif %}
+    </div>
+</div>

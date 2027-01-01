@@ -1,0 +1,4 @@
+# Im Produktivcode sind unwrap und expect verboten; in Tests dürfen sie vorkommen.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true

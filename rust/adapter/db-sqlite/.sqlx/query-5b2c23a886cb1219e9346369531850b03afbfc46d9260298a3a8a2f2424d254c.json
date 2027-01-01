@@ -1,0 +1,38 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT tk.test_id, tk.karteikarte_id FROM karteikarten_test_karten tk\n             JOIN karteikarten_test t ON t.id = tk.test_id\n             WHERE t.benutzer_id = ? ORDER BY tk.id",
+  "describe": {
+    "columns": [
+      {
+        "name": "test_id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_test_karten",
+            "name": "test_id"
+          }
+        }
+      },
+      {
+        "name": "karteikarte_id",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_test_karten",
+            "name": "karteikarte_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "5b2c23a886cb1219e9346369531850b03afbfc46d9260298a3a8a2f2424d254c"
+}

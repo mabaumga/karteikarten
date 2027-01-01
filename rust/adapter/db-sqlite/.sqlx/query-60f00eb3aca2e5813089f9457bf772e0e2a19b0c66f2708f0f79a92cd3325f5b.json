@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE karteikarten_benutzerstatistik SET muss_passwort_aendern = 1\n             WHERE benutzer_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "60f00eb3aca2e5813089f9457bf772e0e2a19b0c66f2708f0f79a92cd3325f5b"
+}

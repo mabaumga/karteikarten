@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT karteikarte_id FROM karteikarten_test_karten WHERE test_id = ? ORDER BY id",
+  "describe": {
+    "columns": [
+      {
+        "name": "karteikarte_id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_test_karten",
+            "name": "karteikarte_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "00733757330f02f7368a733c45df2d2d80aae1aa3c69365ec1ca537ec86857d8"
+}

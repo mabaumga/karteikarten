@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT l.karte_id, l.modus, l.richtig, l.zeitstempel\n             FROM karteikarten_lernergebnis l\n             JOIN karteikarten_karteikarte k ON k.id = l.karte_id\n             WHERE l.benutzer_id = ?1 AND l.zeitstempel >= ?2 AND l.zeitstempel < ?3\n               AND (?4 IS NULL OR k.lernblock_id IN (SELECT value FROM json_each(?4)))\n             ORDER BY l.zeitstempel, l.id",
+  "describe": {
+    "columns": [
+      {
+        "name": "karte_id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernergebnis",
+            "name": "karte_id"
+          }
+        }
+      },
+      {
+        "name": "modus",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernergebnis",
+            "name": "modus"
+          }
+        }
+      },
+      {
+        "name": "richtig",
+        "ordinal": 2,
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernergebnis",
+            "name": "richtig"
+          }
+        }
+      },
+      {
+        "name": "zeitstempel",
+        "ordinal": 3,
+        "type_info": "Datetime",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernergebnis",
+            "name": "zeitstempel"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "e77d4ff52b61b11769c6092f06e9aed35b3ab58fdacb47b6f7e73830c20bb4ca"
+}

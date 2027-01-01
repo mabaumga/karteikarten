@@ -1,0 +1,97 @@
+{% extends "basis.html" %}
+{% block titel %}Profil - Karteikarten{% endblock %}
+{% block kopf_titel %}Mein Profil{% endblock %}
+{% block kopf_zurueck %}
+<a href="/mehr/" class="text-white" aria-label="Zur&uuml;ck">
+    <i class="bi bi-chevron-left fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+{% if !fehler.is_empty() %}
+<div class="alert alert-danger" role="alert">{{ fehler }}</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+
+            <h2 class="h5 mb-3">Persoenliche Daten</h2>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="first_name" class="form-label">Vorname</label>
+                    <input type="text" class="form-control" id="first_name" name="first_name"
+                           value="{{ p.benutzer.vorname }}" placeholder="Dein Vorname">
+                </div>
+                <div class="col-md-6">
+                    <label for="last_name" class="form-label">Nachname</label>
+                    <input type="text" class="form-control" id="last_name" name="last_name"
+                           value="{{ p.benutzer.nachname }}" placeholder="Dein Nachname">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="benutzername" class="form-label text-muted">Benutzername</label>
+                <input type="text" id="benutzername" class="form-control" value="{{ p.benutzer.benutzername }}" disabled>
+                <div class="form-text">Der Benutzername kann nur vom Administrator geaendert werden.</div>
+            </div>
+
+            <hr class="my-4">
+
+            <h2 class="h5 mb-3">Lerneinstellungen</h2>
+
+            <div class="mb-3">
+                <label for="jahrgangsstufe" class="form-label">Meine Jahrgangsstufe</label>
+                <select name="jahrgangsstufe" id="jahrgangsstufe" class="form-select">
+                    <option value="">-- Keine Vorauswahl --</option>
+                    {% for s in p.jahrgangsstufen %}
+                    <option value="{{ s.id }}"
+                            {% if stufe == s.id.to_string() %}selected{% endif %}>
+                        {{ s.anzeige() }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">
+                    Wird als Standard-Filter bei der Lernblock-Auswahl verwendet.
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <h2 class="h5 mb-3">Sicherheit</h2>
+
+            <div class="mb-3">
+                <a href="/passwort-aendern/" class="btn btn-outline-secondary">
+                    <i class="bi bi-key me-1"></i>Passwort &auml;ndern
+                </a>
+            </div>
+
+            <hr class="my-4">
+
+            <h2 class="h5 mb-3">Statistiken</h2>
+
+            <div class="row text-center mb-4">
+                <div class="col-4">
+                    <div class="h4 mb-0 text-warning">
+                        <i class="bi bi-fire"></i> {{ p.statistik.streak }}
+                    </div>
+                    <div class="small text-muted">Tage am St&uuml;ck</div>
+                </div>
+                <div class="col-4">
+                    <div class="h4 mb-0 text-primary">{{ p.statistik.gesamt_gelernt }}</div>
+                    <div class="small text-muted">Gelernt</div>
+                </div>
+                <div class="col-4">
+                    <div class="h4 mb-0 text-success">{{ erfolgsquote }}%</div>
+                    <div class="small text-muted">Erfolgsquote</div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-check-lg me-1"></i>Speichern
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

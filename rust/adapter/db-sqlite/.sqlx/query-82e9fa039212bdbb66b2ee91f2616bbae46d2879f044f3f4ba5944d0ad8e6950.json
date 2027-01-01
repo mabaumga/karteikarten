@@ -1,0 +1,160 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT k.id, k.lernblock_id, k.begriff, k.definition, k.beispiele, k.beispiel_json,\n                  k.zusatz_label, k.zusatz_wert, k.zusatz_json, k.tags, k.seite,\n                  (SELECT COUNT(*) FROM karteikarten_benutzerkartestatus s WHERE s.karte_id = k.id)\n                      AS \"lernstaende!: i64\",\n                  (SELECT COUNT(*) FROM karteikarten_lernergebnis e WHERE e.karte_id = k.id)\n                      AS \"antworten!: i64\"\n               FROM karteikarten_karteikarte k\n               JOIN karteikarten_lernblock b ON b.id = k.lernblock_id\n               JOIN karteikarten_lehrwerkunit u ON u.id = b.lehrwerk_unit_id\n               WHERE u.lehrwerk_id = ? ORDER BY k.begriff, k.id",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "lernblock_id",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "lernblock_id"
+          }
+        }
+      },
+      {
+        "name": "begriff",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "begriff"
+          }
+        }
+      },
+      {
+        "name": "definition",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "definition"
+          }
+        }
+      },
+      {
+        "name": "beispiele",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "beispiele"
+          }
+        }
+      },
+      {
+        "name": "beispiel_json",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "beispiel_json"
+          }
+        }
+      },
+      {
+        "name": "zusatz_label",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "zusatz_label"
+          }
+        }
+      },
+      {
+        "name": "zusatz_wert",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "zusatz_wert"
+          }
+        }
+      },
+      {
+        "name": "zusatz_json",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "zusatz_json"
+          }
+        }
+      },
+      {
+        "name": "tags",
+        "ordinal": 9,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "tags"
+          }
+        }
+      },
+      {
+        "name": "seite",
+        "ordinal": 10,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "seite"
+          }
+        }
+      },
+      {
+        "name": "lernstaende!: i64",
+        "ordinal": 11,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "antworten!: i64",
+        "ordinal": 12,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "82e9fa039212bdbb66b2ee91f2616bbae46d2879f044f3f4ba5944d0ad8e6950"
+}

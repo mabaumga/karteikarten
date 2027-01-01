@@ -1,0 +1,146 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT k.id, k.lernblock_id, k.begriff, k.definition, k.beispiele, k.beispiel_json,\n                    k.zusatz_label, k.zusatz_wert, k.zusatz_json, k.tags, k.seite\n             FROM karteikarten_karteikarte k\n             JOIN karteikarten_lernblock b ON b.id = k.lernblock_id\n             WHERE b.lehrwerk_unit_id IS NOT NULL\n             ORDER BY k.begriff, k.id",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "lernblock_id",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "lernblock_id"
+          }
+        }
+      },
+      {
+        "name": "begriff",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "begriff"
+          }
+        }
+      },
+      {
+        "name": "definition",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "definition"
+          }
+        }
+      },
+      {
+        "name": "beispiele",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "beispiele"
+          }
+        }
+      },
+      {
+        "name": "beispiel_json",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "beispiel_json"
+          }
+        }
+      },
+      {
+        "name": "zusatz_label",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "zusatz_label"
+          }
+        }
+      },
+      {
+        "name": "zusatz_wert",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "zusatz_wert"
+          }
+        }
+      },
+      {
+        "name": "zusatz_json",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "zusatz_json"
+          }
+        }
+      },
+      {
+        "name": "tags",
+        "ordinal": 9,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "tags"
+          }
+        }
+      },
+      {
+        "name": "seite",
+        "ordinal": 10,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_karteikarte",
+            "name": "seite"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "e137f5240811319ebeafd14656f84cee1428d917b1f784afa4a896245f493232"
+}

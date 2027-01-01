@@ -1,0 +1,150 @@
+{% extends "basis.html" %}
+{% block titel %}Meine Bl&ouml;cke - Karteikarten{% endblock %}
+{% block kopf_titel %}Meine Bl&ouml;cke{% endblock %}
+{% block inhalt %}
+<p class="small text-body-secondary">
+    Hier w&auml;hlst du, welche Bl&ouml;cke auf deiner Startseite auftauchen.
+    Abw&auml;hlen l&ouml;scht nichts &mdash; dein Lernstand bleibt erhalten.
+</p>
+
+{% include "_meldungen.html" %}
+
+<div class="d-flex gap-2 mb-3">
+    <a href="/lernen/kombiniert/auswahl/" class="btn btn-outline-primary flex-fill">
+        <i class="bi bi-collection me-1"></i>Zusammen &uuml;ben
+    </a>
+    <a href="/tests/" class="btn btn-outline-primary flex-fill">
+        <i class="bi bi-clipboard-check me-1"></i>Tests
+    </a>
+</div>
+
+<!-- Filter -->
+<form method="get" class="card mb-3">
+    <div class="card-body d-flex flex-column gap-2">
+        <div class="row g-2">
+            <div class="col-6">
+                <label for="fach" class="form-label small text-body-secondary mb-1">Schulfach</label>
+                <select name="fach" id="fach" class="form-select form-select-sm" data-sofort-senden>
+                    <option value="">Alle</option>
+                    {% for fach in a.schulfaecher %}
+                    <option value="{{ fach.id }}" {% if filter_fach == fach.id.to_string() %}selected{% endif %}>{{ fach.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6">
+                <label for="stufe" class="form-label small text-body-secondary mb-1">Jahrgangsstufe</label>
+                <select name="stufe" id="stufe" class="form-select form-select-sm" data-sofort-senden>
+                    <option value="">Alle</option>
+                    {% for stufe in a.jahrgangsstufen %}
+                    <option value="{{ stufe.id }}" {% if filter_stufe == stufe.id.to_string() %}selected{% endif %}>{{ stufe.anzeige() }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="ausgewaehlt" value="1"
+                   id="filterAusgewaehlt" {% if nur_ausgewaehlt %}checked{% endif %}
+                   data-sofort-senden>
+            <label class="form-check-label small" for="filterAusgewaehlt">
+                Nur meine {{ a.anzahl_ausgewaehlt }} gew&auml;hlten Bl&ouml;cke
+            </label>
+        </div>
+    </div>
+</form>
+
+<!-- Baum: Buch > Kapitel > Lernblock -->
+<form method="post" action="/meine-lernbloecke/speichern/" id="baum-form">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ r.csrf }}">
+
+    {% for buch in a.baum %}
+    {% let b = loop.index %}
+    <details class="card mb-2 buch" {% if buch.gewaehlt > 0 || loop.first %}open{% endif %}>
+        <summary class="card-body py-3 d-flex align-items-center gap-2 zeiger">
+            <i class="bi bi-book text-body-secondary flex-shrink-0"></i>
+            <span class="flex-grow-1 overflow-hidden">
+                <span class="d-block fw-semibold text-truncate">{{ buch.name }}</span>
+                <span class="d-block small text-body-secondary">
+                    {{ buch.kapitel.len() }} Kapitel &middot; {{ buch.anzahl }} Bl&ouml;cke
+                </span>
+            </span>
+            <span class="badge text-bg-{% if buch.gewaehlt > 0 %}primary{% else %}secondary{% endif %} flex-shrink-0 buch-zaehler">
+                {{ buch.gewaehlt }} / {{ buch.anzahl }}
+            </span>
+        </summary>
+
+        <div class="border-top">
+            {% for kapitel in buch.kapitel %}
+            {% let k = loop.index %}
+            <details class="kapitel" {% if kapitel.gewaehlt > 0 %}open{% endif %}>
+                <summary class="d-flex align-items-center gap-2 px-3 py-2 border-bottom bg-body-tertiary zeiger">
+                    <input class="form-check-input mt-0 flex-shrink-0 kapitel-box" type="checkbox"
+                           data-kapitel="{{ b }}-{{ k }}" data-klick-stoppen
+                           aria-label="Alle Bl&ouml;cke in {{ kapitel.name }} w&auml;hlen">
+                    <span class="flex-grow-1 text-truncate">{{ kapitel.name }}</span>
+                    <span class="small text-body-secondary flex-shrink-0 kapitel-zaehler"
+                          data-kapitel="{{ b }}-{{ k }}">
+                        {{ kapitel.gewaehlt }} / {{ kapitel.anzahl }}
+                    </span>
+                </summary>
+
+                <div class="list-group list-group-flush">
+                    {% for eintrag in kapitel.bloecke %}
+                    <label class="list-group-item d-flex align-items-center gap-2 py-2 ps-5 zeiger">
+                        <input class="form-check-input mt-0 flex-shrink-0 block-box" type="checkbox"
+                               name="bloecke" value="{{ eintrag.block.block.id }}"
+                               data-kapitel="{{ b }}-{{ k }}"
+                               {% if eintrag.ausgewaehlt %}checked{% endif %}>
+                        <input type="hidden" name="sichtbar" value="{{ eintrag.block.block.id }}">
+                        <span class="flex-grow-1 overflow-hidden">
+                            <span class="d-block text-truncate">{{ eintrag.block.block.name }}</span>
+                            <span class="d-block small text-body-secondary">
+                                {{ eintrag.anzahl_karten }} Karten
+                                {% if eintrag.block.block.bidirektional %}&middot; beide Richtungen{% endif %}
+                            </span>
+                        </span>
+                        <a href="/lernblock/{{ eintrag.block.block.id }}/"
+                           class="text-body-secondary flex-shrink-0" aria-label="Block &ouml;ffnen"
+                           data-klick-stoppen>
+                            <i class="bi bi-chevron-right small"></i>
+                        </a>
+                    </label>
+                    {% endfor %}
+                </div>
+            </details>
+            {% endfor %}
+        </div>
+    </details>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-inbox display-1 text-body-secondary"></i>
+        <p class="text-body-secondary mt-3">Keine Bl&ouml;cke mit diesen Filtern.</p>
+        <a href="/meine-lernbloecke/" class="btn btn-outline-secondary">Filter zur&uuml;cksetzen</a>
+    </div>
+    {% endfor %}
+
+    {% if !a.baum.is_empty() %}
+    <div class="aktionsleiste">
+        <button type="submit" class="btn btn-primary btn-lg w-100">
+            <span id="anzahl-gewaehlt">0</span> Bl&ouml;cke lernen
+        </button>
+    </div>
+    {% endif %}
+</form>
+
+{% if r.mitarbeiter %}
+<div class="mt-4 pt-3 border-top">
+    <div class="small text-body-secondary text-uppercase mb-2 abschnittstitel">Nur f&uuml;r Verwalter</div>
+    <div class="d-flex gap-2">
+        <a href="/buecher/" class="btn btn-outline-secondary flex-fill">
+            <i class="bi bi-book me-1"></i>B&uuml;cher
+        </a>
+        <a href="/lernblock/neu/" class="btn btn-outline-secondary flex-fill">
+            <i class="bi bi-plus-lg me-1"></i>Neuer Block
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block skripte %}
+<script src="/static/js/meine-lernbloecke.js"></script>
+{% endblock %}

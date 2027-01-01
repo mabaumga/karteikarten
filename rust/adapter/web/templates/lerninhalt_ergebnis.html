@@ -1,0 +1,29 @@
+{% extends "basis.html" %}
+{% block titel %}Eingespielt - Lerninhalte hochladen{% endblock %}
+{% block kopf_titel %}Eingespielt{% endblock %}
+{% block kopf_zurueck %}
+<a href="/mehr/" class="text-white" aria-label="Zur&uuml;ck">
+    <i class="bi bi-chevron-left fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+<h1 class="h4 mb-3">Eingespielt</h1>
+
+{% include "_meldungen.html" %}
+{% include "teile/plan_zaehler.html" %}
+
+{% if entfernt > 0 %}
+<p class="small text-body-secondary">{{ entfernt }} Karten, die in der Datei fehlten, wurden entfernt.</p>
+{% else if v.z.karten_fehlend > 0 %}
+<p class="small text-body-secondary">{{ v.z.karten_fehlend }} Karten, die in der Datei fehlten, sind erhalten geblieben.</p>
+{% endif %}
+
+<div class="d-grid gap-2">
+    <a href="/buecher/{{ buch_id }}/" class="btn btn-primary">
+        <i class="bi bi-book me-1"></i>Zum Buch
+    </a>
+    <a href="/lerninhalte/hochladen/" class="btn btn-outline-secondary">
+        <i class="bi bi-upload me-1"></i>Weitere Datei hochladen
+    </a>
+</div>
+{% endblock %}

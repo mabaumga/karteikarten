@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE karteikarten_benutzerstatistik SET bevorzugte_jahrgangsstufe_id = ?\n             WHERE benutzer_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "b3820dbc38ac9c55ce06bff11d324f295dfcfb425cf474ee096fba0e03c5d54d"
+}

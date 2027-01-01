@@ -1,0 +1,254 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT b.id, b.name, b.schulfach_id, b.jahrgangsstufe_id, b.lehrwerk_unit_id,\n                b.bidirektional, b.feld_konfiguration, b.beschreibung, b.lehrbuch,\n                u.id AS \"u_id?\", u.name AS \"u_name?\", u.reihenfolge AS \"u_reihenfolge?\",\n                u.lehrwerk_id AS \"u_lehrwerk?\",\n                w.id AS \"w_id?\", w.name AS \"w_name?\", w.band AS \"w_band?\",\n                w.schulfach_id AS \"w_schulfach?\", w.jahrgangsstufe_id AS \"w_stufe?\",\n                f.id AS \"f_id?\", f.name AS \"f_name?\"\n            FROM karteikarten_lernblock b\n            LEFT JOIN karteikarten_lehrwerkunit u ON u.id = b.lehrwerk_unit_id\n            LEFT JOIN karteikarten_lehrwerk w ON w.id = u.lehrwerk_id\n            LEFT JOIN karteikarten_schulfach f ON f.id = COALESCE(w.schulfach_id, b.schulfach_id)\n            ORDER BY b.name, b.id",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "schulfach_id",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "schulfach_id"
+          }
+        }
+      },
+      {
+        "name": "jahrgangsstufe_id",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "jahrgangsstufe_id"
+          }
+        }
+      },
+      {
+        "name": "lehrwerk_unit_id",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "lehrwerk_unit_id"
+          }
+        }
+      },
+      {
+        "name": "bidirektional",
+        "ordinal": 5,
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "bidirektional"
+          }
+        }
+      },
+      {
+        "name": "feld_konfiguration",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "feld_konfiguration"
+          }
+        }
+      },
+      {
+        "name": "beschreibung",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "beschreibung"
+          }
+        }
+      },
+      {
+        "name": "lehrbuch",
+        "ordinal": 8,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "lehrbuch"
+          }
+        }
+      },
+      {
+        "name": "u_id?",
+        "ordinal": 9,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerkunit",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "u_name?",
+        "ordinal": 10,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerkunit",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "u_reihenfolge?",
+        "ordinal": 11,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerkunit",
+            "name": "reihenfolge"
+          }
+        }
+      },
+      {
+        "name": "u_lehrwerk?",
+        "ordinal": 12,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerkunit",
+            "name": "lehrwerk_id"
+          }
+        }
+      },
+      {
+        "name": "w_id?",
+        "ordinal": 13,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "w_name?",
+        "ordinal": 14,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "w_band?",
+        "ordinal": 15,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "band"
+          }
+        }
+      },
+      {
+        "name": "w_schulfach?",
+        "ordinal": 16,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "schulfach_id"
+          }
+        }
+      },
+      {
+        "name": "w_stufe?",
+        "ordinal": 17,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lehrwerk",
+            "name": "jahrgangsstufe_id"
+          }
+        }
+      },
+      {
+        "name": "f_id?",
+        "ordinal": 18,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_schulfach",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "f_name?",
+        "ordinal": 19,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_schulfach",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "1e852a7c53f844578ab0937bddaaf7b079633fd1b53cbad53d673dd5f3473b5f"
+}

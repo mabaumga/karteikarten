@@ -1,0 +1,74 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id, name, beschreibung, thema, bidirektional FROM karteikarten_lernblock\n             WHERE id IN (SELECT value FROM json_each(?)) ORDER BY name, id",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "beschreibung",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "beschreibung"
+          }
+        }
+      },
+      {
+        "name": "thema",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "thema"
+          }
+        }
+      },
+      {
+        "name": "bidirektional",
+        "ordinal": 4,
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "karteikarten_lernblock",
+            "name": "bidirektional"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "95cd47e881d924ddd23d89fedd894836e88552dd914a265da51edde34d3b6e5e"
+}

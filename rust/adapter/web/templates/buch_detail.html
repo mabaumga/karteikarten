@@ -1,0 +1,59 @@
+{% extends "basis.html" %}
+{% block titel %}{{ titel }} - Karteikarten{% endblock %}
+{% block kopf_titel %}{{ titel }}{% endblock %}
+{% block kopf_zurueck %}
+<a href="/buecher/" class="text-white" aria-label="Zur&uuml;ck">
+    <i class="bi bi-chevron-left fs-5"></i>
+</a>
+{% endblock %}
+{% block kopf_aktion %}
+<a href="/buecher/{{ id }}/bearbeiten/" class="text-white" aria-label="Buch bearbeiten">
+    <i class="bi bi-pencil fs-5"></i>
+</a>
+{% endblock %}
+{% block inhalt %}
+<p class="small text-body-secondary">
+    {% if let Some(f) = b.schulfach %}{{ f }}{% endif %}
+    {% if let Some(s) = b.jahrgangsstufe %}&middot; {{ s }}{% endif %}
+    {% if !b.buch.verlag.is_empty() %}&middot; {{ b.buch.verlag }}{% endif %}
+</p>
+
+{% include "_meldungen.html" %}
+
+{% for e in kapitel %}
+<details class="card mb-2">
+    <summary class="card-body py-3 d-flex align-items-center gap-3 zeiger">
+        <span class="flex-grow-1 overflow-hidden">
+            <span class="d-block fw-semibold text-truncate">{{ e.kapitel.einheit.name }}</span>
+            <span class="d-block small text-body-secondary">{{ e.bloecke.len() }} Lernbl&ouml;cke</span>
+        </span>
+        <a href="/kapitel/{{ e.kapitel.einheit.id }}/bearbeiten/" class="text-body-secondary" aria-label="Kapitel bearbeiten">
+            <i class="bi bi-pencil"></i>
+        </a>
+    </summary>
+    <div class="list-group list-group-flush border-top">
+        {% for (block, anzahl) in e.bloecke %}
+        <a href="/lernblock/{{ block.id }}/"
+           class="list-group-item list-group-item-action d-flex align-items-center gap-2 py-2">
+            <span class="flex-grow-1 text-truncate">{{ block.name }}</span>
+            <span class="small text-body-secondary flex-shrink-0">{{ anzahl }} Karten</span>
+            <i class="bi bi-chevron-right text-body-secondary small flex-shrink-0"></i>
+        </a>
+        {% else %}
+        <div class="list-group-item small text-body-secondary">Noch keine Lernbl&ouml;cke in diesem Kapitel.</div>
+        {% endfor %}
+    </div>
+</details>
+{% else %}
+<div class="text-center py-4">
+    <i class="bi bi-list-nested display-4 text-body-secondary"></i>
+    <p class="text-body-secondary mt-3">Dieses Buch hat noch keine Kapitel.</p>
+</div>
+{% endfor %}
+
+<div class="aktionsleiste">
+    <a href="/buecher/{{ id }}/kapitel/neu/" class="btn btn-primary btn-lg w-100">
+        <i class="bi bi-plus-lg me-1"></i>Neues Kapitel
+    </a>
+</div>
+{% endblock %}
