@@ -305,16 +305,16 @@ dependencies = [
 
 [[package]]
 name = "chassis-csrf"
-version = "0.4.0"
-source = "git+https://github.com/mabaumga/chassis?tag=rust-v0.4.0#be09d1bc0770648b4a76e54809d2d59028f361e0"
+version = "0.9.0"
+source = "git+https://github.com/mabaumga/chassis?tag=rust-v0.9.0#b25e898193614b53cbcc68ae2ae2db44b94b7629"
 dependencies = [
  "subtle",
 ]
 
 [[package]]
 name = "chassis-logs"
-version = "0.4.0"
-source = "git+https://github.com/mabaumga/chassis?tag=rust-v0.4.0#be09d1bc0770648b4a76e54809d2d59028f361e0"
+version = "0.9.0"
+source = "git+https://github.com/mabaumga/chassis?tag=rust-v0.9.0#b25e898193614b53cbcc68ae2ae2db44b94b7629"
 dependencies = [
  "chassis-system",
  "serde_json",
@@ -323,17 +323,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "chassis-seiten"
+version = "0.9.0"
+source = "git+https://github.com/mabaumga/chassis?tag=rust-v0.9.0#b25e898193614b53cbcc68ae2ae2db44b94b7629"
+dependencies = [
+ "askama",
+ "axum",
+ "chassis-web",
+]
+
+[[package]]
 name = "chassis-sitzung"
-version = "0.4.0"
-source = "git+https://github.com/mabaumga/chassis?tag=rust-v0.4.0#be09d1bc0770648b4a76e54809d2d59028f361e0"
+version = "0.9.0"
+source = "git+https://github.com/mabaumga/chassis?tag=rust-v0.9.0#b25e898193614b53cbcc68ae2ae2db44b94b7629"
 dependencies = [
  "sha2 0.10.9",
 ]
 
 [[package]]
 name = "chassis-system"
-version = "0.4.0"
-source = "git+https://github.com/mabaumga/chassis?tag=rust-v0.4.0#be09d1bc0770648b4a76e54809d2d59028f361e0"
+version = "0.9.0"
+source = "git+https://github.com/mabaumga/chassis?tag=rust-v0.9.0#b25e898193614b53cbcc68ae2ae2db44b94b7629"
 dependencies = [
  "chassis-web",
  "pulldown-cmark",
@@ -342,11 +352,12 @@ dependencies = [
 
 [[package]]
 name = "chassis-system-web"
-version = "0.4.0"
-source = "git+https://github.com/mabaumga/chassis?tag=rust-v0.4.0#be09d1bc0770648b4a76e54809d2d59028f361e0"
+version = "0.9.0"
+source = "git+https://github.com/mabaumga/chassis?tag=rust-v0.9.0#b25e898193614b53cbcc68ae2ae2db44b94b7629"
 dependencies = [
  "askama",
  "axum",
+ "chassis-seiten",
  "chassis-system",
  "chassis-web",
  "serde",
@@ -356,8 +367,8 @@ dependencies = [
 
 [[package]]
 name = "chassis-web"
-version = "0.4.0"
-source = "git+https://github.com/mabaumga/chassis?tag=rust-v0.4.0#be09d1bc0770648b4a76e54809d2d59028f361e0"
+version = "0.9.0"
+source = "git+https://github.com/mabaumga/chassis?tag=rust-v0.9.0#b25e898193614b53cbcc68ae2ae2db44b94b7629"
 dependencies = [
  "serde_json",
  "subtle",
@@ -365,8 +376,8 @@ dependencies = [
 
 [[package]]
 name = "chassis-zugang"
-version = "0.4.0"
-source = "git+https://github.com/mabaumga/chassis?tag=rust-v0.4.0#be09d1bc0770648b4a76e54809d2d59028f361e0"
+version = "0.9.0"
+source = "git+https://github.com/mabaumga/chassis?tag=rust-v0.9.0#b25e898193614b53cbcc68ae2ae2db44b94b7629"
 dependencies = [
  "base64",
  "pbkdf2",

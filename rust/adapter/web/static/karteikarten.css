@@ -606,8 +606,9 @@ body.anmeldeseite {
 /* --- Systemseiten aus dem Chassis (KK-41) ---------------------------------------------------
    Die Fragmente von chassis-system-web tragen Tailwind-Klassen; die Rust-Fassung hat kein
    Tailwind (ADR 0005, Bootstrap). Diese Zeilen geben die dort benutzten Klassen nach, nur
-   innerhalb von .systemseiten. Quelle der Klassen: chassis rust-v0.2.0,
-   crates/chassis-system-web/templates/chassis_system/ (neu abgleichen beim Heben des Pins). */
+   innerhalb von .systemseiten. Quelle der Klassen: chassis rust-v0.9.0,
+   crates/chassis-system-web/templates/chassis_system/, chassis-seiten reiter.html und
+   chassis-system changelog::KLASSEN (neu abgleichen beim Heben des Pins). */
 .systemseiten .grid { display: grid; }
 .systemseiten .flex { display: flex; }
 .systemseiten .flex-col { flex-direction: column; }
@@ -657,7 +658,51 @@ body.anmeldeseite {
 .systemseiten .underline { text-decoration: underline; }
 .systemseiten .hover\:underline:hover { text-decoration: underline; }
 .systemseiten a { text-decoration: none; }
-.systemseiten .chassis-markdown h2 { font-size: 1rem; font-weight: 600; margin-top: 1rem; }
-.systemseiten .chassis-markdown h3 { font-size: .95rem; font-weight: 600; margin-top: .75rem; }
+.systemseiten .bg-gray-100 { background-color: var(--bs-tertiary-bg); }
+.systemseiten .bg-akzent { background-color: var(--bs-primary); }
+.systemseiten .hover\:brightness-110:hover { filter: brightness(1.1); }
+.systemseiten .border { border: 1px solid var(--bs-border-color); }
+.systemseiten .border-b-2 { border-bottom: 2px solid; }
+.systemseiten .border-gray-200 { border-color: var(--bs-border-color); }
+.systemseiten .border-transparent { border-color: transparent; }
+.systemseiten .hover\:border-gray-300:hover { border-color: var(--bs-border-color); }
+.systemseiten .border-akzent { border-color: var(--bs-primary); }
+.systemseiten .text-akzent { color: var(--bs-primary); }
+.systemseiten .text-gray-500 { color: var(--bs-secondary-color); }
+.systemseiten .text-gray-800,
+.systemseiten .text-gray-900,
+.systemseiten .hover\:text-gray-800:hover { color: var(--bs-body-color); }
+.systemseiten .hover\:text-blue-900:hover { color: var(--bs-link-hover-color); }
+.systemseiten .rounded-t { border-radius: .25rem .25rem 0 0; }
+.systemseiten .shadow-sm { box-shadow: var(--bs-box-shadow-sm); }
+.systemseiten .focus\:outline-none:focus { outline: none; }
+.systemseiten .focus-visible\:ring-2:focus-visible { box-shadow: 0 0 0 2px var(--bs-body-bg), 0 0 0 4px var(--bs-primary); }
+.systemseiten .inline-block { display: inline-block; }
+.systemseiten .min-w-0 { min-width: 0; }
+.systemseiten .gap-x-1 { column-gap: .25rem; }
+.systemseiten .px-1 { padding-left: .25rem; padding-right: .25rem; }
+.systemseiten .px-2 { padding-left: .5rem; padding-right: .5rem; }
+.systemseiten .px-4 { padding-left: 1rem; padding-right: 1rem; }
+.systemseiten .py-2 { padding-top: .5rem; padding-bottom: .5rem; }
+.systemseiten .pl-5 { padding-left: 1.25rem; }
+.systemseiten .-mb-px { margin-bottom: -1px; }
+.systemseiten .mb-1 { margin-bottom: .25rem; }
+.systemseiten .mb-6 { margin-bottom: 1.5rem; }
+.systemseiten .my-2 { margin-top: .5rem; margin-bottom: .5rem; }
+.systemseiten .mt-3 { margin-top: .75rem; }
+.systemseiten .mt-4 { margin-top: 1rem; }
+.systemseiten .mt-8 { margin-top: 2rem; }
+.systemseiten .first\:mt-0:first-child { margin-top: 0; }
+.systemseiten .space-y-1 > * + * { margin-top: .25rem; }
+.systemseiten .list-disc { list-style-type: disc; }
+.systemseiten .list-decimal { list-style-type: decimal; }
+.systemseiten .text-2xl { font-size: 1.5rem; }
+.systemseiten .font-bold { font-weight: 700; }
+.systemseiten .uppercase { text-transform: uppercase; }
+.systemseiten .tracking-wide { letter-spacing: .025em; }
+.systemseiten .underline-offset-2 { text-underline-offset: 2px; }
+.systemseiten .break-words { overflow-wrap: break-word; }
+.systemseiten .transition { transition: color .15s, border-color .15s; }
+.systemseiten nav ul { list-style: none; padding-left: 0; }
 @media (min-width: 768px) { .systemseiten .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media print { .systemseiten .print\:hidden { display: none; } }
