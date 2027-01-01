@@ -1,6 +1,6 @@
 asgiref==3.14.0
 Django==6.1.4
-gunicorn==26.2.0
+gunicorn==27.0.1
 packaging==26.4
 sqlparse==0.6.1
 whitenoise==6.12.0
